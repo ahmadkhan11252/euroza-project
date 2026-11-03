@@ -1,0 +1,233 @@
+(function () {
+  var data = window.EUROZA;
+  if (!data) return;
+
+  var page = document.body.getAttribute("data-page");
+  var root = document.getElementById("page");
+  if (!page || !root) return;
+
+  var storeKey = "euroza-checks";
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function countryById(id) {
+    return data.countries.find(function (country) { return country.id === id; });
+  }
+
+  function jobById(id) {
+    return data.jobs.find(function (job) { return job.id === id; });
+  }
+
+  function jobsForCountry(id) {
+    return data.jobs.filter(function (job) { return job.country === id; });
+  }
+
+  function readChecks() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(storeKey) || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function writeCheck(id, met) {
+    var saved = readChecks();
+    saved[id] = Boolean(met);
+    localStorage.setItem(storeKey, JSON.stringify(saved));
+  }
+
+  function clearChecks(ids) {
+    var saved = readChecks();
+    ids.forEach(function (id) { delete saved[id]; });
+    localStorage.setItem(storeKey, JSON.stringify(saved));
+  }
+
+  function query() {
+    return new URLSearchParams(window.location.search);
+  }
+
+  function jobCard(job) {
+    var country = countryById(job.country);
+    return '<article class="job-card"><img src="' + job.image + '" alt=""><div class="job-body"><span class="job-type">' +
+      escapeHtml(job.type.toUpperCase()) + '</span><h3>' + escapeHtml(job.title) + '</h3><p>' +
+      escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="job-meta"><strong>' +
+      escapeHtml(job.salary) + ' <small>/ month*</small></strong><a href="job.html?id=' + encodeURIComponent(job.id) +
+      '">Details</a></div></div></article>';
+  }
+
+  function countryCard(country) {
+    var count = jobsForCountry(country.id).length;
+    var label = country.label ? '<span class="country-label">' + escapeHtml(country.label) + '</span>' : '';
+    return '<article class="country-card"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt) + '">' +
+      label + '<div><h3>' + escapeHtml(country.name) + '</h3><p>' + count + ' sample roles</p><a href="country.html?id=' +
+      encodeURIComponent(country.id) + '">Explore country →</a></div></article>';
+  }
+
+  function missing(title, href, label) {
+    document.title = title + " | Euroza";
+    root.innerHTML = '<div class="container narrow"><span class="eyebrow">NOT ON THIS LIST</span><h1 class="detail-title">' +
+      escapeHtml(title) + '</h1><p class="detail-copy">The link does not match a page in the Euroza sample library.</p><a class="btn" href="' +
+      href + '">' + label + '</a></div>';
+  }
+
+  function renderCountries() {
+    document.title = "Countries | Euroza";
+    root.innerHTML = '<div class="container"><div class="section-heading"><span class="eyebrow">FIND YOUR DESTINATION</span><h1>Choose your country</h1><p>' +
+      data.countries.length + ' European destinations. Open one to read how work, living costs, and permits are usually described, then see the sample roles stored for that country.</p></div><div class="country-grid">' +
+      data.countries.map(countryCard).join("") + '</div><p class="disclaimer">Living costs and pay notes are indicative ranges for planning. They are not quotes, contracts, or visa advice.</p></div>';
+  }
+
+  function renderCountry() {
+    var country = countryById(query().get("id"));
+    if (!country) {
+      missing("That country is not listed", "countries.html", "All countries");
+      return;
+    }
+    document.title = "Work in " + country.name + " | Euroza";
+    var roles = jobsForCountry(country.id);
+    var facts = [
+      ["Capital", country.capital],
+      ["Currency", country.currency],
+      ["Language", country.language],
+      ["Climate", country.climate],
+      ["Working time", country.hours],
+      ["Paid leave", country.leave]
+    ];
+    root.innerHTML = '<div class="container">' +
+      '<p class="crumb"><a href="countries.html">Countries</a> <span>/</span> ' + escapeHtml(country.name) + '</p>' +
+      '<div class="detail-hero"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt) + '"><div><span class="eyebrow">' +
+      escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">Work in ' + escapeHtml(country.name) +
+      '</h1><p class="detail-copy">' + escapeHtml(country.lifestyle) + '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) +
+      '</p><a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' sample roles</a></div></div>' +
+      '<div class="glance">' + facts.map(function (fact) {
+        return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
+      }).join("") + '</div>' +
+      '<div class="detail-split"><section><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
+      country.costs.map(function (row) {
+        return '<div><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></div>';
+      }).join("") + '</div></section><section><h2>How a permit is usually handled</h2><p class="detail-copy"><strong>Official authority: </strong>' +
+      escapeHtml(country.authority) + '</p><p class="detail-copy">' + escapeHtml(country.permit) +
+      '</p><ul class="check-list"><li>Read the authority\'s own page before you pay anyone</li><li>Keep copies of every document you send</li><li>A sample role on Euroza is not a job offer</li></ul></section></div>' +
+      '<div class="section-heading heading-row"><div><span class="eyebrow">SAMPLE ROLES</span><h2>Roles stored for ' + escapeHtml(country.name) +
+      '</h2></div><a class="text-link" href="jobs.html?country=' + encodeURIComponent(country.id) + '">Open the list →</a></div><div class="job-grid">' +
+      roles.map(jobCard).join("") + '</div><p class="disclaimer">*Illustrative sample pay, not a verified wage or an offer.</p></div>';
+  }
+
+  function renderJobs() {
+    document.title = "Browse jobs | Euroza";
+    var params = query();
+    var category = params.get("category") || "";
+    var country = params.get("country") || "";
+    var categories = Object.keys(data.categoryName);
+    var filtered = data.jobs.filter(function (job) {
+      if (category && job.category !== category) return false;
+      if (country && job.country !== country) return false;
+      return true;
+    });
+
+    function button(kind, id, label) {
+      var active = (kind === "category" ? category : country) === id || (!id && !(kind === "category" ? category : country));
+      return '<button type="button" class="filter-chip' + (active ? ' is-active' : '') + '" data-kind="' + kind + '" data-id="' +
+        escapeHtml(id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(label) + '</button>';
+    }
+
+    root.innerHTML = '<div class="container"><div class="section-heading"><span class="eyebrow">FIND YOUR NEXT OPPORTUNITY</span><h1>Browse sample jobs</h1><p>Every card opens its own page, with the country notes and a requirement check you can tick yourself.</p></div>' +
+      '<div class="filter-bar" aria-label="Filter by country"><span>Country</span>' +
+      button("country", "", "All") + data.countries.map(function (item) { return button("country", item.id, item.name); }).join("") +
+      '</div><div class="filter-bar" aria-label="Filter by category"><span>Category</span>' +
+      button("category", "", "All") + categories.map(function (id) { return button("category", id, data.categoryName[id]); }).join("") +
+      '</div><div class="job-grid">' + (filtered.length ? filtered.map(jobCard).join("") : '<p class="detail-copy">No sample roles match this filter. Clear one of the filters and try again.</p>') +
+      '</div><p class="disclaimer">*' + filtered.length + ' illustrative roles. Titles, cities, and pay are sample content, not verified vacancies.</p></div>';
+
+    root.querySelectorAll(".filter-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var next = new URL(window.location.href);
+        var kind = chip.getAttribute("data-kind");
+        var id = chip.getAttribute("data-id");
+        if (id) next.searchParams.set(kind, id);
+        else next.searchParams.delete(kind);
+        window.location.href = next.pathname + next.search;
+      });
+    });
+  }
+
+  function renderJob() {
+    var job = jobById(query().get("id"));
+    if (!job) {
+      missing("That role is not listed", "jobs.html", "All sample jobs");
+      return;
+    }
+    var country = countryById(job.country);
+    document.title = job.title + " in " + job.city + " | Euroza";
+    var saved = readChecks();
+    var reqs = job.requirements.map(function (id) { return data.requirements[id]; });
+    var related = jobsForCountry(job.country).filter(function (item) { return item.id !== job.id; });
+
+    function requirementItem(item) {
+      var met = Boolean(saved[item.id]);
+      return '<li class="req-item ' + (met ? 'met' : 'gap') + '" data-req-row="' + item.id + '"><label><input type="checkbox" data-req="' +
+        item.id + '"' + (met ? ' checked' : '') + '> <span>' + escapeHtml(item.label) + '</span></label><strong class="req-state">' +
+        (met ? 'You meet this' : 'Not yet') + '</strong></li>';
+    }
+
+    function scoreText() {
+      var metCount = reqs.filter(function (item) { return readChecks()[item.id]; }).length;
+      if (metCount === reqs.length) {
+        return 'You meet all ' + reqs.length + ' listed requirements for this sample role. An employer can still ask for more.';
+      }
+      return 'You meet ' + metCount + ' of ' + reqs.length + ' requirements. ' + (reqs.length - metCount) + ' still show as not yet.';
+    }
+
+    root.innerHTML = '<div class="container"><p class="crumb"><a href="jobs.html">Jobs</a> <span>/</span> <a href="country.html?id=' +
+      encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
+      '<div class="detail-hero"><img src="' + job.image + '" alt=""><div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
+      '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
+      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><a class="btn" href="index.html#contact">Ask about this role</a></div></div>' +
+      '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
+      escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
+      escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +
+      escapeHtml(job.flight) + '</strong></article><article><span>Work permit</span><strong>Decided by ' + escapeHtml(country.authority) + '</strong></article><article><span>Status</span><strong>Sample listing</strong></article></div>' +
+      '<div class="detail-split"><section><h2>What the work involves</h2><ul class="check-list">' + job.duties.map(function (duty) {
+        return '<li>' + escapeHtml(duty) + '</li>';
+      }).join("") + '</ul><p class="detail-copy"><a class="text-link" href="country.html?id=' + encodeURIComponent(country.id) + '">Read the ' +
+      escapeHtml(country.name) + ' country page →</a></p></section><section><h2>Check your requirements</h2><p class="detail-copy">Tick what you already have. Euroza keeps the ticks in this browser only, so you can see what you meet and what is still missing. This is not an application and it is not a decision.</p><ul class="req-list" id="req-list">' +
+      reqs.map(requirementItem).join("") + '</ul><p class="req-score" id="req-score" role="status">' + scoreText() +
+      '</p><button class="btn btn-light" type="button" id="clear-checks">Clear my answers for this role</button></section></div>' +
+      (related.length ? '<h2 class="related-title">Other sample roles in ' + escapeHtml(country.name) + '</h2><div class="job-grid">' + related.map(jobCard).join("") + '</div>' : '') +
+      '<p class="disclaimer">*Illustrative sample. Not a verified vacancy, wage, or offer. Euroza does not guarantee a visa, a permit, or employment.</p></div>';
+
+    function paint() {
+      var current = readChecks();
+      root.querySelectorAll("[data-req-row]").forEach(function (row) {
+        var id = row.getAttribute("data-req-row");
+        var met = Boolean(current[id]);
+        row.classList.toggle("met", met);
+        row.classList.toggle("gap", !met);
+        row.querySelector(".req-state").textContent = met ? "You meet this" : "Not yet";
+      });
+      root.querySelector("#req-score").textContent = scoreText();
+    }
+
+    root.querySelector("#req-list").addEventListener("change", function (event) {
+      var input = event.target.closest("input[data-req]");
+      if (!input) return;
+      writeCheck(input.getAttribute("data-req"), input.checked);
+      paint();
+    });
+    root.querySelector("#clear-checks").addEventListener("click", function () {
+      clearChecks(job.requirements);
+      root.querySelectorAll("input[data-req]").forEach(function (input) { input.checked = false; });
+      paint();
+    });
+  }
+
+  var views = { countries: renderCountries, country: renderCountry, jobs: renderJobs, job: renderJob };
+  if (views[page]) views[page]();
+})();
