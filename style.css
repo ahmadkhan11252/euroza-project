@@ -722,6 +722,12 @@ body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
 .process-list p{margin:0;font-size:15px;line-height:1.6;color:#445068}
 .process-stage .hero-buttons{margin-top:20px}
 .trust-split p{font-size:18px;line-height:1.7}
+.trust-split .text-link{
+  display:inline-flex;align-items:center;margin-top:6px;
+  padding:12px 18px;border-radius:999px;background:#172b63;color:#fff;
+  font-size:17px;min-height:48px;box-shadow:0 10px 22px #172b6328;
+}
+.trust-split .text-link:hover{background:#243e84;color:#fff}
 @media(max-width:800px){
   .process-copy h2{font-size:30px}
   .process-list li{grid-template-columns:1fr}
