@@ -151,9 +151,21 @@
         escapeHtml(id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(label) + '</button>';
     }
 
+    var previewCount = 6;
+    var previewCountries = data.countries.slice(0, previewCount);
+    var selectedOutside = country && previewCountries.every(function (item) { return item.id !== country; });
+    var showAll = params.get("list") === "all" || selectedOutside;
+    var visibleCountries = showAll ? data.countries : previewCountries;
+    var countryButtons = visibleCountries.map(function (item) {
+      return button("country", item.id, (item.flag ? item.flag + " " : "") + item.name);
+    }).join("");
+    var allCountries = '<button type="button" class="filter-chip filter-more' + (showAll ? ' is-active' : '') +
+      '" data-kind="list" data-id="' + (showAll && !selectedOutside ? '' : 'all') + '" aria-pressed="' + (showAll ? 'true' : 'false') + '">' +
+      (showAll && !selectedOutside ? 'Show 6 countries' : 'All countries') + '</button>';
+
     root.innerHTML = '<div class="container"><div class="section-heading"><span class="eyebrow">FIND YOUR NEXT OPPORTUNITY</span><h1>Browse sample jobs</h1><p>Every card opens its own page, with the country notes and a requirement check you can tick yourself.</p></div>' +
       '<div class="filter-bar" aria-label="Filter by country"><span>Country</span>' +
-      button("country", "", "All") + data.countries.map(function (item) { return button("country", item.id, (item.flag ? item.flag + " " : "") + item.name); }).join("") +
+      button("country", "", "All") + countryButtons + allCountries +
       '</div><div class="filter-bar" aria-label="Filter by category"><span>Category</span>' +
       button("category", "", "All") + categories.map(function (id) { return button("category", id, data.categoryName[id]); }).join("") +
       '</div><div class="job-grid">' + (filtered.length ? filtered.map(jobCard).join("") : '<p class="detail-copy">No sample roles match this filter. Clear one of the filters and try again.</p>') +
@@ -164,7 +176,10 @@
         var next = new URL(window.location.href);
         var kind = chip.getAttribute("data-kind");
         var id = chip.getAttribute("data-id");
-        if (id) next.searchParams.set(kind, id);
+        if (kind === "list") {
+          if (id) next.searchParams.set("list", id);
+          else next.searchParams.delete("list");
+        } else if (id) next.searchParams.set(kind, id);
         else next.searchParams.delete(kind);
         window.location.href = next.pathname + next.search;
       });

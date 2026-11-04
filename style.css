@@ -280,6 +280,8 @@ footer{padding-bottom:84px}
 .filter-bar>span{font-size:12px;font-weight:800;color:#172b63;margin-right:4px}
 .filter-chip{border:1px solid #d5deee;background:#fff;color:#172b63;border-radius:999px;padding:8px 12px;font:700 13px "DM Sans",sans-serif;cursor:pointer;min-height:40px}
 .filter-chip.is-active{background:#172b63;color:#fff;border-color:#172b63}
+.filter-more{border-style:dashed;background:#f4f7fb;font-weight:800}
+.filter-more.is-active{border-style:solid}
 .req-list{list-style:none;margin:0 0 12px;padding:0}
 .req-item{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #eadfdc;border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff8f6}
 .req-item label{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#17264b;font-weight:600}
