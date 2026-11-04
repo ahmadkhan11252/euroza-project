@@ -728,6 +728,24 @@ body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
   font-size:17px;min-height:48px;box-shadow:0 10px 22px #172b6328;
 }
 .trust-split .text-link:hover{background:#243e84;color:#fff}
+.talk-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.talk-choices .text-link{margin-top:0}
+.trust-split .talk-book{background:#0f766e}
+.trust-split .talk-book:hover{background:#0c5f59;color:#fff}
+.talk-note{margin:12px 0 0;max-width:480px;font-size:14px;line-height:1.55;color:#445068}
+.kind-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.kind-switch button{border:1px solid #d5deee;background:#f7f9fb;color:#172b63;border-radius:14px;min-height:72px;padding:10px 12px;font:800 14px/1.3 Manrope,sans-serif;cursor:pointer;text-align:left}
+.kind-switch button small{display:block;font:600 12px/1.4 "DM Sans",sans-serif;color:#5c6b86;margin-top:3px}
+.kind-switch button[aria-selected="true"]{background:#172b63;color:#fff;border-color:#172b63}
+.kind-switch button[aria-selected="true"] small{color:#d7e0f2}
+.kind-switch button[data-kind="appointment"][aria-selected="true"]{background:#0f766e;border-color:#0f766e}
+.appointment-only[hidden]{display:none !important}
+.form-card label.doc-ready{display:flex;align-items:flex-start;gap:10px;font-weight:600;font-size:14px;line-height:1.45}
+.form-card label.doc-ready input{width:18px;height:18px;min-height:0;margin-top:3px;flex:none}
+@media(max-width:700px){
+  .kind-switch{grid-template-columns:1fr}
+  .talk-choices .text-link{width:100%;justify-content:center}
+}
 .hero-mosaic a.hero-photo{display:block;color:inherit;cursor:pointer}
 .hero-mosaic .hero-photo img{transition:transform .55s ease}
 .hero-mosaic .hero-photo:hover img,.hero-mosaic .hero-photo:focus-visible img{transform:scale(1.08)}

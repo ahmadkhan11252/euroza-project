@@ -304,6 +304,61 @@
     var linkedCountry = libraryItem("countries", params.get("country") || "");
     var topicField = enquiryForm.querySelector("[name=topic]");
     var messageField = enquiryForm.querySelector("[name=message]");
+    var dateField = enquiryForm.querySelector("[name=date]");
+    var prepareButton = document.getElementById("prepare-email");
+    var contactTitle = document.getElementById("contact-title");
+    var contactLead = document.getElementById("contact-lead");
+    var contactKicker = document.getElementById("contact-kicker");
+    var kindButtons = document.querySelectorAll(".kind-switch button");
+    var emailDefault = "I would like to talk with the team about the services and the process.";
+    var appointmentDefault = "I have my information and attested documents ready, and I would like to schedule an appointment.";
+    if (dateField) {
+      var today = new Date();
+      var month = String(today.getMonth() + 1);
+      var day = String(today.getDate());
+      if (month.length < 2) month = "0" + month;
+      if (day.length < 2) day = "0" + day;
+      dateField.min = today.getFullYear() + "-" + month + "-" + day;
+    }
+
+    function setKind(kind) {
+      kind = kind === "appointment" ? "appointment" : "email";
+      enquiryForm.dataset.kind = kind;
+      var appointmentFields = enquiryForm.querySelectorAll(".appointment-only");
+      for (var i = 0; i < appointmentFields.length; i++) appointmentFields[i].hidden = kind !== "appointment";
+      for (var j = 0; j < kindButtons.length; j++) {
+        kindButtons[j].setAttribute("aria-selected", kindButtons[j].getAttribute("data-kind") === kind ? "true" : "false");
+      }
+      if (prepareButton) prepareButton.textContent = kind === "appointment" ? "Prepare the appointment email" : "Prepare my email";
+      var phoneOptional = document.getElementById("phone-optional");
+      if (phoneOptional) phoneOptional.textContent = kind === "appointment" ? "so we can confirm" : "optional";
+      if (contactKicker) contactKicker.lastChild.textContent = kind === "appointment" ? " BOOK A TIME" : " WRITE TO THE TEAM";
+      if (contactTitle) contactTitle.textContent = kind === "appointment" ? "Ask for an appointment." : "Tell us what you want to know.";
+      if (contactLead) {
+        contactLead.textContent = kind === "appointment"
+          ? "Use this when you already have your information and attested documents. Choose a date and a time. The request goes to info@euroza.example, and the team replies to confirm. Nothing is booked until that reply."
+          : "Ask about the services and the process. The note is prepared here, then you send one email from your own email app to info@euroza.example.";
+      }
+      if (topicField && (topicField.value === "Services and the process" || topicField.value === "Appointment" || !topicField.value)) {
+        topicField.value = kind === "appointment" ? "Appointment" : "Services and the process";
+      }
+      if (messageField && (!messageField.value || messageField.value === emailDefault || messageField.value === appointmentDefault)) {
+        messageField.value = kind === "appointment" ? appointmentDefault : emailDefault;
+      }
+      if (messageField) {
+        messageField.placeholder = kind === "appointment" ? "Anything the team should know before the appointment?" : "What should the team explain?";
+      }
+      var next = new URL(window.location.href);
+      next.searchParams.set("kind", kind);
+      history.replaceState(null, "", next.pathname + next.search);
+    }
+
+    for (var b = 0; b < kindButtons.length; b++) {
+      kindButtons[b].addEventListener("click", function () {
+        setKind(this.getAttribute("data-kind"));
+      });
+    }
+    setKind(params.get("kind") === "appointment" ? "appointment" : "email");
 
     if (job) {
       var jobCountry = libraryItem("countries", job.country);
@@ -315,7 +370,7 @@
       }
       if (topicField) topicField.value = "A sample role";
       if (countrySelect && jobCountry) countrySelect.value = jobCountry.name;
-      if (messageField && !messageField.value) {
+      if (messageField && (!messageField.value || messageField.value === emailDefault || messageField.value === appointmentDefault)) {
         messageField.value = "I would like to ask about the sample role " + roleLabel + ".";
       }
     } else if (linkedCountry) {
@@ -325,7 +380,7 @@
         roleBanner.hidden = false;
         roleBanner.textContent = "This note is about " + linkedCountry.name + ".";
       }
-      if (messageField && !messageField.value) {
+      if (messageField && (!messageField.value || messageField.value === emailDefault || messageField.value === appointmentDefault)) {
         messageField.value = "I would like to ask about working in " + linkedCountry.name + ".";
       }
     }
@@ -342,6 +397,10 @@
       var country = String(data.get("country") || "").trim();
       var role = String(data.get("role") || "").trim();
       var message = String(data.get("message") || "").trim();
+      var kind = enquiryForm.dataset.kind === "appointment" ? "appointment" : "email";
+      var when = String(data.get("date") || "").trim();
+      var slot = String(data.get("time") || "").trim();
+      var documentsReady = enquiryForm.querySelector("[name=documents]");
       var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       var phoneDigits = phone.replace(/\D/g, "");
       if (!name || !emailOk || message.length < 10) {
@@ -352,14 +411,37 @@
         enquiryNote.textContent = "Add a phone number we can read, or leave the phone field empty.";
         return;
       }
+      if (kind === "appointment") {
+        var chosen = new Date(when + "T00:00:00");
+        var startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+        if (!when || isNaN(chosen.getTime()) || chosen < startOfToday || !slot) {
+          enquiryNote.textContent = "Choose today or a later date, and a time for the appointment.";
+          return;
+        }
+        if (!documentsReady || !documentsReady.checked) {
+          enquiryNote.textContent = "Confirm that your information and attested documents are already with you.";
+          return;
+        }
+        if (phoneDigits.length < 6) {
+          enquiryNote.textContent = "Add a phone number so the team can confirm the appointment.";
+          return;
+        }
+      }
       var lines = ["Name: " + name, "Email: " + email];
       if (phone) lines.push("Phone: " + phone);
       if (topic) lines.push("Topic: " + topic);
       if (country) lines.push("Country: " + country);
       if (role) lines.push("Sample role: " + role);
+      if (kind === "appointment") {
+        lines.push("Request: Appointment");
+        lines.push("Preferred date: " + when);
+        lines.push("Preferred time: " + slot + " (sender's local time)");
+        lines.push("Attested documents: with the sender, not attached");
+      }
       lines.push("", message);
       var body = lines.join("\n");
-      var subject = "Euroza enquiry from " + name;
+      var subject = kind === "appointment" ? "Euroza appointment request from " + name : "Euroza question from " + name;
       draft = {
         subject: subject,
         body: body,
@@ -375,6 +457,14 @@
         roleId: params.get("role") || "",
         roleLabel: role
       });
+      var panelTitle = sendPanel.querySelector("h2");
+      var panelCopy = sendPanel.querySelector(".detail-copy");
+      if (panelTitle) panelTitle.textContent = kind === "appointment" ? "Your appointment request is ready." : "Your message is ready.";
+      if (panelCopy) {
+        panelCopy.textContent = kind === "appointment"
+          ? "Nothing is booked yet. Open your email app to send this request to info@euroza.example. The team replies to confirm a time. Do not attach passport scans."
+          : "Nothing has been sent. Open your email app when you are happy with the text, or copy it into mail you already use.";
+      }
       enquiryNote.textContent = "";
       if (sendNote) sendNote.textContent = "";
       enquiryForm.hidden = true;

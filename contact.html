@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <a class="skip-link" href="#page">Skip to content</a>
@@ -36,9 +36,9 @@
     </div>
     <div class="contact-layout">
       <div>
-        <span class="eyebrow"><i></i> WRITE TO THE TEAM</span>
-        <h1 class="detail-title">Tell us what you want to know.</h1>
-        <p class="detail-copy">Ask about a country, a sample role, or the documents you should check next. We prepare the message here, then you send it from your own email app.</p>
+        <span class="eyebrow" id="contact-kicker"><i></i> WRITE TO THE TEAM</span>
+        <h1 class="detail-title" id="contact-title">Tell us what you want to know.</h1>
+        <p class="detail-copy" id="contact-lead">Ask about the services and the process. The note is prepared here, then you send one email from your own email app to info@euroza.example.</p>
         <div class="contact-cards">
           <a class="contact-card" href="mailto:info@euroza.example">
             <span class="contact-mark" aria-hidden="true">@</span>
@@ -56,6 +56,10 @@
         <p class="contact-caution">Do not put passport scans or other identity documents in this message. Share those only after the team confirms a channel in writing. Euroza does not guarantee a visa, a permit, or a job.</p>
       </div>
       <div class="form-card" id="enquiry-card">
+        <div class="kind-switch" role="tablist" aria-label="Ways to contact the team">
+          <button type="button" id="kind-email" data-kind="email" role="tab" aria-selected="true">Ask by email<small>Services and the process</small></button>
+          <button type="button" id="kind-appointment" data-kind="appointment" role="tab" aria-selected="false">Schedule an appointment<small>Documents already attested</small></button>
+        </div>
         <p class="role-banner" id="role-banner" hidden></p>
         <form id="enquiry-form" novalidate>
           <div class="form-grid">
@@ -65,16 +69,39 @@
             <label>Email
               <input name="email" type="email" autocomplete="email" required>
             </label>
-            <label>Phone <span class="optional">optional</span>
+            <label>Phone <span class="optional" id="phone-optional">optional</span>
               <input name="phone" type="tel" autocomplete="tel" inputmode="tel">
             </label>
             <label>Topic
               <select name="topic">
+                <option>Services and the process</option>
                 <option>General question</option>
                 <option>A sample role</option>
                 <option>A country</option>
                 <option>Documents and next steps</option>
+                <option>Appointment</option>
               </select>
+            </label>
+            <label class="appointment-only" hidden>Preferred date
+              <input name="date" type="date">
+            </label>
+            <label class="appointment-only" hidden>Preferred time
+              <select name="time">
+                <option value="">Choose a time</option>
+                <option>09:00</option>
+                <option>10:00</option>
+                <option>11:00</option>
+                <option>12:00</option>
+                <option>13:00</option>
+                <option>14:00</option>
+                <option>15:00</option>
+                <option>16:00</option>
+                <option>17:00</option>
+              </select>
+            </label>
+            <label class="full appointment-only doc-ready" hidden>
+              <input name="documents" type="checkbox">
+              <span>I already have my information and attested documents with me. I will bring them to the appointment, and I will not attach scans to this email.</span>
             </label>
             <label class="full">Country of interest
               <select name="country" id="country-select">
@@ -99,7 +126,7 @@
             </label>
           </div>
           <input type="hidden" name="role" id="role-field" value="">
-          <button class="btn" type="submit">Prepare my email</button>
+          <button class="btn" id="prepare-email" type="submit">Prepare my email</button>
           <p class="form-note" id="enquiry-note" role="status"></p>
         </form>
         <div class="send-panel" id="send-panel" hidden>
@@ -133,6 +160,6 @@
 </footer>
 <a class="whatsapp" href="mailto:info@euroza.example" aria-label="Email Euroza"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg><span>Write to us</span></a>
 <script src="data.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
