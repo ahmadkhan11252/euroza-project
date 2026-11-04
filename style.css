@@ -564,3 +564,43 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 @media(max-width:420px){
   .hero h1{font-size: 38px}
 }
+
+/* Featured jobs: two wide cards on screen. */
+
+.jobs-feature{
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, #fff6d4 0%, transparent 55%),
+    linear-gradient(180deg, #eef4ff 0%, #f7f9fc 100%);
+}
+.jobs-feature .job-grid{grid-template-columns:1fr 1fr;gap:22px}
+.jobs-feature .job-card{
+  border:1px solid #e3ebf6;
+  border-radius:20px;
+  padding:12px 12px 6px;
+  box-shadow:0 16px 36px #172b6314;
+  overflow:visible;
+}
+.jobs-feature .job-card:hover{transform:translateY(-6px);box-shadow:0 22px 40px #172b6320}
+.jobs-feature .job-shot{border-radius:16px;overflow:hidden}
+.jobs-feature .job-shot img{height:250px}
+.jobs-feature .flag-badge{
+  width:46px;height:46px;top:12px;left:12px;right:auto;padding:0;overflow:hidden;
+  border:3px solid #fff;box-shadow:0 8px 18px #0c1b3d40;
+}
+.jobs-feature .flag-badge svg{width:100%;height:100%;display:block}
+.jobs-feature .job-body{padding:16px 8px 12px}
+.jobs-feature .job-type{font-size:12px;letter-spacing:.04em;padding:6px 10px}
+.jobs-feature .job-body h3{font-size:22px;margin:12px 0 4px}
+.jobs-feature .job-body>p{font-size:15px}
+.jobs-feature .job-meta{margin-top:16px;padding-top:14px}
+.jobs-feature .job-meta strong{font-size:22px}
+.jobs-feature .job-meta a{
+  background:#f0b429;color:#17264b;border-radius:999px;
+  padding:10px 18px;font-size:13px;min-height:42px;
+  display:inline-flex;align-items:center;
+}
+.jobs-feature .job-meta a:hover{background:#ffe08a;color:#17264b}
+@media(max-width:700px){
+  .jobs-feature .job-grid{grid-template-columns:1fr}
+  .jobs-feature .job-shot img{height:210px}
+}
