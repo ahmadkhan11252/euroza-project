@@ -5,6 +5,22 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
+  var countryList = document.querySelector(".footer-country-list");
+  if (countryList && window.EUROZA && window.EUROZA.countries) {
+    window.EUROZA.countries.forEach(function (country) {
+      var link = document.createElement("a");
+      link.href = "country.html?id=" + encodeURIComponent(country.id);
+      if (country.flag) {
+        var flag = document.createElement("span");
+        flag.setAttribute("aria-hidden", "true");
+        flag.textContent = country.flag;
+        link.appendChild(flag);
+      }
+      link.appendChild(document.createTextNode(country.name));
+      countryList.appendChild(link);
+    });
+  }
+
   var THEME_KEY = "euroza-theme";
 
   function paintTheme(name) {

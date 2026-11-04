@@ -72,6 +72,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles on this site are shown around €2,300–€2,600 a month before tax. A real contract can be higher or lower.",
       authority: "Norwegian Directorate of Immigration (UDI)",
       permit: "Work in Norway normally needs a job offer and a residence permit. UDI makes that decision. Euroza does not file it and does not guarantee the outcome.",
+      study: "A study stay is a different permit from work. It usually starts with admission, funds, and a place to live, then a decision by UDI. Any job during study follows the student rules, not a full work permit. Euroza does not enrol you and does not decide the permit.",
       lifestyle: "Norway is known for high wages, a short full-time week, and strict rules on safety and fairness at work. Cities such as Oslo and Bergen have international shops and places of worship. Winter darkness and the cost of housing are the parts people most often underestimate.",
       costs: [
         ["Shared room", "Often quoted around NOK 7,000–12,000 a month in the larger cities"],
@@ -95,6 +96,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,200–€2,400 a month before tax.",
       authority: "The local immigration office (Ausländerbehörde) and the Federal Employment Agency",
       permit: "A job offer is the usual starting point, then a visa or residence permit. The authority decides. Euroza does not guarantee a permit, a visa, or a job.",
+      study: "Study and work are different files. A study route usually starts with admission from a recognised institution, then a visa or residence title from the embassy or the local immigration office. Euroza does not file it and does not guarantee it.",
       lifestyle: "Germany has strong worker protections, reliable trains in much of the country, and a large manufacturing and logistics sector. Learning some German makes daily life and most office jobs much easier.",
       costs: [
         ["Shared room", "Often quoted around €450–€800 a month, more in Munich and Hamburg"],
@@ -118,6 +120,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €1,900–€2,100 a month before tax.",
       authority: "The French consulate, then the prefecture and OFII after arrival",
       permit: "France checks the job, the employer, and your documents before a long-stay visa. Euroza can explain the public steps. It cannot promise the prefecture will approve them.",
+      study: "A student long-stay visa is not the work route above. It usually starts with admission, often through the public Campus France path, then the consulate and later the prefecture. Euroza does not enrol anyone.",
       lifestyle: "France pairs strict labour rules with a high cost of housing in Paris. Lyon and other cities are often more realistic on rent. Food hygiene and service standards in kitchens are taken seriously.",
       costs: [
         ["Shared room", "Often quoted around €500–€900 a month, higher in central Paris"],
@@ -141,6 +144,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,000–€2,150 a month before tax.",
       authority: "The sportello unico per l'immigrazione and the questura",
       permit: "An Italian work route depends on quotas, the employer, and the police headquarters. Timing is not fixed. Euroza does not control those offices.",
+      study: "A study visa is requested at the consulate after a school accepts you. After arrival the local police headquarters records the stay. It is separate from a work permit. Euroza does not decide either.",
       lifestyle: "Work is concentrated in the north for factories and across tourist cities for kitchens and hotels. Public healthcare is available to legal residents. Italian helps with landlords, doctors, and supervisors.",
       costs: [
         ["Shared room", "Often quoted around €350–€650 a month outside the most tourist streets"],
@@ -164,6 +168,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €1,700–€2,500 a month before tax. Construction samples sit at the top of that range.",
       authority: "AIMA, Portugal's agency for migration",
       permit: "A residence permit for work depends on a real job and AIMA's decision. Euroza does not issue permits.",
+      study: "A study residence route goes through the consulate or AIMA after a school admits you. It is not the work permit above. Euroza does not issue it.",
       lifestyle: "Lisbon and Porto are the main job markets people ask about. Housing has become expensive in both. The climate and the food are the reasons many people still choose Portugal.",
       costs: [
         ["Shared room", "Often quoted around €400–€700 a month in Lisbon"],
@@ -187,6 +192,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €1,800–€1,950 a month before tax.",
       authority: "The Spanish consulate and the extranjería office",
       permit: "Spain ties most first work permits to an employer and a specific process. The office decides. Euroza does not.",
+      study: "A study stay in Spain is separate from a work permit. It usually starts with admission, funds, and health cover, then a decision by the consulate or the extranjería office. Any work during study is limited by the rule in force. Read that rule before you count on a wage. Euroza does not decide the visa.",
       lifestyle: "Madrid, Barcelona, and the coastal cities have hospitality and warehouse work. Afternoons are hot in summer, so outdoor roles need a realistic view of the climate. Public healthcare covers legal residents.",
       costs: [
         ["Shared room", "Often quoted around €400–€750 a month, higher in central Barcelona"],
@@ -210,6 +216,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,150–€2,300 a month before tax.",
       authority: "Immigration and Naturalisation Service (IND)",
       permit: "The employer is usually the sponsor. IND decides on the residence permit. Euroza cannot speed that up or promise it.",
+      study: "IND handles study residence and work residence as different permits. Study usually needs a recognised school as sponsor. Euroza is not that sponsor and does not decide the permit.",
       lifestyle: "The Netherlands is flat, well connected by train and bicycle, and strict about contracts and payslips. Housing is the hard part, especially near Amsterdam and Rotterdam.",
       costs: [
         ["Shared room", "Often quoted around €600–€1,000 a month"],
@@ -233,6 +240,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,200–€2,700 a month before tax.",
       authority: "Swedish Migration Agency (Migrationsverket)",
       permit: "A Swedish work permit needs an offer that meets Swedish pay and insurance rules. Migrationsverket decides. Euroza does not.",
+      study: "Migrationsverket decides student residence permits and work permits separately. A study application usually needs admission and enough funds. Euroza does not file it.",
       lifestyle: "Sweden ranks high on safety and worker protection. Unions are part of normal working life. Winter and the wait for a personal identity number are the practical hurdles after arrival.",
       costs: [
         ["Shared room", "Often quoted around SEK 5,000–9,000 a month"],
@@ -256,6 +264,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €1,200–€1,300 a month before tax. Living costs are lower than in Norway or the Netherlands.",
       authority: "The voivodeship office, and the Polish consulate for the visa",
       permit: "Poland uses work permits and, for some nationalities, a declaration from the employer. The office decides. Euroza does not guarantee a visa.",
+      study: "A study visa and a work permit are different decisions, usually involving the consulate and the voivodeship office. Admission comes first for study. Euroza does not guarantee either outcome.",
       lifestyle: "Warsaw and the industrial cities around it have factory and warehouse work. Rent is lower than in Western Europe. Polish is important outside the workplace.",
       costs: [
         ["Shared room", "Often quoted around PLN 1,200–2,200 a month"],
@@ -279,6 +288,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €1,900–€2,200 a month before tax.",
       authority: "The provincial immigration office. In Vienna that is MA 35.",
       permit: "Austria has several work-residence routes, and most need an employer. The authority decides. Euroza does not issue Red-White-Red Cards or any other permit.",
+      study: "A study residence title and a work residence title are different. Study usually starts with admission and a consulate or provincial-office decision, including MA 35 in Vienna. Euroza does not issue either title.",
       lifestyle: "Vienna is regularly ranked among the most liveable cities, with strong public transport and public healthcare for insured residents. Mountain regions add seasonal hotel and building work.",
       costs: [
         ["Shared room", "Often quoted around €450–€750 a month"],
@@ -302,6 +312,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,050–€2,200 a month before tax.",
       authority: "The Belgian Immigration Office, with the region involved in the work permit",
       permit: "Belgium splits the work authorisation and the visa. The region and the Immigration Office both have a say. Euroza does not decide either one.",
+      study: "A student visa and a work authorisation are separate. The Immigration Office handles the stay, and a region may handle the work side. Euroza decides neither.",
       lifestyle: "Antwerp is a major port and logistics city. Brussels is more administrative and hospitality. The country is small, so weekend travel by train is easy. Language changes as soon as you cross a regional border.",
       costs: [
         ["Shared room", "Often quoted around €500–€800 a month"],
@@ -325,6 +336,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,300–€2,600 a month before tax. Rent in Dublin takes a large share of that.",
       authority: "The Department of Enterprise, Trade and Employment for employment permits",
       permit: "Ireland is not in Schengen. An employment permit is a separate step from permission to enter. The department decides. Euroza does not.",
+      study: "Ireland treats study permission and employment permits as different decisions. Employment permits sit with the Department of Enterprise, Trade and Employment. Study permission sits with Irish immigration. Euroza decides neither.",
       lifestyle: "English is the working language, which is why many people look at Ireland first. Housing, especially in Dublin, is the main pressure. Cork and other cities are part of the same job market for hotels and sites.",
       costs: [
         ["Shared room", "Often quoted around €700–€1,200 a month in Dublin"],
@@ -348,6 +360,7 @@ window.EUROZA = (function () {
       salaryNote: "Sample roles here are shown around €2,800–€2,900 a month before tax. Tax and rent are both high.",
       authority: "SIRI, the Danish Agency for International Recruitment and Integration",
       permit: "Danish work schemes need a qualifying job and SIRI's approval. Euroza does not grant schemes or residence cards.",
+      study: "SIRI handles several study and work schemes, and they are not interchangeable. A study stay usually needs admission and funds before SIRI decides. Euroza does not grant a scheme or a residence card.",
       lifestyle: "Denmark has a short working week, strong unions, and excellent cycling in the cities. Copenhagen is expensive. Aarhus has manufacturing and a slightly wider housing market.",
       costs: [
         ["Shared room", "Often quoted around DKK 5,000–8,000 a month"],

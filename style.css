@@ -728,6 +728,22 @@ body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
   font-size:17px;min-height:48px;box-shadow:0 10px 22px #172b6328;
 }
 .trust-split .text-link:hover{background:#243e84;color:#fff}
+.footer-countries{margin-top:28px}
+.footer-countries h4{font:800 13px Manrope,sans-serif;color:#fff;margin:0 0 12px}
+.footer-country-list{display:flex;flex-wrap:wrap;gap:8px}
+.footer-country-list a{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;
+  border-radius:999px;border:1px solid #ffffff38;background:#ffffff12;color:#fff;
+  font-size:14px;font-weight:700;
+}
+.footer-country-list a span{font-size:16px;line-height:1}
+.footer-country-list a:hover{background:#f4c64f;color:#17264b}
+.route-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 28px}
+.route-grid article{background:#fff;border:1px solid #e6eef8;border-radius:18px;padding:18px 18px 8px;box-shadow:0 10px 24px #172b630e}
+.route-grid h2{font:800 24px/1.2 Manrope,sans-serif;color:#172b63;margin:8px 0 8px}
+@media(max-width:800px){
+  .route-grid{grid-template-columns:1fr}
+}
 @media(max-width:800px){
   .process-copy h2{font-size:30px}
   .process-list li{grid-template-columns:1fr}
