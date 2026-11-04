@@ -418,7 +418,9 @@
         var action = saved
           ? '<button class="btn btn-light" type="button" data-remove-role="' + escapeHtml(job.id) + '">Remove</button>'
           : '<button class="btn btn-light" type="button" data-keep-role="' + escapeHtml(job.id) + '">Save</button>';
-        return '<article class="dash-role"><img src="' + job.image + '" alt=""><div><h3>' + escapeHtml(job.title) + '</h3><p>' +
+        return '<article class="dash-role"><div class="job-shot"><img src="' + job.image + '" alt="">' +
+          (country && country.flag ? '<span class="flag-badge" aria-hidden="true">' + country.flag + '</span>' : '') +
+          '</div><div><h3>' + escapeHtml(job.title) + '</h3><p>' +
           escapeHtml(job.city) + (country ? ", " + escapeHtml(country.name) : "") + '</p><p class="dash-meta">' + met + " of " +
           (job.requirements || []).length + " requirements met" + (asked ? " · Message prepared" : "") + '</p><div class="hero-buttons"><a class="text-link" href="job.html?id=' +
           encodeURIComponent(job.id) + '">Open the role</a><a class="text-link" href="contact.html?role=' + encodeURIComponent(job.id) +

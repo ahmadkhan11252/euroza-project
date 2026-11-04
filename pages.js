@@ -53,9 +53,18 @@
     return new URLSearchParams(window.location.search);
   }
 
+  function flagBadge(flag) {
+    return flag ? '<span class="flag-badge" aria-hidden="true">' + flag + '</span>' : '';
+  }
+
+  function shot(src, alt, flag) {
+    return '<div class="shot"><img src="' + src + '" alt="' + alt + '">' + flagBadge(flag) + '</div>';
+  }
+
   function jobCard(job) {
     var country = countryById(job.country);
-    return '<article class="job-card"><img src="' + job.image + '" alt=""><div class="job-body"><span class="job-type">' +
+    return '<article class="job-card"><div class="job-shot"><img src="' + job.image + '" alt="">' + flagBadge(country.flag) +
+      '</div><div class="job-body"><span class="job-type">' +
       escapeHtml(job.type.toUpperCase()) + '</span><h3>' + escapeHtml(job.title) + '</h3><p>' +
       escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="job-meta"><strong>' +
       escapeHtml(job.salary) + ' <small>/ month*</small></strong><a href="job.html?id=' + encodeURIComponent(job.id) +
@@ -64,9 +73,9 @@
 
   function countryCard(country) {
     var count = jobsForCountry(country.id).length;
-    var label = country.label ? '<span class="country-label">' + escapeHtml(country.label) + '</span>' : '';
+    var label = country.label ? '<span class="country-label">' + escapeHtml(country.label.toUpperCase()) + '</span>' : '';
     return '<article class="country-card"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt) + '">' +
-      label + '<div><h3>' + escapeHtml(country.name) + '</h3><p>' + count + ' sample roles</p><a href="country.html?id=' +
+      label + flagBadge(country.flag) + '<div><h3>' + escapeHtml(country.name) + '</h3><p>' + count + ' sample roles</p><a href="country.html?id=' +
       encodeURIComponent(country.id) + '">Explore country →</a></div></article>';
   }
 
@@ -102,7 +111,7 @@
     ];
     root.innerHTML = '<div class="container">' +
       '<p class="crumb"><a href="countries.html">Countries</a> <span>/</span> ' + escapeHtml(country.name) + '</p>' +
-      '<div class="detail-hero"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt) + '"><div><span class="eyebrow">' +
+      '<div class="detail-hero">' + shot(country.image, escapeHtml(country.imageAlt), country.flag) + '<div><span class="eyebrow">' +
       escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">Work in ' + escapeHtml(country.name) +
       '</h1><p class="detail-copy">' + escapeHtml(country.lifestyle) + '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) +
       '</p><div class="hero-buttons"><a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' sample roles</a><a class="btn btn-light" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
@@ -140,7 +149,7 @@
 
     root.innerHTML = '<div class="container"><div class="section-heading"><span class="eyebrow">FIND YOUR NEXT OPPORTUNITY</span><h1>Browse sample jobs</h1><p>Every card opens its own page, with the country notes and a requirement check you can tick yourself.</p></div>' +
       '<div class="filter-bar" aria-label="Filter by country"><span>Country</span>' +
-      button("country", "", "All") + data.countries.map(function (item) { return button("country", item.id, item.name); }).join("") +
+      button("country", "", "All") + data.countries.map(function (item) { return button("country", item.id, (item.flag ? item.flag + " " : "") + item.name); }).join("") +
       '</div><div class="filter-bar" aria-label="Filter by category"><span>Category</span>' +
       button("category", "", "All") + categories.map(function (id) { return button("category", id, data.categoryName[id]); }).join("") +
       '</div><div class="job-grid">' + (filtered.length ? filtered.map(jobCard).join("") : '<p class="detail-copy">No sample roles match this filter. Clear one of the filters and try again.</p>') +
@@ -187,7 +196,7 @@
 
     root.innerHTML = '<div class="container"><p class="crumb"><a href="jobs.html">Jobs</a> <span>/</span> <a href="country.html?id=' +
       encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
-      '<div class="detail-hero"><img src="' + job.image + '" alt=""><div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
+      '<div class="detail-hero">' + shot(job.image, "", country.flag) + '<div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
       '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
       escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="contact.html?role=' + encodeURIComponent(job.id) + '">Ask about this role</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +

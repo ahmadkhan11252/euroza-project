@@ -59,6 +59,7 @@ window.EUROZA = (function () {
     {
       id: "norway",
       name: "Norway",
+      flag: "🇳🇴",
       image: "https://images.unsplash.com/photo-1544085311-11a028465b03?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Bergen waterfront, Norway",
       label: "Popular",
@@ -81,6 +82,7 @@ window.EUROZA = (function () {
     {
       id: "germany",
       name: "Germany",
+      flag: "🇩🇪",
       image: "https://images.unsplash.com/photo-1554072675-66db59dba46f?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Brandenburg Gate, Berlin, Germany",
       label: "In demand",
@@ -103,6 +105,7 @@ window.EUROZA = (function () {
     {
       id: "france",
       name: "France",
+      flag: "🇫🇷",
       image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Paris, France",
       label: "Great lifestyle",
@@ -125,6 +128,7 @@ window.EUROZA = (function () {
     {
       id: "italy",
       name: "Italy",
+      flag: "🇮🇹",
       image: "https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "The Colosseum in Rome, Italy",
       label: "New options",
@@ -147,6 +151,7 @@ window.EUROZA = (function () {
     {
       id: "portugal",
       name: "Portugal",
+      flag: "🇵🇹",
       image: "https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "A yellow tram in Lisbon, Portugal",
       label: "",
@@ -169,6 +174,7 @@ window.EUROZA = (function () {
     {
       id: "spain",
       name: "Spain",
+      flag: "🇪🇸",
       image: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Madrid, Spain",
       label: "",
@@ -191,6 +197,7 @@ window.EUROZA = (function () {
     {
       id: "netherlands",
       name: "Netherlands",
+      flag: "🇳🇱",
       image: "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Amsterdam canals, the Netherlands",
       label: "Logistics",
@@ -213,6 +220,7 @@ window.EUROZA = (function () {
     {
       id: "sweden",
       name: "Sweden",
+      flag: "🇸🇪",
       image: "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Stockholm, Sweden",
       label: "Nordic",
@@ -235,6 +243,7 @@ window.EUROZA = (function () {
     {
       id: "poland",
       name: "Poland",
+      flag: "🇵🇱",
       image: "https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Warsaw, Poland",
       label: "Lower cost",
@@ -257,6 +266,7 @@ window.EUROZA = (function () {
     {
       id: "austria",
       name: "Austria",
+      flag: "🇦🇹",
       image: "https://images.unsplash.com/photo-1609856878074-cf31e21ccb6b?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "The Hofburg in Vienna, Austria",
       label: "",
@@ -279,6 +289,7 @@ window.EUROZA = (function () {
     {
       id: "belgium",
       name: "Belgium",
+      flag: "🇧🇪",
       image: "https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Dinant on the river, Belgium",
       label: "",
@@ -301,6 +312,7 @@ window.EUROZA = (function () {
     {
       id: "ireland",
       name: "Ireland",
+      flag: "🇮🇪",
       image: "https://images.unsplash.com/photo-1549918864-48ac978761a4?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Dublin, Ireland",
       label: "English",
@@ -323,6 +335,7 @@ window.EUROZA = (function () {
     {
       id: "denmark",
       name: "Denmark",
+      flag: "🇩🇰",
       image: "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1400&q=80",
       imageAlt: "Nyhavn in Copenhagen, Denmark",
       label: "Nordic",
