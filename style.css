@@ -625,3 +625,32 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
   .whatsapp:hover,.whatsapp:focus-visible{width:58px;padding:0;gap:0;justify-content:center}
   .whatsapp:hover span,.whatsapp:focus-visible span{max-width:0;opacity:0}
 }
+
+/* Stat cards replace the divided number strip. */
+
+.stats-strip{background:linear-gradient(180deg,#fff 0%,#f4f7fb 100%);padding:8px 0 36px}
+.stats-strip .stats-grid{gap:14px}
+.stats-strip .stats-grid>div{
+  background:#fff;border:1px solid #e5edf7;border-radius:18px;
+  box-shadow:0 12px 28px #172b6312;padding:18px 12px 16px;
+  transition:transform .2s,box-shadow .2s;
+}
+.stats-strip .stats-grid>div:hover{transform:translateY(-4px);box-shadow:0 18px 34px #172b631c}
+.stats-strip .stat-ico{
+  width:52px;height:52px;margin:0 auto 12px;border-radius:16px;
+  background:#172b63;color:#f4c64f;box-shadow:0 8px 16px #172b6328;
+}
+.stats-strip .stat-ico svg{width:24px;height:24px}
+.stats-strip .stats-grid strong{font-size:32px;letter-spacing:-1px;color:#172b63}
+.stats-strip .stats-grid strong::after{
+  content:"";display:block;width:28px;height:3px;margin:8px auto 8px;border-radius:99px;
+  background:linear-gradient(90deg,#e7b32e,#ffe08a);
+}
+.stats-strip .stats-grid span{display:block;font-size:13px;font-weight:700;color:#445068}
+.stats-strip .stats-note{margin-top:16px}
+@media(max-width:900px){
+  .stats-strip .stats-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:560px){
+  .stats-strip .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
