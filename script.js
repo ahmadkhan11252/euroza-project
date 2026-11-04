@@ -5,6 +5,33 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
+  var THEME_KEY = "euroza-theme";
+
+  function paintTheme(name) {
+    var aesthetic = name === "aesthetic";
+    document.body.classList.toggle("theme-aesthetic", aesthetic);
+    document.querySelectorAll("[data-theme]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-theme") === name ? "true" : "false");
+    });
+  }
+
+  var theme = localStorage.getItem(THEME_KEY);
+  if (theme !== "original" && theme !== "aesthetic") theme = "aesthetic";
+  var themeSwitch = document.createElement("div");
+  themeSwitch.className = "theme-switch";
+  themeSwitch.setAttribute("role", "group");
+  themeSwitch.setAttribute("aria-label", "Page background");
+  themeSwitch.innerHTML = "<span>Background</span><button type=\"button\" data-theme=\"original\">Original</button><button type=\"button\" data-theme=\"aesthetic\">Aesthetic</button>";
+  document.body.appendChild(themeSwitch);
+  paintTheme(theme);
+  themeSwitch.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-theme]");
+    if (!button) return;
+    theme = button.getAttribute("data-theme");
+    localStorage.setItem(THEME_KEY, theme);
+    paintTheme(theme);
+  });
+
   function setOpen(open) {
     if (!nav || !toggle) return;
     nav.classList.toggle("open", open);

@@ -654,3 +654,46 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 @media(max-width:560px){
   .stats-strip .stats-grid{grid-template-columns:repeat(2,1fr)}
 }
+
+/* Optional aesthetic background. Original is the default stylesheet above. */
+
+.theme-switch{
+  position:fixed;left:16px;bottom:16px;z-index:40;
+  display:flex;align-items:center;gap:4px;
+  background:#fff;color:#172b63;border:1px solid #e4ebf5;border-radius:999px;
+  padding:5px 6px 5px 12px;box-shadow:0 10px 24px #172b6324;
+  font:800 12px "DM Sans",sans-serif;
+}
+.theme-switch button{
+  border:0;background:transparent;color:#445068;border-radius:999px;
+  min-height:36px;padding:7px 10px;font:800 12px "DM Sans",sans-serif;cursor:pointer;
+}
+.theme-switch button[aria-pressed="true"]{background:#172b63;color:#fff}
+body.theme-aesthetic{
+  background-color:#f4efe4;
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(244,198,79,.45), transparent 26%),
+    radial-gradient(circle at 100% 8%, rgba(176,204,245,.7), transparent 32%),
+    radial-gradient(circle at 70% 100%, rgba(23,43,99,.06), transparent 34%),
+    linear-gradient(180deg,#fbf6ec 0%,#eef3fb 46%,#f6f1e6 100%);
+  background-attachment:fixed;
+}
+body.theme-aesthetic .site-header{background:rgba(255,252,247,.9);backdrop-filter:blur(12px)}
+body.theme-aesthetic .section,
+body.theme-aesthetic .section-tint,
+body.theme-aesthetic .section-blue,
+body.theme-aesthetic .upgrade-section,
+body.theme-aesthetic .jobs-feature,
+body.theme-aesthetic .section-soft:not(.final-cta){background:transparent}
+body.theme-aesthetic .stats-strip{
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(244,198,79,.28), transparent 58%),
+    linear-gradient(155deg,#141e3c 0%,#1c3268 52%,#2b467f 100%);
+  padding:28px 0 30px;
+}
+body.theme-aesthetic .stats-strip .stats-grid>div{background:rgba(255,255,255,.97);border-color:transparent}
+body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
+@media(max-width:700px){
+  .theme-switch{left:12px;bottom:12px;padding:4px}
+  .theme-switch span{display:none}
+}
