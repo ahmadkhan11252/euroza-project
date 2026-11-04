@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Euroza login. Accounts are not open on this preview.">
+  <meta name="description" content="Log in to your Euroza dashboard.">
   <title>Log in | Euroza</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="login">
 <a class="skip-link" href="#page">Skip to content</a>
 <header class="site-header">
   <div class="container nav-wrap">
@@ -22,7 +22,7 @@
       <a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact</a>
       <a class="nav-login" href="login.html" aria-current="page">Log in</a>
     </nav>
-    <div class="nav-actions"><a class="login-link" href="login.html" aria-current="page">Log in</a><a class="btn btn-small" href="contact.html">Get Started <span>↗</span></a></div>
+    <div class="nav-actions"><a class="login-link" href="login.html" aria-current="page">Log in</a><a class="btn btn-small" href="register.html">Get Started <span>↗</span></a></div>
   </div>
 </header>
 <main id="page">
@@ -32,7 +32,7 @@
     <div class="form-card">
       <span class="eyebrow">ACCOUNT</span>
       <h1 class="detail-title">Log in</h1>
-      <p class="detail-copy">Accounts are not open on this preview. There is no password to check against a server. If you need an answer about a country or a sample role, write to the team and they can reply by email.</p>
+      <p class="detail-copy">Sign in to open the dashboard for the account on this device. You can see the roles you saved, the documents you marked, and the messages you prepared.</p>
       <form class="login-fields" id="login-form" novalidate>
         <label>Email
           <input type="email" name="email" autocomplete="email" required>
@@ -43,7 +43,7 @@
         <button class="btn" type="submit">Log in</button>
         <p class="form-note" id="login-note" role="status"></p>
       </form>
-      <p class="detail-copy login-aside">Prefer to write instead? <a class="text-link" href="contact.html">Contact the team →</a></p>
+      <p class="detail-copy login-aside">New here? <a class="text-link" href="register.html">Create an account →</a></p>
     </div>
   </div>
 </section>
@@ -58,6 +58,7 @@
   <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="index.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="index.html#terms">Terms & Conditions</a></span></div>
 </footer>
 <a class="whatsapp" href="contact.html" aria-label="Contact Euroza">✆</a>
+<script src="data.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

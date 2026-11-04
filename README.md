@@ -17,11 +17,11 @@ Open http://127.0.0.1:8741
 - `index.html` — home page
 - `how-it-works.html`, `about.html` — the process and the company page
 - `contact.html` — the enquiry form, which prepares an email in your own mail app
-- `login.html` — login page (accounts are not open in this preview)
+- `register.html`, `login.html`, `dashboard.html` — an account kept in this browser, with the roles, documents, and messages for that person
 - `countries.html`, `country.html` — destination guides
 - `jobs.html`, `job.html` — sample roles and the requirement check
 - `data.js` — the stored country and job information
 - `pages.js` — renders the country and job pages
 - `style.css` — visual design
-- `script.js` — mobile menu, copyright year, login notice, and the enquiry form
+- `script.js` — mobile menu, copyright year, accounts, the dashboard, and the enquiry form
 - `favicon.svg` — browser icon

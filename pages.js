@@ -189,7 +189,7 @@
       encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
       '<div class="detail-hero"><img src="' + job.image + '" alt=""><div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
       '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
-      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><a class="btn" href="contact.html?role=' + encodeURIComponent(job.id) + '">Ask about this role</a></div></div>' +
+      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="contact.html?role=' + encodeURIComponent(job.id) + '">Ask about this role</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
       escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
       escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +

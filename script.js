@@ -36,20 +36,200 @@
     });
   }
 
+  var ACCOUNTS_KEY = "euroza-accounts";
+  var SESSION_KEY = "euroza-session";
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function readAccounts() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function writeAccounts(accounts) {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }
+
+  function currentUser() {
+    var email = localStorage.getItem(SESSION_KEY) || "";
+    var accounts = readAccounts();
+    return email && accounts[email] ? accounts[email] : null;
+  }
+
+  function saveUser(user) {
+    var accounts = readAccounts();
+    accounts[user.email] = user;
+    writeAccounts(accounts);
+    localStorage.setItem(SESSION_KEY, user.email);
+  }
+
+  function roleFromQuery() {
+    return new URLSearchParams(window.location.search).get("role") || "";
+  }
+
+  function findJob(id) {
+    var data = window.EUROZA;
+    if (!data || !data.jobs || !id) return null;
+    for (var i = 0; i < data.jobs.length; i++) {
+      if (data.jobs[i].id === id) return data.jobs[i];
+    }
+    return null;
+  }
+
+  function findCountry(id) {
+    var data = window.EUROZA;
+    if (!data || !data.countries || !id) return null;
+    for (var i = 0; i < data.countries.length; i++) {
+      if (data.countries[i].id === id) return data.countries[i];
+    }
+    return null;
+  }
+
+  function readChecks() {
+    try {
+      var saved = JSON.parse(localStorage.getItem("euroza-checks") || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function metCount(job) {
+    var checks = readChecks();
+    var count = 0;
+    (job.requirements || []).forEach(function (id) {
+      if (checks[id]) count += 1;
+    });
+    return count;
+  }
+
+  function rememberRole(roleId) {
+    var user = currentUser();
+    var job = findJob(roleId);
+    if (!user || !job) return false;
+    if (user.savedRoles.indexOf(job.id) === -1) user.savedRoles.push(job.id);
+    saveUser(user);
+    return true;
+  }
+
+  function rememberEnquiry(entry) {
+    var user = currentUser();
+    if (!user) return;
+    user.enquiries.unshift(entry);
+    user.enquiries = user.enquiries.slice(0, 8);
+    saveUser(user);
+  }
+
+  function paintAccountNav() {
+    var user = currentUser();
+    document.querySelectorAll(".login-link, .nav-login").forEach(function (link) {
+      if (user) {
+        link.textContent = user.firstName;
+        link.setAttribute("href", "dashboard.html");
+        if (document.body.getAttribute("data-page") === "dashboard") link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    });
+    var start = document.querySelector(".nav-actions .btn");
+    if (user && start) {
+      start.setAttribute("href", "dashboard.html");
+      if (start.firstChild && start.firstChild.nodeType === 3) start.firstChild.textContent = "Dashboard ";
+    }
+  }
+
+  function finishAuth(roleId) {
+    if (roleId) rememberRole(roleId);
+    window.location.href = "dashboard.html";
+  }
+
+  paintAccountNav();
+
   var loginForm = document.getElementById("login-form");
   var loginNote = document.getElementById("login-note");
-  if (loginForm && loginNote) {
+  if (loginForm && loginNote && !document.getElementById("dashboard-root")) {
+    if (currentUser() && document.body.getAttribute("data-page") === "login") {
+      finishAuth(roleFromQuery());
+    }
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = new FormData(loginForm);
-      var email = String(data.get("email") || "").trim();
+      var email = String(data.get("email") || "").trim().toLowerCase();
       var password = String(data.get("password") || "");
-      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!emailOk || password.length < 8) {
+      if (!emailPattern.test(email) || password.length < 8) {
         loginNote.textContent = "Enter a valid email and a password of at least 8 characters.";
         return;
       }
-      loginNote.textContent = "Sign-in is not open yet. There is no account to check. Use the contact page and the team can reply by email.";
+      var account = readAccounts()[email];
+      if (!account || account.password !== password) {
+        loginNote.textContent = "That email and password do not match an account on this device.";
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, email);
+      loginNote.textContent = "Signed in. Opening your dashboard.";
+      finishAuth(roleFromQuery());
+    });
+  }
+
+  var registerForm = document.getElementById("register-form");
+  var registerNote = document.getElementById("register-note");
+  if (registerForm && registerNote) {
+    var pendingRole = findJob(roleFromQuery());
+    var registerBanner = document.getElementById("register-role");
+    if (pendingRole && registerBanner) {
+      var pendingCountry = findCountry(pendingRole.country);
+      registerBanner.hidden = false;
+      registerBanner.textContent = "This account will keep the sample role " + pendingRole.title + " — " + pendingRole.city + (pendingCountry ? ", " + pendingCountry.name : "") + " on your dashboard.";
+    }
+    if (currentUser()) finishAuth(roleFromQuery());
+    registerForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(registerForm);
+      var firstName = String(data.get("first_name") || "").trim();
+      var lastName = String(data.get("last_name") || "").trim();
+      var email = String(data.get("email") || "").trim().toLowerCase();
+      var phone = String(data.get("phone") || "").trim();
+      var password = String(data.get("password") || "");
+      var confirm = String(data.get("password_confirmation") || "");
+      var phoneDigits = phone.replace(/\D/g, "");
+      if (!firstName || !lastName || !emailPattern.test(email)) {
+        registerNote.textContent = "Add your first name, last name, and a valid email.";
+        return;
+      }
+      if (password.length < 8 || password !== confirm) {
+        registerNote.textContent = "Use a password of at least 8 characters, and type it the same way twice.";
+        return;
+      }
+      if (phone && phoneDigits.length < 6) {
+        registerNote.textContent = "Add a phone number we can read, or leave the phone field empty.";
+        return;
+      }
+      if (readAccounts()[email]) {
+        registerNote.textContent = "An account with this email is already on this device. Log in instead.";
+        return;
+      }
+      saveUser({
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        phone: phone,
+        password: password,
+        savedRoles: [],
+        documents: { passport: false, cv: false, certificates: false, photo: false },
+        enquiries: []
+      });
+      registerNote.textContent = "Account created. Opening your dashboard.";
+      finishAuth(roleFromQuery());
     });
   }
 
@@ -145,6 +325,13 @@
       sendSubject.textContent = subject;
       messagePreview.textContent = body;
       openMail.setAttribute("href", draft.mailto);
+      rememberEnquiry({
+        at: new Date().toISOString(),
+        subject: subject,
+        body: body,
+        roleId: params.get("role") || "",
+        roleLabel: role
+      });
       enquiryNote.textContent = "";
       if (sendNote) sendNote.textContent = "";
       enquiryForm.hidden = true;
@@ -179,5 +366,160 @@
         }
       });
     }
+  }
+
+  var saveButton = document.getElementById("save-role");
+  if (saveButton) {
+    var saveId = saveButton.getAttribute("data-role");
+    function paintSave() {
+      var user = currentUser();
+      if (user && user.savedRoles.indexOf(saveId) !== -1) saveButton.textContent = "Saved — open dashboard";
+      else if (!user) saveButton.textContent = "Save to my account";
+      else saveButton.textContent = "Save to my dashboard";
+    }
+    paintSave();
+    saveButton.addEventListener("click", function () {
+      var user = currentUser();
+      if (!user) {
+        window.location.href = "register.html?role=" + encodeURIComponent(saveId);
+        return;
+      }
+      if (user.savedRoles.indexOf(saveId) !== -1) {
+        window.location.href = "dashboard.html";
+        return;
+      }
+      rememberRole(saveId);
+      paintSave();
+    });
+  }
+
+  var dashboardRoot = document.getElementById("dashboard-root");
+  if (dashboardRoot) {
+    var user = currentUser();
+    if (!user) {
+      document.title = "Your dashboard | Euroza";
+      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Log in to open your dashboard.</h1><p class="detail-copy">A dashboard is created when you make an account on this device. It keeps the sample roles you save, the documents you mark, and the messages you prepare.</p><div class="hero-buttons"><a class="btn" href="login.html">Log in</a><a class="btn btn-light" href="register.html">Create an account</a></div></div>';
+    } else {
+      document.title = user.firstName + "’s dashboard | Euroza";
+      var checks = readChecks();
+      var metTotal = Object.keys(checks).filter(function (id) { return checks[id]; }).length;
+      var docLabels = [
+        ["passport", "Passport with at least 18 months left"],
+        ["cv", "A CV or a short work history"],
+        ["certificates", "Certificates, if you have any"],
+        ["photo", "A photo ID"]
+      ];
+      var docsMarked = docLabels.filter(function (item) { return user.documents[item[0]]; }).length;
+
+      function roleCard(job, saved) {
+        var country = findCountry(job.country);
+        var met = metCount(job);
+        var asked = user.enquiries.some(function (item) { return item.roleId === job.id; });
+        var action = saved
+          ? '<button class="btn btn-light" type="button" data-remove-role="' + escapeHtml(job.id) + '">Remove</button>'
+          : '<button class="btn btn-light" type="button" data-keep-role="' + escapeHtml(job.id) + '">Save</button>';
+        return '<article class="dash-role"><img src="' + job.image + '" alt=""><div><h3>' + escapeHtml(job.title) + '</h3><p>' +
+          escapeHtml(job.city) + (country ? ", " + escapeHtml(country.name) : "") + '</p><p class="dash-meta">' + met + " of " +
+          (job.requirements || []).length + " requirements met" + (asked ? " · Message prepared" : "") + '</p><div class="hero-buttons"><a class="text-link" href="job.html?id=' +
+          encodeURIComponent(job.id) + '">Open the role</a><a class="text-link" href="contact.html?role=' + encodeURIComponent(job.id) +
+          '">Ask about it</a></div></div>' + action + '</article>';
+      }
+
+      var saved = user.savedRoles.map(findJob).filter(Boolean);
+      var started = (window.EUROZA && window.EUROZA.jobs ? window.EUROZA.jobs : []).filter(function (job) {
+        return metCount(job) > 0 && user.savedRoles.indexOf(job.id) === -1;
+      });
+
+      dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="index.html">Home</a> <span>/</span> Dashboard</p>' +
+        '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
+        '<p class="detail-copy">This is where the roles you save, the requirements you tick, and the messages you prepare stay together. It lives in this browser only. Saving a role is not an application, and Euroza does not file a permit for you.</p></div>' +
+        '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
+        '<div class="glance"><article><span>Saved roles</span><strong>' + saved.length + '</strong></article><article><span>Requirements ticked</span><strong>' +
+        metTotal + '</strong></article><article><span>Documents marked</span><strong>' + docsMarked + ' of 4</strong></article><article><span>Messages prepared</span><strong>' +
+        user.enquiries.length + '</strong></article></div>' +
+        '<div class="dash-grid"><section><h2>Roles on your dashboard</h2>' +
+        (saved.length ? '<div class="dash-list">' + saved.map(function (job) { return roleCard(job, true); }).join("") + '</div>' : '<p class="detail-copy">You have not saved a role yet. Open a sample job and choose Save to my dashboard.</p><a class="btn" href="jobs.html">Browse jobs</a>') +
+        (started.length ? '<h2 class="related-title">Checks already started</h2><p class="detail-copy">These roles share the requirement ticks in this browser. They are not saved to the account until you choose Save.</p><div class="dash-list">' + started.map(function (job) { return roleCard(job, false); }).join("") + '</div>' : '') +
+        '</section><aside class="dash-side"><section class="form-card"><h2>Your details</h2><form id="profile-form" class="login-fields"><label>First name<input name="first_name" value="' +
+        escapeHtml(user.firstName) + '" required></label><label>Last name<input name="last_name" value="' + escapeHtml(user.lastName) +
+        '" required></label><label>Phone <span class="optional">optional</span><input name="phone" value="' + escapeHtml(user.phone) +
+        '"></label><p class="detail-copy">' + escapeHtml(user.email) + '</p><button class="btn" type="submit">Save details</button><p class="form-note" id="profile-note" role="status"></p></form></section>' +
+        '<section class="form-card"><h2>Documents you have</h2><p class="detail-copy">Mark what is already in your hands. Do not upload passport scans here.</p><div class="doc-list">' +
+        docLabels.map(function (item) {
+          return '<label><input type="checkbox" data-doc="' + item[0] + '"' + (user.documents[item[0]] ? " checked" : "") + '> <span>' + item[1] + '</span></label>';
+        }).join("") + '</div></section></aside></div>' +
+        '<section class="dash-messages"><h2>Messages you prepared</h2>' +
+        (user.enquiries.length ? user.enquiries.map(function (item) {
+          var when = new Date(item.at);
+          var whenText = isNaN(when.getTime()) ? "" : when.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+          return '<article class="dash-message"><strong>' + escapeHtml(item.subject) + '</strong><span>' + escapeHtml(whenText) +
+            '</span><pre>' + escapeHtml(item.body) + '</pre></article>';
+        }).join("") : '<p class="detail-copy">When you prepare an email while you are signed in, a copy appears here. Euroza still does not send or store it on a server.</p>') +
+        '</section></div>';
+
+      document.getElementById("log-out").addEventListener("click", function () {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "index.html";
+      });
+
+      dashboardRoot.querySelectorAll("[data-remove-role]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var id = button.getAttribute("data-remove-role");
+          var fresh = currentUser();
+          fresh.savedRoles = fresh.savedRoles.filter(function (roleId) { return roleId !== id; });
+          saveUser(fresh);
+          window.location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-keep-role]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          rememberRole(button.getAttribute("data-keep-role"));
+          window.location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-doc]").forEach(function (box) {
+        box.addEventListener("change", function () {
+          var fresh = currentUser();
+          fresh.documents[box.getAttribute("data-doc")] = box.checked;
+          saveUser(fresh);
+        });
+      });
+
+      document.getElementById("profile-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var data = new FormData(event.target);
+        var fresh = currentUser();
+        var firstName = String(data.get("first_name") || "").trim();
+        var lastName = String(data.get("last_name") || "").trim();
+        var phone = String(data.get("phone") || "").trim();
+        var note = document.getElementById("profile-note");
+        if (!firstName || !lastName) {
+          note.textContent = "Keep both your first name and your last name.";
+          return;
+        }
+        if (phone && phone.replace(/\D/g, "").length < 6) {
+          note.textContent = "Add a phone number we can read, or leave it empty.";
+          return;
+        }
+        fresh.firstName = firstName;
+        fresh.lastName = lastName;
+        fresh.phone = phone;
+        saveUser(fresh);
+        note.textContent = "Saved on this device.";
+        paintAccountNav();
+      });
+    }
+  }
+
+  var enquiryName = document.querySelector("#enquiry-form [name=name]");
+  var signedIn = currentUser();
+  if (signedIn && enquiryName && !enquiryName.value) {
+    enquiryName.value = (signedIn.firstName + " " + signedIn.lastName).trim();
+    var enquiryEmail = document.querySelector("#enquiry-form [name=email]");
+    var enquiryPhone = document.querySelector("#enquiry-form [name=phone]");
+    if (enquiryEmail && !enquiryEmail.value) enquiryEmail.value = signedIn.email;
+    if (enquiryPhone && !enquiryPhone.value && signedIn.phone) enquiryPhone.value = signedIn.phone;
   }
 })();
