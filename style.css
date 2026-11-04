@@ -282,6 +282,66 @@ footer{padding-bottom:84px}
 .filter-chip.is-active{background:#172b63;color:#fff;border-color:#172b63}
 .filter-more{border-style:dashed;background:#f4f7fb;font-weight:800}
 .filter-more.is-active{border-style:solid}
+
+/* Job list, laid out like a photo catalogue. */
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.jobs-hero{position:relative;min-height:420px;display:grid;align-items:center;overflow:hidden;color:#fff}
+.jobs-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jobs-hero::after{content:"";position:absolute;inset:0;background:#172b63d9}
+.jobs-hero-copy{position:relative;z-index:1;width:min(1160px,calc(100% - 48px));margin:64px auto;text-align:center}
+.jobs-hero-copy>p:first-child{color:#f4c64f;font:800 13px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+.jobs-hero h1{font:800 clamp(42px,6vw,64px)/1.02 Manrope,sans-serif;letter-spacing:-2px;margin:0 0 14px}
+.jobs-hero-lead{max-width:640px;margin:0 auto 22px;color:#ffffffcc;font-size:18px;line-height:1.6}
+.hero-pills{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;justify-content:center}
+.hero-pill{flex:none;border:1px solid #ffffff40;background:#ffffff1a;color:#fff;border-radius:999px;min-height:40px;padding:8px 14px;font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.hero-pill.is-active{background:#f4c64f;color:#17264b;border-color:#f4c64f}
+.listing-bar{position:sticky;top:76px;z-index:30;background:#fff;border-bottom:1px solid #e6eef8;box-shadow:0 8px 18px #172b630c}
+.listing-filters{display:flex;gap:10px;align-items:center;padding:14px 0}
+.listing-filters select,.listing-search input{width:100%;border:1px solid #d5deee;border-radius:12px;min-height:46px;padding:10px 12px;font:600 14px "DM Sans",sans-serif;color:#17264b;background:#fff}
+.listing-filters select,.listing-search{flex:1}
+.listing-search{position:relative;display:block}
+.listing-filters .btn{flex:none;border:0;cursor:pointer;border-radius:12px;min-height:46px}
+.listing-board{background:#f4f7fb;padding:36px 0 64px}
+.listing-count{color:#7b879c;font-size:14px;margin:0 0 18px}
+.listing-count strong{color:#172b63}
+.listing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.listing-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e6eef8;border-radius:24px;overflow:hidden;box-shadow:0 10px 24px #172b630c}
+.listing-photo{position:relative;display:block;height:192px;overflow:hidden}
+.listing-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
+.listing-card:hover .listing-photo img{transform:scale(1.05)}
+.listing-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#0c1b3db3)}
+.listing-pills{position:absolute;left:12px;bottom:12px;z-index:1;display:flex;gap:6px}
+.listing-pills span{background:#ffffff2e;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.listing-sample{background:#16a34acc !important}
+.listing-body{display:flex;flex-direction:column;flex:1;padding:16px 16px 14px}
+.listing-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.listing-head h3{font:800 16px/1.3 Manrope,sans-serif;color:#172b63;margin:0}
+.listing-pay{flex:none;background:#ecfdf3;color:#15803d;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800}
+.listing-place{margin:8px 0;color:#8b95a8;font-size:13px;font-weight:700}
+.listing-place span{margin-right:6px}
+.listing-about{margin:0 0 14px;color:#5c6b86;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.listing-foot{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin-top:auto;padding-top:12px;border-top:1px solid #eef2f7}
+.listing-foot p{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;font-weight:800}
+.listing-foot strong{display:block;color:#172b63;font:800 18px/1.2 Manrope,sans-serif}
+.listing-foot small{color:#16a34a;font-size:12px;font-weight:700}
+.listing-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.listing-apply{display:inline-flex;align-items:center;background:#172b63;color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800}
+.listing-apply:hover{background:#f4c64f;color:#17264b}
+.listing-more{font-size:12px;color:#8b95a8;text-decoration:underline;text-underline-offset:2px}
+.listing-more:hover{color:#172b63}
+.listing-pages{display:flex;justify-content:center;gap:8px;margin:22px 0 8px}
+.listing-empty{grid-column:1 / -1;background:#fff;border-radius:16px;padding:18px}
+@media(max-width:980px){
+  .listing-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  .listing-bar{top:65px}
+  .listing-filters{flex-direction:column;align-items:stretch}
+  .listing-grid{grid-template-columns:1fr}
+  .jobs-hero{min-height:360px}
+  .hero-pills{justify-content:flex-start}
+}
 .req-list{list-style:none;margin:0 0 12px;padding:0}
 .req-item{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #eadfdc;border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff8f6}
 .req-item label{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#17264b;font-weight:600}

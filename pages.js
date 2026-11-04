@@ -133,57 +133,124 @@
       roles.map(jobCard).join("") + '</div><p class="disclaimer">*Illustrative sample pay, not a verified wage or an offer.</p></div>';
   }
 
+  function listingCard(job) {
+    var place = countryById(job.country);
+    var label = job.categoryLabel || "Role";
+    return '<article class="listing-card"><a class="listing-photo" href="job.html?id=' + encodeURIComponent(job.id) + '"><img src="' +
+      job.image + '" alt="' + escapeHtml(job.title + " in " + job.city) + '"><span class="listing-pills"><span>' +
+      escapeHtml(label) + '</span><span class="listing-sample">Sample</span></span></a><div class="listing-body"><div class="listing-head"><h3>' +
+      escapeHtml(job.title) + '</h3><span class="listing-pay">' + escapeHtml(job.salary) + '/mo</span></div><p class="listing-place"><span aria-hidden="true">' +
+      (place.flag || "") + '</span>' + escapeHtml(job.city + ", " + place.name) + '</p><p class="listing-about">' + escapeHtml(job.about) +
+      '</p><div class="listing-foot"><div><p>Contract</p><strong>' + escapeHtml(job.type) + '</strong><small>Sample listing</small></div><div class="listing-actions"><a class="listing-apply" href="contact.html?role=' +
+      encodeURIComponent(job.id) + '">Ask the team →</a><a class="listing-more" href="job.html?id=' + encodeURIComponent(job.id) + '">More details</a></div></div></div></article>';
+  }
+
   function renderJobs() {
-    document.title = "Browse jobs | Euroza";
+    document.title = "Find your job in Europe | Euroza";
     var params = query();
     var category = params.get("category") || "";
     var country = params.get("country") || "";
+    var search = (params.get("q") || "").trim().toLowerCase();
+    var page = parseInt(params.get("page") || "1", 10);
+    if (!page || page < 1) page = 1;
+    var pageSize = 12;
     var categories = Object.keys(data.categoryName);
     var filtered = data.jobs.filter(function (job) {
       if (category && job.category !== category) return false;
       if (country && job.country !== country) return false;
+      if (search) {
+        var place = countryById(job.country);
+        var haystack = (job.title + " " + job.city + " " + place.name + " " + (job.categoryLabel || "") + " " + job.about).toLowerCase();
+        if (haystack.indexOf(search) === -1) return false;
+      }
       return true;
     });
-
-    function button(kind, id, label) {
-      var active = (kind === "category" ? category : country) === id || (!id && !(kind === "category" ? category : country));
-      return '<button type="button" class="filter-chip' + (active ? ' is-active' : '') + '" data-kind="' + kind + '" data-id="' +
-        escapeHtml(id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(label) + '</button>';
-    }
-
-    var previewCount = 6;
-    var previewCountries = data.countries.slice(0, previewCount);
+    var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (page > pages) page = pages;
+    var start = (page - 1) * pageSize;
+    var visibleJobs = filtered.slice(start, start + pageSize);
+    var previewCountries = data.countries.slice(0, 6);
     var selectedOutside = country && previewCountries.every(function (item) { return item.id !== country; });
     var showAll = params.get("list") === "all" || selectedOutside;
     var visibleCountries = showAll ? data.countries : previewCountries;
-    var countryButtons = visibleCountries.map(function (item) {
-      return button("country", item.id, (item.flag ? item.flag + " " : "") + item.name);
+
+    function option(value, label, selected) {
+      return '<option value="' + escapeHtml(value) + '"' + (selected ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+    }
+
+    function pill(id, label, active) {
+      return '<button type="button" class="hero-pill' + (active ? ' is-active' : '') + '" data-kind="country" data-id="' +
+        escapeHtml(id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + label + '</button>';
+    }
+
+    var pills = pill("", "All countries", !country) + visibleCountries.map(function (item) {
+      return pill(item.id, (item.flag ? item.flag + " " : "") + escapeHtml(item.name), country === item.id);
     }).join("");
-    var allCountries = '<button type="button" class="filter-chip filter-more' + (showAll ? ' is-active' : '') +
-      '" data-kind="list" data-id="' + (showAll && !selectedOutside ? '' : 'all') + '" aria-pressed="' + (showAll ? 'true' : 'false') + '">' +
-      (showAll && !selectedOutside ? 'Show 6 countries' : 'All countries') + '</button>';
+    if (data.countries.length > 6) {
+      pills += '<button type="button" class="hero-pill hero-pill-more' + (showAll ? ' is-active' : '') + '" data-kind="list" data-id="' +
+        (showAll && !selectedOutside ? '' : 'all') + '">' + (showAll && !selectedOutside ? 'Show 6' : 'More countries') + '</button>';
+    }
 
-    root.innerHTML = '<div class="container"><div class="section-heading"><span class="eyebrow">FIND YOUR NEXT OPPORTUNITY</span><h1>Browse sample jobs</h1><p>Every card opens its own page, with the country notes and a requirement check you can tick yourself.</p></div>' +
-      '<div class="filter-bar" aria-label="Filter by country"><span>Country</span>' +
-      button("country", "", "All") + countryButtons + allCountries +
-      '</div><div class="filter-bar" aria-label="Filter by category"><span>Category</span>' +
-      button("category", "", "All") + categories.map(function (id) { return button("category", id, data.categoryName[id]); }).join("") +
-      '</div><div class="job-grid">' + (filtered.length ? filtered.map(jobCard).join("") : '<p class="detail-copy">No sample roles match this filter. Clear one of the filters and try again.</p>') +
-      '</div><p class="disclaimer">*' + filtered.length + ' illustrative roles. Titles, cities, and pay are sample content, not verified vacancies.</p></div>';
+    var range = filtered.length ? (start + 1) + '–' + Math.min(start + pageSize, filtered.length) : '0';
+    var cards = visibleJobs.length ? visibleJobs.map(listingCard).join("") : '<p class="listing-empty">No sample roles match this search. Clear a filter and try again.</p>';
+    var pageLinks = '';
+    if (pages > 1) {
+      pageLinks = '<nav class="listing-pages" aria-label="Pages">';
+      for (var n = 1; n <= pages; n++) {
+        pageLinks += '<button type="button" class="hero-pill' + (n === page ? ' is-active' : '') + '" data-kind="page" data-id="' + n + '">' + n + '</button>';
+      }
+      pageLinks += '</nav>';
+    }
 
-    root.querySelectorAll(".filter-chip").forEach(function (chip) {
+    root.innerHTML = '<section class="jobs-hero"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1800&q=80" alt="A European city skyline"><div class="jobs-hero-copy"><p>' +
+      data.jobs.length + ' sample roles</p><h1>Find your job<br>in Europe</h1><p class="jobs-hero-lead">Each card opens its own page, with the country notes and a requirement check. These are samples, not vacancies you can accept today.</p><div class="hero-pills" aria-label="Filter by country">' +
+      pills + '</div></div></section><section class="listing-bar"><form class="container listing-filters" id="job-filters"><select name="country" aria-label="Country">' +
+      option("", "All countries", !country) + data.countries.map(function (item) { return option(item.id, item.name, country === item.id); }).join("") +
+      '</select><select name="category" aria-label="Category">' + option("", "All categories", !category) +
+      categories.map(function (id) { return option(id, data.categoryName[id], category === id); }).join("") +
+      '</select><label class="listing-search"><span class="sr-only">Search positions</span><input name="q" type="search" value="' +
+      escapeHtml(params.get("q") || "") + '" placeholder="Search positions..."></label><button class="btn" type="submit">Filter</button></form></section><section class="listing-board"><div class="container"><p class="listing-count">Showing ' +
+      range + ' of <strong>' + filtered.length + ' sample roles</strong></p><div class="listing-grid">' + cards + '</div>' + pageLinks +
+      '<p class="disclaimer">Titles, cities, and pay are sample content, not verified vacancies or offers.</p></div></section>';
+
+    function go(kind, id) {
+      var next = new URL(window.location.href);
+      if (kind === "list") {
+        if (id) next.searchParams.set("list", id);
+        else next.searchParams.delete("list");
+      } else if (kind === "page") {
+        if (id && id !== "1") next.searchParams.set("page", id);
+        else next.searchParams.delete("page");
+      } else if (id) {
+        next.searchParams.set(kind, id);
+        next.searchParams.delete("page");
+      } else {
+        next.searchParams.delete(kind);
+        next.searchParams.delete("page");
+      }
+      window.location.href = next.pathname + next.search;
+    }
+
+    root.querySelectorAll(".hero-pill").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        var next = new URL(window.location.href);
-        var kind = chip.getAttribute("data-kind");
-        var id = chip.getAttribute("data-id");
-        if (kind === "list") {
-          if (id) next.searchParams.set("list", id);
-          else next.searchParams.delete("list");
-        } else if (id) next.searchParams.set(kind, id);
-        else next.searchParams.delete(kind);
-        window.location.href = next.pathname + next.search;
+        go(chip.getAttribute("data-kind"), chip.getAttribute("data-id") || "");
       });
     });
+
+    var form = document.getElementById("job-filters");
+    if (form) {
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var next = new URL(window.location.href);
+        ["country", "category", "q"].forEach(function (key) {
+          var value = String(new FormData(form).get(key) || "").trim();
+          if (value) next.searchParams.set(key, value);
+          else next.searchParams.delete(key);
+        });
+        next.searchParams.delete("page");
+        window.location.href = next.pathname + next.search;
+      });
+    }
   }
 
   function renderJob() {
