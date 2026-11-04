@@ -495,3 +495,72 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
   .category-grid a.cat-photo{height:200px}
   .hero-mosaic{grid-template-rows:190px 100px 96px}
 }
+
+/* Centered opening and distinct hero buttons. */
+
+.hero.section-soft{
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 0%, #fff3c8 0%, transparent 62%),
+    linear-gradient(180deg, #e7f0ff 0%, #fff 46%, #fff8ea 100%);
+  padding-top: 54px;
+}
+.hero .hero-grid{
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 28px;
+}
+.hero .hero-copy{
+  width: min(760px, 100%);
+  text-align: center;
+}
+.hero .eyebrow{justify-content: center}
+.hero h1{
+  text-align: center;
+  margin-inline: auto;
+  font-size: clamp(48px, 6vw, 76px);
+  letter-spacing: -2.4px;
+}
+.hero h1 span{color: #b45309}
+.hero .lead{
+  margin-inline: auto;
+  max-width: 560px;
+  font-size: 17px;
+}
+.hero .hero-buttons{justify-content: center; gap: 14px}
+.hero .hero-buttons .btn{
+  min-width: 176px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  border: 0;
+}
+.hero .btn-gold{
+  background: linear-gradient(180deg, #ffe08a, #f0b429);
+  color: #17264b;
+  box-shadow: 0 10px 24px #e0a82055;
+}
+.hero .btn-gold:hover{background: #ffe7a3; color: #17264b}
+.hero .btn-teal{
+  background: #0f766e;
+  color: #fff;
+  box-shadow: 0 10px 24px #0f766e44;
+}
+.hero .btn-teal:hover{background: #0d8a72; color: #fff}
+.hero .btn-teal .play{border-color: #ffffff99; color: #fff}
+.hero .trust-row{justify-content: center}
+.hero .hero-visual{width: min(1000px, 100%); max-width: 1000px; margin-inline: auto; padding-bottom: 8px}
+.hero .hero-mosaic{grid-template-rows: 200px 200px 146px}
+.hero .float-card{width: fit-content; margin: 14px auto 0; border-radius: 999px; padding-right: 18px}
+.flag-rail{justify-content: center}
+@media(max-width:900px){
+  .hero .hero-mosaic{grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 210px 112px 104px}
+}
+@media(max-width:700px){
+  .hero h1{font-size: 44px; letter-spacing: -1.5px}
+  .hero .hero-buttons .btn{min-width: 0; width: 100%}
+  .hero .hero-buttons{flex-direction: column; align-items: stretch}
+  .hero .float-card{border-radius: 16px; width: 100%}
+}
+@media(max-width:420px){
+  .hero h1{font-size: 38px}
+}
