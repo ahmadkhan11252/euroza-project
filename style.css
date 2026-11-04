@@ -604,3 +604,24 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
   .jobs-feature .job-grid{grid-template-columns:1fr}
   .jobs-feature .job-shot img{height:210px}
 }
+
+.whatsapp{
+  right:22px;bottom:22px;z-index:40;
+  width:58px;height:58px;padding:0;gap:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:999px;background:#0c6b56;color:#fff;
+  box-shadow:0 12px 28px #0b53484d,0 0 0 4px #fff;
+  font:800 14px "DM Sans",sans-serif;overflow:hidden;
+  transition:width .2s ease,padding .2s ease,gap .2s ease,background .2s ease;
+}
+.whatsapp svg{width:30px;height:30px;flex:none}
+.whatsapp span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap}
+.whatsapp:hover,.whatsapp:focus-visible{
+  width:172px;gap:8px;padding:0 16px 0 14px;justify-content:flex-start;
+  background:#0a5c4a;color:#fff;
+}
+.whatsapp:hover span,.whatsapp:focus-visible span{max-width:110px;opacity:1}
+@media(max-width:700px){
+  .whatsapp:hover,.whatsapp:focus-visible{width:58px;padding:0;gap:0;justify-content:center}
+  .whatsapp:hover span,.whatsapp:focus-visible span{max-width:0;opacity:0}
+}
