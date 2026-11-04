@@ -22,7 +22,10 @@ window.EUROZA = (function () {
     manufacturing: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
     construction: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
     logistics: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
-    hospitality: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80"
+    hospitality: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80",
+    security: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80",
+    healthcare: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80",
+    agriculture: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80"
   };
 
   var categoryName = {
@@ -32,7 +35,10 @@ window.EUROZA = (function () {
     food: "Food service",
     manufacturing: "Manufacturing",
     office: "Office support",
-    cleaning: "Cleaning"
+    cleaning: "Cleaning",
+    security: "Security",
+    healthcare: "Healthcare",
+    agriculture: "Agriculture"
   };
 
   var duties = {
@@ -42,7 +48,10 @@ window.EUROZA = (function () {
     construction: ["Help with site preparation, materials, and clear-up", "Follow the supervisor's instructions on tools and zones", "Wear the required protective equipment all shift"],
     logistics: ["Pick, pack, and move goods through the warehouse", "Check quantities against the list", "Load and unload with the team on shift"],
     manufacturing: ["Work a production step at the pace of the line", "Check the piece in front of you against the standard", "Stop and report anything that looks unsafe"],
-    cleaning: ["Clean the assigned rooms or areas to the checklist", "Use the employer's products and equipment", "Work early, late, or weekend shifts when the rota says so"]
+    cleaning: ["Clean the assigned rooms or areas to the checklist", "Use the employer's products and equipment", "Work early, late, or weekend shifts when the rota says so"],
+    security: ["Watch the entrance, the floor, or the site you are assigned", "Keep a simple log of what you see", "Call the supervisor when something is out of place"],
+    healthcare: ["Help with daily routines in a home or a ward", "Follow the care plan the supervisor gives you", "Report changes in how a person is doing"],
+    agriculture: ["Plant, pick, or pack as the season requires", "Work outdoors or in a greenhouse for a full shift", "Follow the hygiene and safety rules for that site"]
   };
 
   var requirementSets = {
@@ -52,7 +61,10 @@ window.EUROZA = (function () {
     construction: ["passport", "fitness-outdoor", "safety", "experience-site"],
     logistics: ["passport", "fitness-lift", "english-basic", "safety"],
     manufacturing: ["passport", "fitness-stand", "safety", "medical"],
-    cleaning: ["passport", "fitness-lift", "english-basic", "record"]
+    cleaning: ["passport", "fitness-lift", "english-basic", "record"],
+    security: ["passport", "english-basic", "record", "fitness-stand"],
+    healthcare: ["passport", "english-basic", "record", "fitness-stand"],
+    agriculture: ["passport", "fitness-outdoor", "english-basic", "safety"]
   };
 
   var countries = [
@@ -417,7 +429,45 @@ window.EUROZA = (function () {
     job({ id: "housekeeper-dublin", title: "Hotel Housekeeper", country: "ireland", city: "Dublin", category: "hospitality", salary: "€2,300", about: "Sample housekeeping role in Dublin. English-speaking workplace. Not a verified vacancy." }),
     job({ id: "construction-cork", title: "Construction Worker", country: "ireland", city: "Cork", category: "construction", type: "Contract", salary: "€2,600", about: "Sample site role in Cork. Physical outdoor work. Not a verified vacancy." }),
     job({ id: "cleaning-copenhagen", title: "Cleaning Staff", country: "denmark", city: "Copenhagen", category: "cleaning", salary: "€2,800", about: "Sample cleaning role in Copenhagen. Checklist-based shifts. Not a verified vacancy." }),
-    job({ id: "production-aarhus", title: "Production Worker", country: "denmark", city: "Aarhus", category: "manufacturing", salary: "€2,900", about: "Sample production role in Aarhus. Line work in a factory. Not a verified vacancy." })
+    job({ id: "production-aarhus", title: "Production Worker", country: "denmark", city: "Aarhus", category: "manufacturing", salary: "€2,900", about: "Sample production role in Aarhus. Line work in a factory. Not a verified vacancy." }),
+    job({ id: "security-oslo", title: "Security Guard", country: "norway", city: "Oslo", category: "security", salary: "€2,700", about: "Sample security role in Oslo. Entrances, floors, and a written log. Not a verified vacancy." }),
+    job({ id: "care-bergen", title: "Care Worker", country: "norway", city: "Bergen", category: "healthcare", salary: "€2,500", about: "Sample care role in Bergen. Daily routines in a home or a ward. Not a verified vacancy." }),
+    job({ id: "waiter-stavanger", title: "Waiter / Waitress", country: "norway", city: "Stavanger", category: "food", salary: "€2,400", about: "Sample front-of-house role in Stavanger. Tables, orders, and clearing. Not a verified vacancy." }),
+    job({ id: "forklift-hamburg", title: "Forklift Operator", country: "germany", city: "Hamburg", category: "logistics", salary: "€2,300", about: "Sample forklift role in Hamburg. Moving pallets in a warehouse. Not a verified vacancy." }),
+    job({ id: "care-munich", title: "Care Worker", country: "germany", city: "Munich", category: "healthcare", salary: "€2,200", about: "Sample care role in Munich. Support with daily living. Not a verified vacancy." }),
+    job({ id: "delivery-cologne", title: "Delivery Driver", country: "germany", city: "Cologne", category: "logistics", salary: "€2,100", about: "Sample delivery role in Cologne. Short routes and a valid licence. Not a verified vacancy." }),
+    job({ id: "security-paris", title: "Security Officer", country: "france", city: "Paris", category: "security", salary: "€2,000", about: "Sample security role in Paris. A site, a shop floor, or a hotel entrance. Not a verified vacancy." }),
+    job({ id: "packaging-lyon", title: "Packaging Worker", country: "france", city: "Lyon", category: "manufacturing", salary: "€1,950", about: "Sample packaging role in Lyon. Packing finished goods on a line. Not a verified vacancy." }),
+    job({ id: "waiter-marseille", title: "Waiter / Waitress", country: "france", city: "Marseille", category: "food", salary: "€1,850", about: "Sample restaurant role in Marseille. Service and clearing. Not a verified vacancy." }),
+    job({ id: "steel-milan", title: "Steel Fixer", country: "italy", city: "Milan", category: "construction", type: "Contract", salary: "€2,100", about: "Sample steel-fixing role in Milan. Cutting, bending, and tying bars. Not a verified vacancy." }),
+    job({ id: "cleaning-rome", title: "Cleaning Operative", country: "italy", city: "Rome", category: "cleaning", salary: "€1,700", about: "Sample cleaning role in Rome. Offices, hotels, or public rooms. Not a verified vacancy." }),
+    job({ id: "driver-turin", title: "Delivery Driver", country: "italy", city: "Turin", category: "logistics", salary: "€1,900", about: "Sample delivery role in Turin. Local drops and a driving licence. Not a verified vacancy." }),
+    job({ id: "housekeeper-lisbon", title: "Hotel Housekeeper", country: "portugal", city: "Lisbon", category: "hospitality", salary: "€1,800", about: "Sample housekeeping role in Lisbon. Rooms and linen on a hotel rota. Not a verified vacancy." }),
+    job({ id: "factory-porto", title: "Factory Assembly Worker", country: "portugal", city: "Porto", category: "manufacturing", salary: "€1,650", about: "Sample assembly role in Porto. One step on a production line. Not a verified vacancy." }),
+    job({ id: "painter-faro", title: "Painter and Decorator", country: "portugal", city: "Faro", category: "construction", type: "Contract", salary: "€1,900", about: "Sample decorating role in Faro. Preparation and paint on a site. Not a verified vacancy." }),
+    job({ id: "waiter-madrid", title: "Waiter / Waitress", country: "spain", city: "Madrid", category: "food", salary: "€1,700", about: "Sample service role in Madrid. Tables in a restaurant or a hotel. Not a verified vacancy." }),
+    job({ id: "care-barcelona", title: "Care Worker", country: "spain", city: "Barcelona", category: "healthcare", salary: "€1,750", about: "Sample care role in Barcelona. Daily support in a residence. Not a verified vacancy." }),
+    job({ id: "forklift-valencia", title: "Forklift Operator", country: "spain", city: "Valencia", category: "logistics", salary: "€1,850", about: "Sample forklift role in Valencia. Pallets in a warehouse. Not a verified vacancy." }),
+    job({ id: "greenhouse-rotterdam", title: "Greenhouse Worker", country: "netherlands", city: "Rotterdam", category: "agriculture", salary: "€2,100", about: "Sample greenhouse role near Rotterdam. Planting, picking, and packing. Not a verified vacancy." }),
+    job({ id: "truck-amsterdam", title: "Truck Driver", country: "netherlands", city: "Amsterdam", category: "logistics", salary: "€2,400", about: "Sample driving role based in Amsterdam. A heavy-vehicle licence is the usual starting point. Not a verified vacancy." }),
+    job({ id: "cleaning-hague", title: "Cleaning Operative", country: "netherlands", city: "The Hague", category: "cleaning", salary: "€2,000", about: "Sample cleaning role in The Hague. Offices and public buildings. Not a verified vacancy." }),
+    job({ id: "welder-stockholm", title: "Metalworker / Welder", country: "sweden", city: "Stockholm", category: "manufacturing", salary: "€2,800", about: "Sample welding role in Stockholm. Trade experience is the usual ask. Not a verified vacancy." }),
+    job({ id: "care-gothenburg", title: "Care Worker", country: "sweden", city: "Gothenburg", category: "healthcare", salary: "€2,400", about: "Sample care role in Gothenburg. Daily living support. Not a verified vacancy." }),
+    job({ id: "picker-malmo", title: "Warehouse Picker", country: "sweden", city: "Malmo", category: "logistics", salary: "€2,300", about: "Sample picking role in Malmo. Lists, carts, and packing. Not a verified vacancy." }),
+    job({ id: "packaging-warsaw", title: "Packaging Operative", country: "poland", city: "Warsaw", category: "manufacturing", salary: "€1,250", about: "Sample packaging role in Warsaw. Finished goods on a line. Not a verified vacancy." }),
+    job({ id: "driver-krakow", title: "Delivery Driver", country: "poland", city: "Krakow", category: "logistics", salary: "€1,300", about: "Sample delivery role in Krakow. Local routes. Not a verified vacancy." }),
+    job({ id: "kitchen-gdansk", title: "Kitchen Staff", country: "poland", city: "Gdansk", category: "food", salary: "€1,150", about: "Sample kitchen role in Gdansk. Prep, wash-up, and stock. Not a verified vacancy." }),
+    job({ id: "security-vienna", title: "Security Guard", country: "austria", city: "Vienna", category: "security", salary: "€2,100", about: "Sample security role in Vienna. A building entrance or a shop floor. Not a verified vacancy." }),
+    job({ id: "factory-graz", title: "Factory Worker", country: "austria", city: "Graz", category: "manufacturing", salary: "€2,000", about: "Sample factory role in Graz. One step on a line. Not a verified vacancy." }),
+    job({ id: "labourer-salzburg", title: "Construction Labourer", country: "austria", city: "Salzburg", category: "construction", type: "Contract", salary: "€2,150", about: "Sample site role in Salzburg. Materials, preparation, and clear-up. Not a verified vacancy." }),
+    job({ id: "food-antwerp", title: "Food Processing Worker", country: "belgium", city: "Antwerp", category: "manufacturing", salary: "€2,100", about: "Sample food-processing role in Antwerp. Packing and hygiene checks. Not a verified vacancy." }),
+    job({ id: "plumber-brussels", title: "Plumber", country: "belgium", city: "Brussels", category: "construction", salary: "€2,300", about: "Sample plumbing role in Brussels. Trade experience is the usual ask. Not a verified vacancy." }),
+    job({ id: "cleaning-ghent", title: "Cleaning Operative", country: "belgium", city: "Ghent", category: "cleaning", salary: "€1,950", about: "Sample cleaning role in Ghent. Offices and shared spaces. Not a verified vacancy." }),
+    job({ id: "care-dublin", title: "Care Worker", country: "ireland", city: "Dublin", category: "healthcare", salary: "€2,400", about: "Sample care role in Dublin. Daily support in a residence. Not a verified vacancy." }),
+    job({ id: "warehouse-cork", title: "Warehouse Operative", country: "ireland", city: "Cork", category: "logistics", salary: "€2,200", about: "Sample warehouse role in Cork. Picking, packing, and loading. Not a verified vacancy." }),
+    job({ id: "kitchen-galway", title: "Kitchen Assistant", country: "ireland", city: "Galway", category: "food", salary: "€2,050", about: "Sample kitchen role in Galway. Prep and wash-up. Not a verified vacancy." }),
+    job({ id: "security-copenhagen", title: "Security Officer", country: "denmark", city: "Copenhagen", category: "security", salary: "€2,700", about: "Sample security role in Copenhagen. A site or a public building. Not a verified vacancy." }),
+    job({ id: "warehouse-odense", title: "Warehouse Operative", country: "denmark", city: "Odense", category: "logistics", salary: "€2,600", about: "Sample warehouse role in Odense. Goods in and goods out. Not a verified vacancy." })
   ];
 
   return { countries: countries, jobs: jobs, requirements: requirements, categoryName: categoryName };
