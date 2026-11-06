@@ -14,8 +14,8 @@ Open http://127.0.0.1:8741
 
 ## What is included
 
-- `index.html` — opening page
-- `home.html` — the main site home
+- `index.html` — opens the site
+- `home.html` — the main site home, with the Euroza Global Consultant opening
 - `how-it-works.html`, `about.html` — the process and the company page
 - `contact.html` — the enquiry form, which prepares an email in your own mail app
 - `register.html`, `login.html`, `dashboard.html` — an account kept in this browser, with the roles, documents, and messages for that person

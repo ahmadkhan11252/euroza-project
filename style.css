@@ -990,6 +990,32 @@ html[data-theme="navy"] .btn.btn-light:hover,
 html[data-theme="navy"] .btn.btn-teal:hover,
 html[data-theme="navy"] .trust-split .talk-book:hover{background:#ffffff24;color:#fff;border-color:#e2c47a}
 html[data-theme="navy"] .hero .hero-buttons .btn{border-radius:0}
+
+/* The uploaded cover, copied onto the site homepage. */
+
+.site-backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;background:#10233f;pointer-events:none}
+.site-backdrop img,.site-backdrop video,.site-backdrop::after{position:absolute;inset:0;width:100%;height:100%}
+.site-backdrop img,.site-backdrop video{object-fit:cover;object-position:center 48%}
+.site-backdrop video{animation:cover-drift 32s ease-in-out infinite alternate}
+.site-backdrop::after{content:"";background:linear-gradient(90deg,#09182df2 0%,#10233fc9 48%,#10233f55 100%),linear-gradient(0deg,#07152780,transparent 70%)}
+body:has(.site-backdrop) .site-header,
+body:has(.site-backdrop) main,
+body:has(.site-backdrop) footer{position:relative;z-index:1}
+.hero-cover{background:transparent}
+.hero-cover .hero-copy{width:min(730px,100%);text-align:left;margin-right:auto}
+.hero-cover .eyebrow{justify-content:flex-start;letter-spacing:.2em}
+.hero-cover h1{text-align:left;margin-inline:0;font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em;line-height:1.07}
+.hero-cover h1 em{color:#e2c47a;font-style:italic;font-weight:500}
+.hero-cover .lead{margin-inline:0;max-width:550px;font-size:15px;line-height:1.8}
+.hero-cover .hero-buttons{justify-content:flex-start}
+.cover-hint{max-width:520px;margin:8px 0 0;padding:15px 18px;border-left:2px solid #e2c47a;background:#07162980;color:#d4dce6;font-size:11px;line-height:1.75}
+@keyframes cover-drift{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1%)}}
+@media(max-width:700px){
+  .hero-cover .hero-buttons{align-items:stretch}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-backdrop video{display:none}
+}
 html[data-theme="navy"] .hero .btn-teal .play{border-color:#ffffff99;color:#fff}
 html[data-theme="navy"] :is(.hero h1,.section-heading h2,.split h2,.detail-title,.works-hero h1,.works-step h2,.process-copy h2,.works-cta h2,.final-cta h2,.detail-split h2,.dash-grid h2,.dash-messages h2,.related-title,.route-grid h2,.form-card h2,.job-body h3,.listing-head h3,.process-list h3,.info-grid h3,.dash-role h3,.contact-card-copy strong,.glance strong,.float-card strong,.salary-note strong,.works-box>p){color:#fff;font-weight:500}
 html[data-theme="navy"] :is(.hero h1 span,.final-cta h2 span){color:#e2c47a;font-style:italic}

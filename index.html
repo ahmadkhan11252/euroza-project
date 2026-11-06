@@ -1,98 +1,14 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#10233f" />
-    <meta name="description" content="Euroza Global Consultant. Immigration, visa and overseas employment guidance." />
-    <title>EUROZA GLOBAL CONSULTANT</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: Arial, sans-serif;
-        color: #fff;
-        background: #10233f;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-        --gold: #e2c47a;
-      }
-
-      * { box-sizing: border-box; }
-      body { min-width: 320px; min-height: 100vh; margin: 0; }
-      .backdrop { position: fixed; inset: 0; overflow: hidden; background: #10233f; }
-      .backdrop img, .backdrop video, .backdrop::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .backdrop img, .backdrop video { object-fit: cover; }
-      .backdrop img { object-position: center 48%; animation: arrive 1s ease-out both; }
-      .backdrop video { object-position: center 48%; animation: drift 32s ease-in-out infinite alternate; }
-      .backdrop::after { content: ""; background: linear-gradient(90deg, #09182df2 0%, #10233fc9 48%, #10233f55 100%), linear-gradient(0deg, #07152780, transparent 70%); }
-      main { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: clamp(24px, 5vw, 64px) max(calc((100vw - 1200px) / 2), 6vw); animation: rise .75s ease-out both; }
-      .brand { display: inline-flex; align-items: center; gap: 13px; width: fit-content; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .16em; }
-      .brand-mark { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font: 26px Georgia, serif; letter-spacing: 0; }
-      .brand small { display: block; margin-top: 5px; font-size: 9px; font-weight: 400; letter-spacing: .2em; }
-      .content { max-width: 730px; padding: 66px 0; }
-      .eyebrow { margin: 0 0 20px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .2em; }
-      h1 { margin: 0; font: 500 clamp(42px, 7vw, 78px)/1.07 Georgia, serif; letter-spacing: -.035em; }
-      h1 em { color: var(--gold); font-weight: 500; }
-      .intro { max-width: 550px; margin: 22px 0 29px; color: #d7dfe8; font-size: 15px; line-height: 1.8; }
-      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-      .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; border: 1px solid transparent; font-size: 12px; font-weight: 700; text-decoration: none; transition: background .2s, transform .2s, border-color .2s; }
-      .button:hover { transform: translateY(-2px); }
-      .button-primary { background: var(--gold); color: #172944; }
-      .button-primary:hover { background: #f0d992; }
-      .button-secondary { border-color: #ffffff75; background: #ffffff12; color: #fff; }
-      .button-secondary:hover { border-color: var(--gold); background: #ffffff24; }
-      .hint { max-width: 520px; margin-top: 27px; padding: 15px 18px; border-left: 2px solid var(--gold); background: #07162980; color: #d4dce6; font-size: 11px; line-height: 1.75; }
-      footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: #d3dbe5; font-size: 9px; letter-spacing: .09em; }
-      footer a { color: inherit; text-decoration: none; }
-      footer a:hover { color: var(--gold); }
-      .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
-      a:focus-visible, .button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-      @keyframes arrive { from { transform: scale(1.04); opacity: .7; } to { transform: scale(1); opacity: 1; } }
-      @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08) translateX(-1%); } }
-      @keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-      @media (max-width: 600px) {
-        main { padding: 25px 22px; }
-        .backdrop::after { background: linear-gradient(90deg, #09182def 0%, #10233fc9 100%), linear-gradient(0deg, #07152790, transparent 80%); }
-        .content { padding: 76px 0; }
-        .intro { font-size: 14px; }
-        .button { width: 100%; }
-        footer { line-height: 1.6; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-        .backdrop video { display: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="backdrop" aria-hidden="true">
-      <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=2200&q=85" alt="" />
-      <video autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=2200&q=85">
-        <source src="https://videos.pexels.com/video-files/3195394/3195394-hd_1920_1080_25fps.mp4" type="video/mp4" />
-      </video>
-    </div>
-    <main>
-      <header class="brand"><span class="brand-mark">E</span><span>EUROZA<small>GLOBAL CONSULTANT</small></span></header>
-      <section class="content" aria-labelledby="page-title">
-        <p class="eyebrow">IMMIGRATION, VISAS AND WORK</p>
-        <h1 id="page-title">Your global journey<br />starts with <em>EUROZA.</em></h1>
-        <p class="intro">Explore the EUROZA website for immigration, visa and overseas employment guidance. Country guides and sample roles are there to compare. Euroza does not decide a visa, a permit, or a job.</p>
-        <div class="actions">
-          <a class="button button-primary" href="home.html">Open the EUROZA website</a>
-          <a class="button button-secondary" href="how-it-works.html">How it works</a>
-        </div>
-        <div class="hint">The roles, cities, and pay figures inside are samples, not vacancies you can accept today. Read the country page before you pay anyone, and do not send passport scans by email.</div>
-      </section>
-      <footer>
-        <span>EUROZA GLOBAL CONSULTANT</span>
-        <div class="footer-links">
-          <a href="tel:+393280496165">+39 328 049 6165</a>
-          <a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a>
-          <a href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        </div>
-      </footer>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=home.html">
+  <title>EUROZA GLOBAL CONSULTANT</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>location.replace("home.html");</script>
+</head>
+<body>
+  <p><a href="home.html">Open the EUROZA website</a></p>
+</body>
 </html>
