@@ -12,7 +12,15 @@ window.EUROZA = (function () {
     "fitness-outdoor": { id: "fitness-outdoor", label: "Able to do physical outdoor work in the weather of the job" },
     safety: { id: "safety", label: "Willing to follow site safety rules and wear protective equipment" },
     medical: { id: "medical", label: "Willing to take a basic fitness check if an employer asks for one" },
-    record: { id: "record", label: "Able to provide a police certificate if the employer or authority asks" }
+    record: { id: "record", label: "Able to provide a police certificate if the employer or authority asks" },
+    "licence-b": { id: "licence-b", label: "A valid category B driving licence" },
+    "licence-c": { id: "licence-c", label: "A valid category C driving licence" },
+    "licence-ce": { id: "licence-ce", label: "A valid category C+E driving licence" },
+    "licence-bc": { id: "licence-bc", label: "A category B licence, or a category C licence if the vehicle needs it" },
+    forklift: { id: "forklift", label: "A forklift licence, or a plan to take the training an employer arranges" },
+    welding: { id: "welding", label: "A welding certificate for the process the site uses" },
+    trade: { id: "trade", label: "Trade experience in this kind of work" },
+    "english-spoken": { id: "english-spoken", label: "Good spoken English for guests or a team" }
   };
 
   var images = {
@@ -81,7 +89,7 @@ window.EUROZA = (function () {
       climate: "Cold winters and mild summers. Coastal cities are wet.",
       hours: "37.5 hours a week is the common full-time week.",
       leave: "25 working days of paid holiday is the statutory minimum.",
-      salaryNote: "Sample roles on this site are shown around €2,300–€2,600 a month before tax. A real contract can be higher or lower.",
+      salaryNote: "Some sample roles are shown in euro, around €2,300–€2,600 a month before tax, and some are shown in Norwegian kroner. A real contract can be higher or lower.",
       authority: "Norwegian Directorate of Immigration (UDI)",
       permit: "Work in Norway normally needs a job offer and a residence permit. UDI makes that decision. Euroza does not file it and does not guarantee the outcome.",
       study: "A study stay is a different permit from work. It usually starts with admission, funds, and a place to live, then a decision by UDI. Any job during study follows the student rules, not a full work permit. Euroza does not enrol you and does not decide the permit.",
@@ -225,7 +233,7 @@ window.EUROZA = (function () {
       climate: "Mild, wet, and windy, with short winters.",
       hours: "A full-time week is often 36 to 40 hours, depending on the contract.",
       leave: "At least four times your weekly working days. A five-day week means 20 days.",
-      salaryNote: "Sample roles here are shown around €2,150–€2,300 a month before tax.",
+      salaryNote: "Sample roles here are shown in euro. The range on each role is a planning figure, not an offer.",
       authority: "Immigration and Naturalisation Service (IND)",
       permit: "The employer is usually the sponsor. IND decides on the residence permit. Euroza cannot speed that up or promise it.",
       study: "IND handles study residence and work residence as different permits. Study usually needs a recognised school as sponsor. Euroza is not that sponsor and does not decide the permit.",
@@ -249,7 +257,7 @@ window.EUROZA = (function () {
       climate: "Cold, dark winters and bright summers.",
       hours: "40 hours a week is the common full-time week.",
       leave: "25 days of paid leave is the statutory minimum.",
-      salaryNote: "Sample roles here are shown around €2,200–€2,700 a month before tax.",
+      salaryNote: "Some sample roles are shown in euro and some in Swedish kronor. The figure on each role is a planning range, not an offer.",
       authority: "Swedish Migration Agency (Migrationsverket)",
       permit: "A Swedish work permit needs an offer that meets Swedish pay and insurance rules. Migrationsverket decides. Euroza does not.",
       study: "Migrationsverket decides student residence permits and work permits separately. A study application usually needs admission and enough funds. Euroza does not file it.",
@@ -273,7 +281,7 @@ window.EUROZA = (function () {
       climate: "Warm summers and cold, snowy winters.",
       hours: "40 hours a week is the standard full-time week.",
       leave: "20 or 26 working days, depending on how long you have been employed.",
-      salaryNote: "Sample roles here are shown around €1,200–€1,300 a month before tax. Living costs are lower than in Norway or the Netherlands.",
+      salaryNote: "Some sample roles are shown in euro and some in Polish zloty. Living costs are often lower than in Norway or the Netherlands. The figure on each role is a planning range, not an offer.",
       authority: "The voivodeship office, and the Polish consulate for the visa",
       permit: "Poland uses work permits and, for some nationalities, a declaration from the employer. The office decides. Euroza does not guarantee a visa.",
       study: "A study visa and a work permit are different decisions, usually involving the consulate and the voivodeship office. Admission comes first for study. Euroza does not guarantee either outcome.",
@@ -379,6 +387,150 @@ window.EUROZA = (function () {
         ["Groceries", "Often quoted around DKK 2,500–4,000 a month for one person"],
         ["Local transport", "Often quoted around DKK 400–700 a month, or a bicycle"]
       ]
+    },
+    {
+      id: "malta",
+      name: "Malta",
+      flag: "🇲🇹",
+      image: "https://images.unsplash.com/photo-1546638004-a1ec1e8f1494?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "Valletta and the sea, Malta",
+      label: "Island",
+      capital: "Valletta",
+      currency: "Euro (EUR)",
+      language: "Maltese and English. English is used in a lot of workplaces.",
+      climate: "Hot, dry summers and mild winters.",
+      hours: "40 hours a week is the common full-time week.",
+      leave: "Holiday is set by the contract and Maltese employment rules. Read the contract.",
+      salaryNote: "Sample roles on this page show a monthly range in euro. That range is for planning. It is not an offer and it is before tax.",
+      authority: "Identity Malta",
+      permit: "A Maltese work permit is decided by Identity Malta after an employer is involved. Euroza does not file the permit and does not decide it.",
+      study: "A study stay is a different decision from a work permit. Identity Malta publishes the current rule. Euroza does not enrol you.",
+      lifestyle: "Malta is a small island with tourism, shipping, and manufacturing. Housing is tight in the busier towns. Grand Harbour is the usual place people mean when they talk about ship repair.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the bus operator's own ticket price."]
+      ]
+    },
+    {
+      id: "romania",
+      name: "Romania",
+      flag: "🇷🇴",
+      image: "https://images.unsplash.com/photo-1584646098378-0874589d76b1?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "A historic street in Bucharest, Romania",
+      label: "EU",
+      capital: "Bucharest",
+      currency: "Romanian leu (RON)",
+      language: "Romanian. English is useful in larger cities and is not guaranteed at work.",
+      climate: "Hot summers and cold winters, with snow inland.",
+      hours: "40 hours a week is the common full-time week.",
+      leave: "Holiday is set by the contract and Romanian employment rules. Read the contract.",
+      salaryNote: "No monthly pay figure was supplied for the Romania samples. A blank wage is not a wage. Ask the employer for the contract figure.",
+      authority: "Inspectoratul General pentru Imigrări",
+      permit: "A Romanian work permit is decided by the immigration inspectorate, usually with an employer. Euroza does not file it and does not decide it.",
+      study: "A study stay is a different decision from a work permit. The inspectorate publishes the current rule. Euroza does not enrol you.",
+      lifestyle: "Romania is in the EU. Bucharest is the largest job market. Other samples on this page use Cluj-Napoca, Timișoara, Constanța, Brașov, and Iași as example cities, not as promised postings.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the city's own ticket price."]
+      ]
+    },
+    {
+      id: "czechia",
+      name: "Czech Republic",
+      flag: "🇨🇿",
+      image: "https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "Prague rooftops, Czech Republic",
+      label: "EU",
+      capital: "Prague",
+      currency: "Czech koruna (CZK)",
+      language: "Czech. English is common in Prague and less so on many sites.",
+      climate: "Warm summers and cold winters.",
+      hours: "40 hours a week is the common full-time week.",
+      leave: "Holiday is set by the contract and Czech employment rules. Read the contract.",
+      salaryNote: "No sample wage is stored for Czechia on this page. A work permit note is not a job offer.",
+      authority: "Ministry of the Interior",
+      permit: "A Czech work permit is decided by the Ministry of the Interior, usually with an employer. Euroza does not file it and does not decide it.",
+      study: "A study stay was not part of the notes stored for Czechia. Where a study route exists, the Ministry of the Interior decides it. Euroza does not enrol you.",
+      lifestyle: "The Czech Republic is in the EU. Prague is the capital. This page stores the work-permit route. It does not store sample roles yet.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the city's own ticket price."]
+      ]
+    },
+    {
+      id: "greece",
+      name: "Greece",
+      flag: "🇬🇷",
+      image: "https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "The Acropolis in Athens, Greece",
+      label: "EU",
+      capital: "Athens",
+      currency: "Euro (EUR)",
+      language: "Greek. English is common in tourism and less so on many sites.",
+      climate: "Hot, dry summers and mild winters.",
+      hours: "40 hours a week is the common full-time week.",
+      leave: "Holiday is set by the contract and Greek employment rules. Read the contract.",
+      salaryNote: "No sample wage is stored for Greece on this page. A work-permit note is not a job offer.",
+      authority: "Ministry of Migration and Asylum",
+      permit: "A Greek work permit is decided by the Ministry of Migration and Asylum, usually with an employer. Euroza does not file it and does not decide it.",
+      study: "A study stay was not part of the notes stored for Greece. Where a study route exists, the ministry decides it. Euroza does not enrol you.",
+      lifestyle: "Greece is in the EU. Athens is the capital. This page stores the work-permit route. It does not store sample roles yet.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the city's own ticket price."]
+      ]
+    },
+    {
+      id: "serbia",
+      name: "Serbia",
+      flag: "🇷🇸",
+      image: "https://images.unsplash.com/photo-1665397323958-909c64f2e306?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "The rivers at Belgrade, seen from Kalemegdan",
+      label: "Outside the EU",
+      capital: "Belgrade",
+      currency: "Serbian dinar (RSD)",
+      language: "Serbian. English is useful in Belgrade and is not guaranteed at work.",
+      climate: "Hot summers and cold winters.",
+      hours: "40 hours a week is the common full-time week.",
+      leave: "Holiday is set by the contract and Serbian employment rules. Read the contract.",
+      salaryNote: "No sample wage is stored for Serbia on this page. A work-permit note is not a job offer.",
+      authority: "Ministry of the Interior",
+      permit: "Serbia is not in the European Union. A Serbian work permit is decided by the Ministry of the Interior, usually with an employer. Euroza does not file it and does not decide it.",
+      study: "A study stay was not part of the notes stored for Serbia. Where a study route exists, the ministry decides it. Euroza does not enrol you.",
+      lifestyle: "Belgrade is the capital and the largest job market. This page stores the work-permit route. It does not store sample roles yet.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the city's own ticket price."]
+      ]
+    },
+    {
+      id: "switzerland",
+      name: "Switzerland",
+      flag: "🇨🇭",
+      image: "https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=1400&q=80",
+      imageAlt: "An alpine lake in Switzerland",
+      label: "Visit",
+      capital: "Bern",
+      currency: "Swiss franc (CHF)",
+      language: "German, French, Italian, and Romansh, depending on the canton.",
+      climate: "Cold winters in the mountains and milder weather in the low cities.",
+      hours: "A full-time week is set by the contract. This page does not store a work role.",
+      leave: "Holiday is set by the contract and Swiss employment rules, if a contract exists.",
+      salaryNote: "No sample wage is stored for Switzerland. The route on this page is a visit, not a job.",
+      authority: "State Secretariat for Migration (SEM)",
+      permit: "Switzerland is not in the European Union. A work permit, where one is possible, is decided by the State Secretariat for Migration and the canton. Euroza does not file it and does not decide it. The route stored here is a visit.",
+      study: "A study stay was not part of the notes stored for Switzerland. Admission and a visa are separate. Euroza does not enrol you.",
+      lifestyle: "Switzerland is expensive, and a visit does not give the right to work. Bern is the capital. Zurich, Geneva, and Basel are the larger cities.",
+      costs: [
+        ["Shared room", "Ask for a current local listing. Euroza does not quote rent."],
+        ["Groceries", "Plan from a current shop receipt, not from this page."],
+        ["Local transport", "Check the rail and city ticket prices yourself."]
+      ]
     }
   ];
 
@@ -389,8 +541,8 @@ window.EUROZA = (function () {
       accommodation: "Not included",
       flight: "Not included",
       image: images[fields.category],
-      requirements: requirementSets[fields.category],
-      duties: duties[fields.category],
+      requirements: fields.requirements || requirementSets[fields.category],
+      duties: fields.duties || duties[fields.category],
       type: fields.type || "Full time",
       categoryLabel: categoryName[fields.category],
       id: fields.id,
@@ -467,8 +619,112 @@ window.EUROZA = (function () {
     job({ id: "warehouse-cork", title: "Warehouse Operative", country: "ireland", city: "Cork", category: "logistics", salary: "€2,200", about: "Sample warehouse role in Cork. Picking, packing, and loading. Not a verified vacancy." }),
     job({ id: "kitchen-galway", title: "Kitchen Assistant", country: "ireland", city: "Galway", category: "food", salary: "€2,050", about: "Sample kitchen role in Galway. Prep and wash-up. Not a verified vacancy." }),
     job({ id: "security-copenhagen", title: "Security Officer", country: "denmark", city: "Copenhagen", category: "security", salary: "€2,700", about: "Sample security role in Copenhagen. A site or a public building. Not a verified vacancy." }),
-    job({ id: "warehouse-odense", title: "Warehouse Operative", country: "denmark", city: "Odense", category: "logistics", salary: "€2,600", about: "Sample warehouse role in Odense. Goods in and goods out. Not a verified vacancy." })
+    job({ id: "warehouse-odense", title: "Warehouse Operative", country: "denmark", city: "Odense", category: "logistics", salary: "€2,600", about: "Sample warehouse role in Odense. Goods in and goods out. Not a verified vacancy." }),
+    job({ id: "malta-factory", title: "Factory Production Worker", country: "malta", city: "Marsa", category: "manufacturing", salary: "€1,150–1,500", about: "Sample production role in Malta: assembly, quality checks, and packing in pharmaceutical, electronics, or food plants. Indoor work. Not a vacancy you can accept today.", duties: ["Assemble parts on a production line", "Check quality and pack finished goods", "Follow the plant's hygiene and safety rules"] }),
+    job({ id: "malta-ship", title: "Ship Repair Technician", country: "malta", city: "Grand Harbour", category: "manufacturing", salary: "€1,500–2,200", requirements: ["passport", "trade", "safety", "fitness-lift"], about: "Sample ship-repair role around Grand Harbour: welding, fitting, and dry-dock work. Trade experience is the usual ask. Not a vacancy you can accept today.", duties: ["Repair and fit parts on a vessel or in dry dock", "Weld or fabricate to the yard's procedure", "Follow the yard's height and hot-work rules"] }),
+    job({ id: "malta-security", title: "Security Guard", country: "malta", city: "St Julian's", category: "security", salary: "€1,150–1,500", requirements: ["passport", "record", "english-spoken", "fitness-stand"], about: "Sample security role in hotels, shops, sites, or gaming venues. A Maltese security licence, where the law requires one, is issued in Malta. Euroza does not issue it. Not a vacancy you can accept today.", duties: ["Watch an entrance, a floor, or a site", "Report incidents in the site's own log", "Meet the local licence rule before working, where one applies"] }),
+    job({ id: "malta-care", title: "Care Worker", country: "malta", city: "Sliema", category: "healthcare", salary: "€1,300–1,700", about: "Sample care role in a residential home or a private facility: personal care, mobility, and daily living. Not a vacancy you can accept today.", duties: ["Help with washing, dressing, and meals", "Support mobility and daily routines", "Record what the home asks you to record"] }),
+    job({ id: "malta-delivery", title: "Delivery Driver", country: "malta", city: "Malta", category: "logistics", salary: "€1,200–1,600", requirements: ["passport", "licence-b", "record", "english-basic"], about: "Sample delivery role for food, retail, or courier drops across Malta. A valid driving licence is required. Converting a licence is the Maltese authority's decision, not Euroza's. Not a vacancy you can accept today.", duties: ["Collect and deliver orders on a local route", "Keep the vehicle and the paperwork in order", "Work to the company's time window"] }),
+    job({ id: "malta-cleaning", title: "Cleaning Operative", country: "malta", city: "Valletta", category: "cleaning", salary: "€1,000–1,300", about: "Sample commercial cleaning in offices, hospitals, schools, and hotels. Day and evening shifts are both common in this kind of work. Not a vacancy you can accept today.", duties: ["Clean offices, wards, classrooms, or hotel areas", "Work a day or an evening shift", "Use the equipment the site supplies"] }),
+    job({ id: "malta-warehouse", title: "Warehouse Operative", country: "malta", city: "Marsa", category: "logistics", salary: "€1,150–1,500", about: "Sample warehouse role: picking, packing, loading, and stock control. Shift work and overtime are common in this kind of work. Not a vacancy you can accept today.", duties: ["Pick, pack, and load orders", "Check stock against the list", "Work the shift the site publishes"] }),
+    job({ id: "malta-steel", title: "Steel Fixer", country: "malta", city: "Malta", category: "construction", salary: "€1,400–1,900", requirements: ["passport", "experience-site", "safety", "fitness-lift"], about: "Sample steel-fixing role: cutting, bending, and tying reinforcement bars. Site experience is strongly preferred. Not a vacancy you can accept today.", duties: ["Cut and bend reinforcement bars", "Tie bars to the drawing", "Keep the work area clear"] }),
+    job({ id: "malta-waiter", title: "Waiter / Waitress", country: "malta", city: "St Julian's", category: "food", salary: "€1,100–1,600", requirements: ["passport", "english-spoken", "hygiene", "fitness-stand"], about: "Sample service role in a restaurant, a hotel dining room, or a café. Spoken English is essential. Tips are common and are not a promised wage. Not a vacancy you can accept today.", duties: ["Take orders and serve tables", "Keep the section clean between guests", "Speak clearly in English with guests"] }),
+    job({ id: "malta-construction", title: "Construction Worker", country: "malta", city: "Malta", category: "construction", salary: "€1,300–1,800", about: "Sample site role: concrete, blockwork, formwork, and site preparation for houses and commercial buildings. Not a vacancy you can accept today.", duties: ["Prepare a site and move materials", "Help with concrete, blockwork, and formwork", "Follow the site safety rules"] }),
+    job({ id: "malta-housekeeper", title: "Hotel Housekeeper", country: "malta", city: "St Julian's", category: "hospitality", salary: "€1,100–1,400", about: "Sample housekeeping in 4- and 5-star hotels: rooms, linen, and guest floors. Shared staff accommodation is often offered in this kind of work and is not guaranteed. Not a vacancy you can accept today.", duties: ["Clean rooms and change linen", "Restock guest floors", "Report maintenance the hotel asks you to report"] }),
+    job({ id: "malta-kitchen", title: "Kitchen Assistant", country: "malta", city: "Valletta", category: "food", salary: "€1,150–1,500", about: "Sample kitchen role in a hotel, a restaurant, or a catering company: preparation, dishwashing, stock, and hygiene. Not a vacancy you can accept today.", duties: ["Prepare food for the chef's list", "Wash up and rotate stock", "Keep the kitchen to the hygiene rules"] }),
+    job({ id: "romania-packaging", title: "Packaging Worker", country: "romania", city: "Bucharest", category: "manufacturing", salary: "Not stated", requirements: ["passport", "fitness-stand", "english-basic", "hygiene"], about: "Sample blue-collar packaging role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Pack goods on a line", "Check labels against the order", "Follow the plant's safety rules"] }),
+    job({ id: "romania-care", title: "Care Worker", country: "romania", city: "Cluj-Napoca", category: "healthcare", salary: "Not stated", about: "Sample care role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Help with daily living", "Support mobility", "Record what the home asks you to record"] }),
+    job({ id: "romania-security", title: "Security Guard", country: "romania", city: "Timișoara", category: "security", salary: "Not stated", about: "Sample security role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. A local licence, where the law requires one, is issued in Romania. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Watch an entrance or a site", "Report incidents in the site's own log", "Meet any local licence rule before working"] }),
+    job({ id: "romania-kitchen", title: "Kitchen Assistant", country: "romania", city: "Brașov", category: "food", salary: "Not stated", about: "Sample kitchen role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Prepare food and wash up", "Rotate stock", "Keep the kitchen to the hygiene rules"] }),
+    job({ id: "romania-forklift", title: "Forklift Operator", country: "romania", city: "Constanța", category: "logistics", salary: "Not stated", requirements: ["passport", "forklift", "safety", "english-basic"], about: "Sample forklift role in Romania. A valid forklift licence is the usual ask. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Move pallets with a forklift", "Stack goods in the marked aisles", "Check the truck before the shift"] }),
+    job({ id: "romania-driver", title: "Logistics Driver", country: "romania", city: "Bucharest", category: "logistics", salary: "Not stated", requirements: ["passport", "licence-b", "record", "english-basic"], about: "Sample driving role in Romania. A valid driving licence is required. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Drive the route the company assigns", "Load and unload with the warehouse team", "Keep the delivery paperwork in order"] }),
+    job({ id: "romania-cleaning", title: "Cleaning Operative", country: "romania", city: "Iași", category: "cleaning", salary: "Not stated", about: "Sample cleaning role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Clean the areas on the shift list", "Restock the cleaning stores", "Report damage the site asks you to report"] }),
+    job({ id: "romania-warehouse", title: "Warehouse Operative", country: "romania", city: "Cluj-Napoca", category: "logistics", salary: "Not stated", about: "Sample warehouse role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Pick and pack orders", "Load and unload vehicles", "Check stock against the list"] }),
+    job({ id: "romania-assembly", title: "Factory Assembly Worker", country: "romania", city: "Timișoara", category: "manufacturing", salary: "Not stated", about: "Sample assembly role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Assemble one step on a line", "Check the part before it moves on", "Follow the plant's safety rules"] }),
+    job({ id: "romania-construction", title: "Construction Worker", country: "romania", city: "Bucharest", category: "construction", salary: "Not stated", about: "Sample construction role in Romania. A passport with at least 18 months of validity is the usual document people are asked to check. No monthly pay was supplied. Not a vacancy you can accept today.", duties: ["Move materials and prepare a site", "Help with concrete and blockwork", "Follow the site safety rules"] }),
+    job({ id: "sweden-truck", title: "Truck Driver", country: "sweden", city: "Gothenburg", category: "logistics", salary: "SEK 30,000–40,000", requirements: ["passport", "licence-c", "record", "english-basic"], about: "Sample truck-driving role on routes inside Sweden. A category C licence is required. Pay is a planning range in kronor, not a union promise and not an offer.", duties: ["Drive the domestic route assigned", "Check the vehicle before the shift", "Complete the delivery paperwork"] }),
+    job({ id: "sweden-care-home", title: "Care Worker", country: "sweden", city: "Malmo", category: "healthcare", salary: "SEK 26,000–34,000", about: "Sample elderly-care role in the kind of municipal home Sweden runs. Basic Swedish or English is the usual ask. The kronor range is for planning, not an offer.", duties: ["Support daily living in a care home", "Help with meals and mobility", "Follow the home's care plan"] }),
+    job({ id: "sweden-kitchen", title: "Kitchen Staff", country: "sweden", city: "Stockholm", category: "food", salary: "SEK 24,000–30,000", about: "Sample kitchen role for restaurants and hotel kitchens, with Stockholm as the example city. The kronor range is for planning, not an offer.", duties: ["Prepare food and wash up", "Rotate stock", "Keep the kitchen to the hygiene rules"] }),
+    job({ id: "sweden-cleaning", title: "Cleaning Operative", country: "sweden", city: "Stockholm", category: "cleaning", salary: "SEK 24,000–30,000", about: "Sample commercial cleaning in offices, hospitals, and public buildings. The kronor range is for planning, not an offer.", duties: ["Clean the areas on the contract", "Restock supplies", "Report damage the site asks you to report"] }),
+    job({ id: "sweden-factory", title: "Factory Worker", country: "sweden", city: "Gothenburg", category: "manufacturing", salary: "SEK 25,000–33,000", about: "Sample production role in manufacturing or food processing. The kronor range is for planning, not an offer.", duties: ["Work one step on a line", "Pack and check the product", "Follow the plant's safety rules"] }),
+    job({ id: "sweden-warehouse", title: "Warehouse Operative", country: "sweden", city: "Malmo", category: "logistics", salary: "SEK 26,000–34,000", about: "Sample picking and packing in an e-commerce or logistics warehouse. The kronor range is for planning, not an offer. Euroza does not place people with a named retailer.", duties: ["Pick and pack orders", "Load outbound goods", "Check counts against the list"] }),
+    job({ id: "sweden-construction", title: "Construction Worker", country: "sweden", city: "Stockholm", category: "construction", salary: "SEK 28,000–40,000", about: "Sample general construction, with Stockholm, Gothenburg, and Malmö as the cities people usually ask about. The kronor range is for planning, not an offer.", duties: ["Prepare a site and move materials", "Help with concrete and formwork", "Follow the site safety rules"] }),
+    job({ id: "netherlands-security", title: "Security Officer", country: "netherlands", city: "Amsterdam", category: "security", salary: "€2,300–3,000", about: "Sample security role at shopping centres, events, and commercial buildings. Training is often part of this kind of work and is not a promise from Euroza. Not a vacancy you can accept today.", duties: ["Watch a centre, an event, or a building", "Report incidents in the site's own log", "Complete any training the employer requires"] }),
+    job({ id: "netherlands-hotel", title: "Hotel Staff", country: "netherlands", city: "Rotterdam", category: "hospitality", salary: "€2,000–2,500", about: "Sample hotel role in Amsterdam or Rotterdam: housekeeping, front desk, or food and beverage. Not a vacancy you can accept today.", duties: ["Work the department the hotel assigns", "Serve guests or clean rooms on that rota", "Follow the hotel's own standards"] }),
+    job({ id: "netherlands-factory", title: "Factory Worker", country: "netherlands", city: "Eindhoven", category: "manufacturing", salary: "€2,300–3,000", about: "Sample production and assembly role in a Dutch factory. Not a vacancy you can accept today. Euroza does not place people with a named manufacturer.", duties: ["Assemble or pack on a line", "Check the part before it moves on", "Follow the plant's safety rules"] }),
+    job({ id: "netherlands-cleaning", title: "Cleaning Professional", country: "netherlands", city: "Utrecht", category: "cleaning", salary: "€2,000–2,600", about: "Sample professional cleaning in offices, hospitals, and commercial buildings. Not a vacancy you can accept today.", duties: ["Clean the areas on the contract", "Use the equipment the site supplies", "Work the published shift"] }),
+    job({ id: "netherlands-food", title: "Food Processing Worker", country: "netherlands", city: "Tilburg", category: "manufacturing", salary: "€2,200–2,800", requirements: ["passport", "hygiene", "fitness-stand", "english-basic"], about: "Sample food-factory role: meat, dairy, vegetables, or confectionery. The work is usually indoors. Not a vacancy you can accept today.", duties: ["Process or pack food on a line", "Follow the hygiene rules", "Keep the station clean"] }),
+    job({ id: "netherlands-truck-eu", title: "Truck Driver (EU)", country: "netherlands", city: "Rotterdam", category: "logistics", salary: "€2,800–3,800", requirements: ["passport", "licence-c", "record", "english-basic"], about: "Sample truck-driving role based in the Netherlands, domestic or international. An EU category C licence is required. Not a vacancy you can accept today.", duties: ["Drive the assigned route", "Check the vehicle and the load", "Complete the delivery paperwork"] }),
+    job({ id: "netherlands-construction", title: "Construction Worker", country: "netherlands", city: "The Hague", category: "construction", salary: "€2,500–3,500", about: "Sample general construction and civil works, with Amsterdam, Rotterdam, and The Hague as the cities people usually ask about. Not a vacancy you can accept today.", duties: ["Prepare a site and move materials", "Help with concrete and formwork", "Follow the site safety rules"] }),
+    job({ id: "netherlands-warehouse", title: "Warehouse Worker", country: "netherlands", city: "Venlo", category: "logistics", salary: "€2,200–2,800", about: "Sample warehouse role: picking, packing, sorting, and dispatch. Weekend shifts are common in this kind of work. Not a vacancy you can accept today.", duties: ["Pick, pack, and sort orders", "Dispatch goods on the shift list", "Work the shift the site publishes, including weekends"] }),
+    job({ id: "netherlands-logistics", title: "Logistics Operative", country: "netherlands", city: "Rotterdam", category: "logistics", salary: "€2,200–2,800", about: "Sample role at a logistics hub. Schiphol cargo and Rotterdam port are examples of the kind of place, not Euroza clients. Not a vacancy you can accept today.", duties: ["Sort and move freight in a hub", "Check labels against the manifest", "Work the shift the hub publishes"] }),
+    job({ id: "netherlands-greenhouse", title: "Greenhouse / Horticulture Worker", country: "netherlands", city: "Westland", category: "agriculture", salary: "€2,000–2,800", about: "Sample greenhouse role with tomatoes, peppers, flowers, or herbs. Year-round hours are common in this kind of work and are not guaranteed. Not a vacancy you can accept today.", duties: ["Plant, pick, or pack greenhouse crops", "Keep the rows tidy", "Work the hours the nursery publishes"] }),
+    job({ id: "poland-electronics", title: "Electronics Assembly", country: "poland", city: "Wroclaw", category: "manufacturing", salary: "PLN 5,000–6,500", requirements: ["passport", "fitness-stand", "english-basic", "hygiene"], about: "Sample electronics assembly in a Polish plant. Good eyesight and steady hands are the usual ask. The zloty range is for planning, not an offer.", duties: ["Assemble small electronic parts", "Check each piece before it moves on", "Keep the bench to the plant's standard"] }),
+    job({ id: "poland-agriculture", title: "Agricultural Worker", country: "poland", city: "Lublin", category: "agriculture", salary: "PLN 4,500–6,000", about: "Sample farm work: fruit, vegetables, or a greenhouse. Accommodation is sometimes included in this kind of work and is not guaranteed. The zloty range is for planning, not an offer.", duties: ["Pick or harvest the crop", "Work in a field or a greenhouse", "Follow the farm's safety rules"] }),
+    job({ id: "poland-welder", title: "Metalworker / Welder", country: "poland", city: "Katowice", category: "manufacturing", salary: "PLN 6,000–9,000", requirements: ["passport", "welding", "safety", "fitness-lift"], about: "Sample MIG/MAG welding and fabrication in a steel or manufacturing plant. A welding certificate is required. The zloty range is for planning, not an offer.", duties: ["Weld to the drawing and the procedure", "Fabricate and fit metal parts", "Follow the workshop's hot-work rules"] }),
+    job({ id: "poland-cleaning", title: "Cleaning Operative", country: "poland", city: "Warsaw", category: "cleaning", salary: "PLN 4,500–5,500", about: "Sample commercial cleaning in offices, shopping centres, and public buildings. Early and evening shifts are both common. The zloty range is for planning, not an offer.", duties: ["Clean the areas on the shift list", "Work an early or an evening shift", "Restock the cleaning stores"] }),
+    job({ id: "poland-labourer", title: "Construction Labourer", country: "poland", city: "Gdansk", category: "construction", salary: "PLN 5,500–7,500", about: "Sample general construction, with Warsaw, Krakow, and Gdansk as the cities people usually ask about. The zloty range is for planning, not an offer.", duties: ["Move materials and prepare a site", "Help the trades on the day's task", "Follow the site safety rules"] }),
+    job({ id: "poland-truck", title: "Truck Driver (Category C)", country: "poland", city: "Poznan", category: "logistics", salary: "PLN 7,000–10,000", requirements: ["passport", "licence-ce", "record", "english-basic"], about: "Sample long-haul and local driving in Poland and across the EU. The description people use for this kind of work asks for a category C+E licence. The zloty range is for planning, not an offer.", duties: ["Drive the assigned route", "Check the vehicle and the trailer", "Complete the delivery paperwork"] }),
+    job({ id: "poland-food", title: "Food Processing Worker", country: "poland", city: "Poznan", category: "manufacturing", salary: "PLN 5,000–6,500", requirements: ["passport", "hygiene", "fitness-stand", "english-basic"], about: "Sample food-factory role: meat, dairy, or packaged food. Work clothing and a meal are often provided in this kind of work and are not guaranteed. The zloty range is for planning, not an offer.", duties: ["Process or pack food on a line", "Follow the hygiene rules", "Keep the station clean"] }),
+    job({ id: "poland-packaging", title: "Packaging Operative", country: "poland", city: "Lodz", category: "manufacturing", salary: "PLN 4,800–6,000", about: "Sample packaging and labelling on a production line. Many sites train new starters. The zloty range is for planning, not an offer.", duties: ["Pack and label products", "Check the count on each case", "Follow the line speed and the safety rules"] }),
+    job({ id: "poland-delivery", title: "Delivery Driver", country: "poland", city: "Warsaw", category: "logistics", salary: "PLN 5,500–8,000", requirements: ["passport", "licence-b", "record", "english-basic"], about: "Sample courier and local delivery work. A category B licence is required. Overtime is common in this kind of work and is not guaranteed. Euroza does not place people with a named courier. The zloty range is for planning, not an offer.", duties: ["Deliver parcels on a local route", "Scan each drop", "Keep the vehicle tidy"] }),
+    job({ id: "poland-forklift", title: "Forklift Operator", country: "poland", city: "Lodz", category: "logistics", salary: "PLN 5,500–7,500", requirements: ["passport", "forklift", "safety", "english-basic"], about: "Sample forklift role in a warehouse or a factory. A forklift licence is required. Some employers arrange training. Euroza does not. The zloty range is for planning, not an offer.", duties: ["Move pallets with a forklift", "Stack goods in the marked aisles", "Check the truck before the shift"] }),
+    job({ id: "poland-picker", title: "Warehouse Picker & Packer", country: "poland", city: "Wroclaw", category: "logistics", salary: "PLN 5,000–6,500", about: "Sample picking and packing, with Warsaw, Lodz, and Wroclaw as the cities people usually ask about. No experience is the usual starting point for this kind of work. The zloty range is for planning, not an offer.", duties: ["Pick orders from the list", "Pack and dispatch them", "Report a short count"] }),
+    job({ id: "poland-assembly", title: "Factory Assembly Worker", country: "poland", city: "Katowice", category: "manufacturing", salary: "PLN 5,000–7,000", about: "Sample assembly in automotive, electronics, or general manufacturing. A stable contract is what people hope for and is not promised here. The zloty range is for planning, not an offer.", duties: ["Assemble one step on a line", "Check the part before it moves on", "Follow the plant's safety rules"] }),
+    job({ id: "norway-kitchen", title: "Kitchen Assistant", country: "norway", city: "Oslo", category: "food", salary: "NOK 21,000–26,000", about: "Sample kitchen role: food preparation, dishwashing, and stock. The kroner range is for planning, not an offer.", duties: ["Prepare food for the chef's list", "Wash up and rotate stock", "Keep the kitchen to the hygiene rules"] }),
+    job({ id: "norway-roads", title: "Road Maintenance Worker", country: "norway", city: "Bergen", category: "construction", salary: "NOK 24,000–30,000", requirements: ["passport", "fitness-outdoor", "safety", "english-basic"], about: "Sample road and highway maintenance with municipalities or contractors. The kroner range is for planning, not an offer.", duties: ["Repair and maintain roads", "Set out signs and keep the site safe", "Work outdoors in the weather"] }),
+    job({ id: "norway-cleaning", title: "Cleaning Operative", country: "norway", city: "Trondheim", category: "cleaning", salary: "NOK 20,000–25,000", about: "Sample cleaning, commercial or residential, with Oslo, Bergen, and Trondheim as the cities people usually ask about. Early and evening shifts are both common. The kroner range is for planning, not an offer.", duties: ["Clean the areas on the shift list", "Work an early or an evening shift", "Restock the cleaning stores"] }),
+    job({ id: "norway-security", title: "Security Guard", country: "norway", city: "Bergen", category: "security", salary: "NOK 22,000–28,000", about: "Sample security at shopping centres, hotels, and commercial buildings. Training and a background check are usual. Euroza does not issue a licence. The kroner range is for planning, not an offer.", duties: ["Watch an entrance or a floor", "Report incidents in the site's own log", "Complete any training the employer requires"] }),
+    job({ id: "norway-forklift", title: "Forklift Operator", country: "norway", city: "Stavanger", category: "logistics", salary: "NOK 24,000–30,000", requirements: ["passport", "forklift", "safety", "english-basic"], about: "Sample forklift role in a logistics or distribution building. A forklift licence is required. The kroner range is for planning, not an offer.", duties: ["Move pallets with a forklift", "Stack goods in the marked aisles", "Check the truck before the shift"] }),
+    job({ id: "norway-driver", title: "Logistics Driver", country: "norway", city: "Oslo", category: "logistics", salary: "NOK 26,000–33,000", requirements: ["passport", "licence-bc", "record", "english-basic"], about: "Sample delivery driving for freight or online orders. A category B or C licence is required, depending on the vehicle. The kroner range is for planning, not an offer.", duties: ["Drive the assigned route", "Load and unload with the team", "Keep the delivery paperwork in order"] }),
+    job({ id: "norway-assembly", title: "Factory Assembly Worker", country: "norway", city: "Stavanger", category: "manufacturing", salary: "NOK 22,000–27,000", about: "Sample assembly in food processing or general manufacturing. Many lines train new starters. The kroner range is for planning, not an offer.", duties: ["Assemble one step on a line", "Check the part before it moves on", "Follow the plant's safety rules"] }),
+    job({ id: "norway-warehouse", title: "Warehouse Operative", country: "norway", city: "Trondheim", category: "logistics", salary: "NOK 22,000–28,000", about: "Sample warehouse role: picking, packing, inventory, and loading. Some shifts include a forklift, which needs a licence. The kroner range is for planning, not an offer.", duties: ["Pick, pack, and load orders", "Check stock against the list", "Work the shift the site publishes"] }),
+    job({ id: "norway-plumber", title: "Plumber", country: "norway", city: "Oslo", category: "construction", salary: "NOK 28,000–38,000", requirements: ["passport", "trade", "safety", "fitness-lift"], about: "Sample plumbing in homes and commercial buildings. Experience is required. The kroner range is for planning, not an offer.", duties: ["Install and repair plumbing", "Work from the drawing and the building rules", "Leave the work area safe"] }),
+    job({ id: "norway-scaffold", title: "Scaffolding Technician", country: "norway", city: "Bergen", category: "construction", salary: "NOK 26,000–34,000", requirements: ["passport", "safety", "fitness-lift", "english-basic"], about: "Sample scaffolding: putting up and taking down scaffold on commercial and residential sites. Height training is often given by the employer, not by Euroza. The kroner range is for planning, not an offer.", duties: ["Put up and take down scaffold", "Follow the height rules on the site", "Check ties and decks before use"] }),
+    job({ id: "norway-painter", title: "Painter & Decorator", country: "norway", city: "Oslo", category: "construction", salary: "NOK 22,000–28,000", about: "Sample painting, inside and outside, for homes and commercial buildings. Oslo is the city people usually ask about. The kroner range is for planning, not an offer.", duties: ["Prepare surfaces and paint them", "Work indoors or outdoors as the job requires", "Keep the area tidy"] }),
+    job({ id: "norway-construction", title: "Construction Worker", country: "norway", city: "Oslo", category: "construction", salary: "NOK 25,000–35,000", about: "Sample site role: concrete, carpentry, formwork, and preparation. Housing is sometimes provided by an employer and is not guaranteed. The kroner range is for planning, not an offer.", duties: ["Prepare a site and move materials", "Help with concrete, formwork, or carpentry", "Follow the site safety rules"] })
   ];
+
+
+  var visitChecks = ["A visit does not give the right to take a job", "Read the consulate's own document list", "Euroza does not decide the visa"];
+  var seekerChecks = ["A job-seeker stay is not permission to start work", "Check the authority's own funds and insurance rules", "Euroza does not decide the visa"];
+  function routeFor(id, routes) {
+    countries.forEach(function (country) {
+      if (country.id === id) country.moreRoutes = routes;
+    });
+  }
+  function visitRoute(place) {
+    return {
+      kicker: "VISIT",
+      title: "Visit visa",
+      body: "A visit to " + place + " is a short stay. It is not a work permit and it is not a student residence. The consulate decides. Euroza does not issue a visa.",
+      checks: visitChecks
+    };
+  }
+  function seekerRoute(place) {
+    return {
+      kicker: "JOB SEEKER",
+      title: "Job seeker visa",
+      body: "Where " + place + " offers a stay for looking for work, that stay is not a job offer and it is not a work permit. The migration authority decides. Euroza does not.",
+      checks: seekerChecks
+    };
+  }
+  routeFor("france", [visitRoute("France")]);
+  routeFor("spain", [visitRoute("Spain")]);
+  routeFor("sweden", [seekerRoute("Sweden"), visitRoute("Sweden")]);
+  routeFor("germany", [
+    seekerRoute("Germany"),
+    {
+      kicker: "SCHOLARSHIP",
+      title: "Scholarship",
+      body: "A scholarship is money from a school or a funder. It is not a visa and it is not a place at a school. Admission and the visa are still separate decisions. Euroza does not award scholarships.",
+      checks: ["A scholarship letter is not a visa", "Admission and the visa are separate", "Euroza does not award funding"]
+    },
+    visitRoute("Germany")
+  ]);
+  routeFor("netherlands", [visitRoute("the Netherlands")]);
+  routeFor("austria", [visitRoute("Austria")]);
+  routeFor("switzerland", [visitRoute("Switzerland")]);
 
   return { countries: countries, jobs: jobs, requirements: requirements, categoryName: categoryName };
 })();

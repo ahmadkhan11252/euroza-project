@@ -93,6 +93,29 @@
       data.countries.map(countryCard).join("") + '</div><p class="disclaimer">Living costs and pay notes are indicative ranges for planning. They are not quotes, contracts, or visa advice.</p></div>';
   }
 
+  function routeCards(country) {
+    function card(route) {
+      return '<article><span class="eyebrow">' + escapeHtml(route.kicker) + '</span><h2>' + escapeHtml(route.title) +
+        '</h2><p class="detail-copy">' + escapeHtml(route.body) + '</p><ul class="check-list">' +
+        route.checks.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") + '</ul></article>';
+    }
+    var routes = [
+      {
+        kicker: "WORK",
+        title: "Work permit",
+        body: "Official authority: " + country.authority + ". " + country.permit,
+        checks: ["Read the authority's own page before you pay anyone", "Keep copies of every document you send", "A sample role on Euroza is not a job offer"]
+      },
+      {
+        kicker: "STUDY",
+        title: "Study route",
+        body: country.study || "A study stay is a different decision from a work permit. The authority named above publishes the current rule. Euroza does not enrol you and does not decide the visa.",
+        checks: ["Admission from a school is not a visa", "Check funds, insurance, and any limit on work during study", "Euroza does not enrol you"]
+      }
+    ].concat(country.moreRoutes || []);
+    return routes.map(card).join("");
+  }
+
   function renderCountry() {
     var country = countryById(query().get("id"));
     if (!country) {
@@ -118,16 +141,12 @@
       '<div class="glance">' + facts.map(function (fact) {
         return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
       }).join("") + '</div>' +
-      '<div class="route-grid"><article><span class="eyebrow">WORK</span><h2>Work permit</h2><p class="detail-copy"><strong>Official authority: </strong>' +
-      escapeHtml(country.authority) + '</p><p class="detail-copy">' + escapeHtml(country.permit) +
-      '</p><ul class="check-list"><li>Read the authority\'s own page before you pay anyone</li><li>Keep copies of every document you send</li><li>A sample role on Euroza is not a job offer</li></ul></article><article><span class="eyebrow">STUDY</span><h2>Study route</h2><p class="detail-copy">' +
-      escapeHtml(country.study || "A study stay is a different decision from a work permit. The authority named above publishes the current rule. Euroza does not enrol you and does not decide the visa.") +
-      '</p><ul class="check-list"><li>Admission from a school is not a visa</li><li>Check funds, insurance, and any limit on work during study</li><li>Euroza does not enrol you</li></ul></article></div>' +
+      '<div class="route-grid">' + routeCards(country) + '</div>' +
       '<div class="detail-split"><section><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
       country.costs.map(function (row) {
         return '<div><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></div>';
       }).join("") + '</div></section><section><h2>What this page is for</h2><p class="detail-copy">Use it to compare the work route, the study route, everyday costs, and the sample roles stored for ' +
-      escapeHtml(country.name) + '. It is not an application and it is not a government decision.</p><ul class="check-list"><li>Work permit and the office that usually decides it</li><li>Study route, kept separate from work</li><li>Language, hours, leave, and living costs</li><li>Sample roles you can open one by one</li></ul></section></div>' +
+      escapeHtml(country.name) + '. It is not an application and it is not a government decision.</p><ul class="check-list"><li>Work permit and the office that usually decides it</li><li>Study route, kept separate from work</li><li>Visit, job-seeker, or scholarship notes where this country page stores them</li><li>Sample roles you can open one by one</li></ul></section></div>' +
       '<div class="section-heading heading-row"><div><span class="eyebrow">SAMPLE ROLES</span><h2>Roles stored for ' + escapeHtml(country.name) +
       '</h2></div><a class="text-link" href="jobs.html?country=' + encodeURIComponent(country.id) + '">Open the list →</a></div><div class="job-grid">' +
       roles.map(jobCard).join("") + '</div><p class="disclaimer">*Illustrative sample pay, not a verified wage or an offer.</p></div>';
