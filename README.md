@@ -1,6 +1,6 @@
 # Euroza
 
-Euroza is a European recruitment and consultancy preview. The site is static HTML, CSS, and JavaScript. Job cards, salaries, testimonials, and the contact details are sample content and still need the client's verified information before publishing.
+Euroza is a European recruitment and consultancy site. The site is static HTML, CSS, and JavaScript. Job cards, salaries, and testimonials are sample content. The phone, email, and WhatsApp link are the client's.
 
 ## Run locally
 
@@ -14,7 +14,8 @@ Open http://127.0.0.1:8741
 
 ## What is included
 
-- `index.html` — home page
+- `index.html` — opening page
+- `home.html` — the main site home
 - `how-it-works.html`, `about.html` — the process and the company page
 - `contact.html` — the enquiry form, which prepares an email in your own mail app
 - `register.html`, `login.html`, `dashboard.html` — an account kept in this browser, with the roles, documents, and messages for that person

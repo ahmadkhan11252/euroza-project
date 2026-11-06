@@ -341,8 +341,8 @@
       if (contactTitle) contactTitle.textContent = kind === "appointment" ? "Ask for an appointment." : "Tell us what you want to know.";
       if (contactLead) {
         contactLead.textContent = kind === "appointment"
-          ? "Use this when you already have your information and attested documents. Choose a date and a time. The request goes to info@euroza.example, and the team replies to confirm. Nothing is booked until that reply."
-          : "Ask about the services and the process. The note is prepared here, then you send one email from your own email app to info@euroza.example.";
+          ? "Use this when you already have your information and attested documents. Choose a date and a time. The request goes to info.eurozaglobal@gmail.com, and the team replies to confirm. Nothing is booked until that reply."
+          : "Ask about the services and the process. The note is prepared here, then you send one email from your own email app to info.eurozaglobal@gmail.com.";
       }
       if (topicField && (topicField.value === "Services and the process" || topicField.value === "Appointment" || !topicField.value)) {
         topicField.value = kind === "appointment" ? "Appointment" : "Services and the process";
@@ -450,7 +450,7 @@
       draft = {
         subject: subject,
         body: body,
-        mailto: "mailto:info@euroza.example?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
+        mailto: "mailto:info.eurozaglobal@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
       };
       sendSubject.textContent = subject;
       messagePreview.textContent = body;
@@ -467,7 +467,7 @@
       if (panelTitle) panelTitle.textContent = kind === "appointment" ? "Your appointment request is ready." : "Your message is ready.";
       if (panelCopy) {
         panelCopy.textContent = kind === "appointment"
-          ? "Nothing is booked yet. Open your email app to send this request to info@euroza.example. The team replies to confirm a time. Do not attach passport scans."
+          ? "Nothing is booked yet. Open your email app to send this request to info.eurozaglobal@gmail.com. The team replies to confirm a time. Do not attach passport scans."
           : "Nothing has been sent. Open your email app when you are happy with the text, or copy it into mail you already use.";
       }
       enquiryNote.textContent = "";
@@ -490,7 +490,7 @@
     if (copyMessage) {
       copyMessage.addEventListener("click", function () {
         if (!draft || !sendNote) return;
-        var text = "To: info@euroza.example\nSubject: " + draft.subject + "\n\n" + draft.body;
+        var text = "To: info.eurozaglobal@gmail.com\nSubject: " + draft.subject + "\n\n" + draft.body;
         function copied() {
           sendNote.textContent = "Copied. Paste it into your email. Nothing has been sent yet.";
         }
@@ -570,7 +570,7 @@
         return metCount(job) > 0 && user.savedRoles.indexOf(job.id) === -1;
       });
 
-      dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="index.html">Home</a> <span>/</span> Dashboard</p>' +
+      dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
         '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
         '<p class="detail-copy">This is where the roles you save, the requirements you tick, and the messages you prepare stay together. It lives in this browser only. Saving a role is not an application, and Euroza does not file a permit for you.</p></div>' +
         '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
@@ -599,7 +599,7 @@
 
       document.getElementById("log-out").addEventListener("click", function () {
         localStorage.removeItem(SESSION_KEY);
-        window.location.href = "index.html";
+        window.location.href = "home.html";
       });
 
       dashboardRoot.querySelectorAll("[data-remove-role]").forEach(function (button) {

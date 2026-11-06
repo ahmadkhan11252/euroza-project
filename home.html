@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Euroza helps you explore European work opportunities and take the next step toward your future.">
+  <title>Euroza | Your New Life in Europe Starts Today</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("euroza-theme");
+        if (localStorage.getItem("euroza-theme-rev") !== "navy") theme = "navy";
+        if (theme !== "original" && theme !== "aesthetic" && theme !== "navy") theme = "navy";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "navy");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=20">
+</head>
+<body>
+<a class="skip-link" href="#home">Skip to content</a>
+<div class="modal" id="login">
+  <a class="modal-backdrop" href="#home" aria-label="Close login"></a>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <a class="modal-close" href="#home" aria-label="Close">×</a>
+    <span class="eyebrow">ACCOUNT</span>
+    <h2 id="login-title">Log in</h2>
+    <p>Sign in with the account on this device. New here? <a class="text-link" href="register.html">Create an account</a> and your dashboard opens next.</p>
+    <form class="modal-form" id="login-form" novalidate>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required minlength="8">
+      </label>
+      <button class="btn" type="submit">Log in</button>
+      <p class="form-note" id="login-note" role="status"></p>
+    </form>
+  </div>
+</div>
+<div class="modal" id="privacy">
+  <a class="modal-backdrop" href="#home" aria-label="Close privacy policy"></a>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <a class="modal-close" href="#home" aria-label="Close">×</a>
+    <span class="eyebrow">PRIVACY</span>
+    <h2 id="privacy-title">Privacy Policy</h2>
+    <p>This is a draft for the client to replace with a policy reviewed for the countries where Euroza operates.</p>
+    <p>Accounts, saved roles, and enquiry drafts on this preview stay in this browser. They are not stored on a server. The contact form opens your own email app. Do not send passport scans or other identity documents through it.</p>
+    <p>Photographs are stock images. Job titles, locations, and pay figures on this page are samples, not vacancies.</p>
+  </div>
+</div>
+<div class="modal" id="terms">
+  <a class="modal-backdrop" href="#home" aria-label="Close terms"></a>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+    <a class="modal-close" href="#home" aria-label="Close">×</a>
+    <span class="eyebrow">TERMS</span>
+    <h2 id="terms-title">Terms & Conditions</h2>
+    <p>This is a draft for the client to replace with counsel-approved terms.</p>
+    <p>Information on this website is general. It is not legal, visa, or employment advice. Euroza does not guarantee a visa, a work permit, a job, or any immigration decision.</p>
+    <p>Sample roles and salary figures are layout content. Check every real offer, contract, and official requirement before you pay anyone.</p>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="#home" aria-label="Euroza home"><span class="brand-mark">E</span>uroza<span class="brand-dot">.</span></a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="main-nav" id="site-nav">
+      <a href="#home">Home</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a>
+      <a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact</a>
+      <a class="nav-login" href="login.html">Log in</a>
+    </nav>
+    <div class="nav-actions"><a class="login-link" href="login.html">Log in</a><a class="btn btn-small" href="register.html">Get Started <span>↗</span></a></div>
+  </div>
+</header>
+
+<main>
+<section class="hero section-soft" id="home">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> YOUR JOURNEY TO EUROPE STARTS HERE</span>
+      <h1>Your New Life<br>in <span>Europe</span><br>Starts Today.</h1>
+      <p class="lead">Discover exciting job opportunities across Europe. Euroza helps you take the next step toward a brighter future with trusted guidance and support.</p>
+      <div class="hero-buttons"><a class="btn btn-gold" href="jobs.html">Explore Jobs <span>→</span></a><a class="btn btn-teal" href="how-it-works.html"><span class="play">▶</span> How It Works</a></div>
+      <div class="trust-row"><div class="avatar-stack"><b>AK</b><b>JM</b><b>SR</b><b>+</b></div><div><strong>Trusted by future professionals</strong><small>Start planning your journey today</small></div></div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-mosaic">
+        <a class="hero-photo tile-main" href="country.html?id=norway">
+          <img src="https://images.unsplash.com/photo-1544085311-11a028465b03?auto=format&fit=crop&w=1200&q=80" alt="Bergen waterfront, Norway. Open the Norway guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="floating-tag">🇳🇴 Bergen</span>
+          <span class="photo-caption"><strong>Norway</strong><small>Ports, winter cities, and clear workplace rules</small></span>
+          <span class="tile-hover">
+            <span class="tile-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+            <strong>Norway</strong>
+            <span class="offer-pills"><em>Work permit</em><em>Study route</em><em>Sample roles</em></span>
+            <b>Open the guide →</b>
+          </span>
+        </a>
+        <a class="hero-photo tile-tr" href="country.html?id=germany">
+          <img src="https://images.unsplash.com/photo-1554072675-66db59dba46f?auto=format&fit=crop&w=700&q=80" alt="Brandenburg Gate, Berlin, Germany. Open the Germany guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="tile-chip">🇩🇪 Berlin</span>
+          <span class="tile-hover"><strong>Germany</strong><b>Open the guide →</b></span>
+        </a>
+        <a class="hero-photo tile-mr" href="country.html?id=france">
+          <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=700&q=80" alt="Paris, France. Open the France guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="tile-chip">🇫🇷 Paris</span>
+          <span class="tile-hover"><strong>France</strong><b>Open the guide →</b></span>
+        </a>
+        <a class="hero-photo tile-bl" href="country.html?id=italy">
+          <img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=600&q=80" alt="The Colosseum in Rome, Italy. Open the Italy guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="tile-chip">🇮🇹 Rome</span>
+          <span class="tile-hover"><strong>Italy</strong><b>Open the guide →</b></span>
+        </a>
+        <a class="hero-photo tile-bc" href="country.html?id=portugal">
+          <img src="https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=600&q=80" alt="A tram in Lisbon, Portugal. Open the Portugal guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="tile-chip">🇵🇹 Lisbon</span>
+          <span class="tile-hover"><strong>Portugal</strong><b>Open the guide →</b></span>
+        </a>
+        <a class="hero-photo tile-br" href="country.html?id=spain">
+          <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=600&q=80" alt="Madrid, Spain. Open the Spain guide.">
+          <span class="tile-shine" aria-hidden="true"></span>
+          <span class="tile-chip">🇪🇸 Madrid</span>
+          <span class="tile-hover"><strong>Spain</strong><b>Open the guide →</b></span>
+        </a>
+      </div>
+      <aside class="float-card">
+        <span class="float-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+        <div><strong>13 countries, 64 sample roles</strong><small>Every card opens its own page</small></div>
+      </aside>
+    </div>
+  </div>
+  <div class="flag-rail" aria-label="All destinations">
+    <a href="country.html?id=norway"><span aria-hidden="true">🇳🇴</span>Norway</a>
+    <a href="country.html?id=germany"><span aria-hidden="true">🇩🇪</span>Germany</a>
+    <a href="country.html?id=france"><span aria-hidden="true">🇫🇷</span>France</a>
+    <a href="country.html?id=italy"><span aria-hidden="true">🇮🇹</span>Italy</a>
+    <a href="country.html?id=portugal"><span aria-hidden="true">🇵🇹</span>Portugal</a>
+    <a href="country.html?id=spain"><span aria-hidden="true">🇪🇸</span>Spain</a>
+    <a href="country.html?id=netherlands"><span aria-hidden="true">🇳🇱</span>Netherlands</a>
+    <a href="country.html?id=sweden"><span aria-hidden="true">🇸🇪</span>Sweden</a>
+    <a href="country.html?id=poland"><span aria-hidden="true">🇵🇱</span>Poland</a>
+    <a href="country.html?id=austria"><span aria-hidden="true">🇦🇹</span>Austria</a>
+    <a href="country.html?id=belgium"><span aria-hidden="true">🇧🇪</span>Belgium</a>
+    <a href="country.html?id=ireland"><span aria-hidden="true">🇮🇪</span>Ireland</a>
+    <a href="country.html?id=denmark"><span aria-hidden="true">🇩🇰</span>Denmark</a>
+  </div>
+</section>
+
+<section class="payment-section">
+  <div class="container payment-inner">
+    <span class="eyebrow light-eyebrow">YOUR SAFETY COMES FIRST</span>
+    <h2>Pay Safely — Verify Before You Pay</h2>
+    <p>Protect yourself throughout your journey. Review every offer, verify the details and use secure, documented payment channels.</p>
+    <div class="safety-art">
+      <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v6.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>Verified information</strong><p>Read the country note and the authority named on it.</p></article>
+      <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3.8V8h4.2M8.5 12h7M8.5 15.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><strong>Clear documentation</strong><p>Keep written terms, receipts, and your own copies.</p></article>
+      <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6.5h14v9H8l-3 3v-3H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><strong>Direct questions</strong><p>Write from the contact page and send it yourself.</p></article>
+    </div>
+    <div class="payment-card">
+      <div class="payment-card-head"><strong>Euroza payment safety checklist</strong><span class="secure">● Safety first</span></div>
+      <div class="payment-line"><span>Confirm the company details</span><b>Before payment</b></div>
+      <div class="payment-line"><span>Request written service terms</span><b>Keep a copy</b></div>
+      <div class="payment-line"><span>Verify the payment recipient</span><b>Use official channels</b></div>
+      <div class="payment-line"><span>Keep receipts and records</span><b>Always</b></div>
+      <small>Euroza does not guarantee visas, permits, employment or immigration outcomes.</small>
+    </div>
+  </div>
+</section>
+
+<section class="stats-strip"><div class="container stats-grid">
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><strong>13</strong><span>Destinations</span></div>
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 12.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><strong>4</strong><span>Clear steps</span></div>
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7.5V6.2A1.7 1.7 0 0 1 10.7 4.5h2.6A1.7 1.7 0 0 1 15 6.2v1.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><strong>64</strong><span>Sample roles</span></div>
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 18c.6-2.4 2.4-3.6 4.2-3.6s3.6 1.2 4.2 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><strong>1:1</strong><span>Personal guidance</span></div>
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><strong>24/7</strong><span>Pages stay open</span></div>
+  <div><i class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.8v3.2M16 3.8v3.2M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><strong>10</strong><span>Work sectors</span></div>
+</div><p class="stats-note">Counts on this preview: 13 country guides and 64 sample roles. They are not placement figures.</p></section>
+
+<section class="section" id="countries"><div class="container">
+  <div class="section-heading"><span class="eyebrow">FIND YOUR DESTINATION</span><h2>Choose Your Country</h2><p>Explore destinations and discover the opportunities each country may offer.</p></div>
+  <div class="country-grid">
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1544085311-11a028465b03?auto=format&fit=crop&w=700&q=85" alt="Bergen, Norway"><span class="country-label">POPULAR</span><span class="flag-badge" aria-hidden="true">🇳🇴</span><div><h3>Norway</h3><p>Explore opportunities</p><a href="country.html?id=norway">Explore country →</a></div></article>
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1554072675-66db59dba46f?auto=format&fit=crop&w=700&q=85" alt="Berlin, Germany"><span class="country-label red">IN DEMAND</span><span class="flag-badge" aria-hidden="true">🇩🇪</span><div><h3>Germany</h3><p>Explore opportunities</p><a href="country.html?id=germany">Explore country →</a></div></article>
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=700&q=85" alt="France"><span class="country-label orange">GREAT LIFESTYLE</span><span class="flag-badge" aria-hidden="true">🇫🇷</span><div><h3>France</h3><p>Explore opportunities</p><a href="country.html?id=france">Explore country →</a></div></article>
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=700&q=85" alt="Italy"><span class="country-label green">NEW OPTIONS</span><span class="flag-badge" aria-hidden="true">🇮🇹</span><div><h3>Italy</h3><p>Explore opportunities</p><a href="country.html?id=italy">Explore country →</a></div></article>
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=700&q=85" alt="Lisbon, Portugal"><span class="flag-badge" aria-hidden="true">🇵🇹</span><div><h3>Portugal</h3><p>Explore opportunities</p><a href="country.html?id=portugal">Explore country →</a></div></article>
+    <article class="country-card"><img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=700&q=85" alt="Madrid, Spain"><span class="flag-badge" aria-hidden="true">🇪🇸</span><div><h3>Spain</h3><p>Explore opportunities</p><a href="country.html?id=spain">Explore country →</a></div></article>
+  </div>
+  <div class="more-destinations">
+    <a href="country.html?id=netherlands"><img src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=500&q=80" alt="Amsterdam canals, the Netherlands"><span>🇳🇱 Netherlands</span></a>
+    <a href="country.html?id=sweden"><img src="https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=500&q=80" alt="Stockholm, Sweden"><span>🇸🇪 Sweden</span></a>
+    <a href="country.html?id=poland"><img src="https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=500&q=80" alt="Warsaw, Poland"><span>🇵🇱 Poland</span></a>
+    <a href="country.html?id=austria"><img src="https://images.unsplash.com/photo-1609856878074-cf31e21ccb6b?auto=format&fit=crop&w=500&q=80" alt="The Hofburg in Vienna, Austria"><span>🇦🇹 Austria</span></a>
+    <a href="country.html?id=belgium"><img src="https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=500&q=80" alt="Dinant, Belgium"><span>🇧🇪 Belgium</span></a>
+    <a href="country.html?id=ireland"><img src="https://images.unsplash.com/photo-1549918864-48ac978761a4?auto=format&fit=crop&w=500&q=80" alt="Dublin, Ireland"><span>🇮🇪 Ireland</span></a>
+    <a href="country.html?id=denmark"><img src="https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=500&q=80" alt="Nyhavn, Copenhagen, Denmark"><span>🇩🇰 Denmark</span></a>
+  </div>
+  <div class="center"><a class="text-link" href="countries.html">View all destinations →</a></div>
+</div></section>
+
+<section class="section section-tint" id="about"><div class="container split">
+  <div><span class="eyebrow">LIFE BEYOND BORDERS</span><h2>Experience the<br>European Lifestyle</h2><p>Build your future while discovering new cultures, professional environments and ways of life. Start by exploring your options and understanding the journey ahead.</p>
+  <ul class="check-list"><li>Explore different career paths</li><li>Learn about local work cultures</li><li>Understand application requirements</li><li>Prepare your documents carefully</li><li>Get guidance at each step</li></ul><a class="btn" href="register.html">Start Your Journey →</a></div>
+  <div class="lifestyle-grid">
+    <figure class="wide"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80" alt="Professionals working together"><figcaption>Workplaces</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=600&q=80" alt="Amsterdam canals"><figcaption>Cities</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" alt="Friends outdoors"><figcaption>People</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=600&q=80" alt="Stockholm waterfront"><figcaption>Streets</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" alt="A team collaborating"><figcaption>Teams</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="section process-stage" id="process"><div class="container">
+  <div class="process-copy">
+    <span class="eyebrow">SIMPLE AND CLEAR</span>
+    <h2>How We Get You to Europe</h2>
+    <p>Four steps, each with its own picture. None of them is a visa, a job offer, or a promise that an authority will say yes.</p>
+  </div>
+  <ol class="process-list">
+    <li>
+      <figure><img src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1200&q=80" alt="Amsterdam canals, the Netherlands"></figure>
+      <div><span>01</span><div><h3>Explore</h3><p>Open a country and the sample roles stored there. Compare the language, the usual costs, and the authority that decides a permit.</p></div></div>
+    </li>
+    <li>
+      <figure><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80" alt="Professionals working through notes together"></figure>
+      <div><span>02</span><div><h3>Check yourself</h3><p>On a role, tick what you already meet. Anything you leave unticked stays marked “Not yet”. Those ticks stay in this browser only.</p></div></div>
+    </li>
+    <li>
+      <figure><img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80" alt="A consultation around a laptop"></figure>
+      <div><span>03</span><div><h3>Ask the team</h3><p>Write from the contact page. Euroza prepares the message and opens it in your own email. Say which country you mean and which papers you already have.</p></div></div>
+    </li>
+    <li>
+      <figure><img src="https://images.unsplash.com/photo-1554072675-66db59dba46f?auto=format&fit=crop&w=1200&q=80" alt="Brandenburg Gate, Berlin, Germany"></figure>
+      <div><span>04</span><div><h3>Follow the official path</h3><p>The country page names the authority that usually handles a permit. Read that authority’s own instructions before you pay anyone.</p></div></div>
+    </li>
+  </ol>
+  <div class="hero-buttons"><a class="btn" href="how-it-works.html">Read the full process <span>→</span></a><a class="btn btn-light" href="register.html">Create an account</a></div>
+</div></section>
+
+<section class="section jobs-feature" id="jobs"><div class="container">
+  <div class="section-heading heading-row"><div><span class="eyebrow">FIND YOUR NEXT OPPORTUNITY</span><h2>Featured Jobs in Europe</h2><p>Explore example roles and learn what employers may require.</p></div><a class="text-link" href="jobs.html">View all jobs →</a></div>
+  <div class="job-grid">
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" alt="Modern office building"><span class="flag-badge" title="Germany" aria-hidden="true"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#000"/><rect width="3" y=".67" height="1.33" fill="#dd0000"/><rect width="3" y="1.33" height=".67" fill="#ffce00"/></svg></span></div><div class="job-body"><span class="job-type">FULL TIME</span><h3>Office Assistant</h3><p>Berlin, Germany</p><div class="job-meta"><strong>€2,400 <small>/ month*</small></strong><a href="job.html?id=office-assistant-berlin">Details</a></div></div></article>
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=80" alt="Chef preparing food"><span class="flag-badge" title="France" aria-hidden="true"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg></span></div><div class="job-body"><span class="job-type">FULL TIME</span><h3>Kitchen Assistant</h3><p>Paris, France</p><div class="job-meta"><strong>€2,100 <small>/ month*</small></strong><a href="job.html?id=kitchen-assistant-paris">Details</a></div></div></article>
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80" alt="Professional cleaning"><span class="flag-badge" title="Norway" aria-hidden="true"><svg viewBox="0 0 22 16"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg></span></div><div class="job-body"><span class="job-type">CONTRACT</span><h3>Cleaning Staff</h3><p>Oslo, Norway</p><div class="job-meta"><strong>€2,300 <small>/ month*</small></strong><a href="job.html?id=cleaning-oslo">Details</a></div></div></article>
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" alt="Industrial technician"><span class="flag-badge" title="Italy" aria-hidden="true"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg></span></div><div class="job-body"><span class="job-type">FULL TIME</span><h3>Production Worker</h3><p>Milan, Italy</p><div class="job-meta"><strong>€2,000 <small>/ month*</small></strong><a href="job.html?id=production-milan">Details</a></div></div></article>
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80" alt="Construction site"><span class="flag-badge" title="Portugal" aria-hidden="true"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ff0000"/><rect width="1.15" height="2" fill="#006600"/><circle cx="1.15" cy="1" r=".38" fill="none" stroke="#ffcc00" stroke-width=".1"/></svg></span></div><div class="job-body"><span class="job-type">CONTRACT</span><h3>Construction Worker</h3><p>Lisbon, Portugal</p><div class="job-meta"><strong>€2,500 <small>/ month*</small></strong><a href="job.html?id=construction-lisbon">Details</a></div></div></article>
+    <article class="job-card"><div class="job-shot"><img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80" alt="Warehouse worker"><span class="flag-badge" title="Spain" aria-hidden="true"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#c60b1e"/><rect width="3" y=".5" height="1" fill="#ffc400"/></svg></span></div><div class="job-body"><span class="job-type">FULL TIME</span><h3>Warehouse Associate</h3><p>Madrid, Spain</p><div class="job-meta"><strong>€1,950 <small>/ month*</small></strong><a href="job.html?id=warehouse-madrid">Details</a></div></div></article>
+  </div><p class="disclaimer">*All job titles, locations and salary figures shown are illustrative sample content, not verified vacancies or offers.</p><div class="center"><a class="btn btn-light" href="jobs.html">Explore More Jobs →</a></div>
+</div></section>
+
+<section class="section section-tint"><div class="container split salary-split">
+  <div><span class="eyebrow">PLAN WITH REALISTIC EXPECTATIONS</span><h2>What You Can Earn in Europe</h2><p>Income varies by country, role, experience, working hours, taxes and living costs. Research each opportunity carefully before making a decision.</p>
+  <div class="salary-bars"><div><span>Hospitality</span><b>Indicative range</b><i style="--w:72%"></i></div><div><span>Construction</span><b>Indicative range</b><i style="--w:88%"></i></div><div><span>Logistics</span><b>Indicative range</b><i style="--w:66%"></i></div><div><span>Office support</span><b>Indicative range</b><i style="--w:78%"></i></div></div></div>
+  <div class="salary-photo"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=900&q=85" alt="European city skyline"><div class="salary-note"><strong>Know before you go</strong><p>Compare gross pay, estimated net pay and local living costs.</p></div></div>
+</div></section>
+
+<section class="section"><div class="container split trust-split">
+  <div class="trust-images"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=700&q=80" alt="Business handshake"><img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=700&q=80" alt="Consultation meeting"></div>
+  <div><span class="eyebrow">SUPPORT YOU CAN UNDERSTAND</span><h2>A More Informed Route to Europe</h2><p>We believe people should have clear information before making important career and travel decisions.</p><ul class="check-list"><li>Transparent information and next steps</li><li>Clear communication throughout the process</li><li>Guidance on document preparation</li><li>Encouragement to verify official requirements</li></ul><div class="talk-choices"><a class="text-link" href="contact.html?kind=email">Email the team →</a><a class="text-link talk-book" href="contact.html?kind=appointment">Book an appointment →</a></div><p class="talk-note">Email is for a conversation about the services and the process. An appointment is for someone who already has the information and attested documents.</p></div>
+</div></section>
+
+<section class="section section-blue"><div class="container"><div class="section-heading"><span class="eyebrow">EXPLORE CAREER PATHS</span><h2>Job Categories Available</h2><p>Browse popular sectors and find roles that match your experience.</p></div>
+  <div class="category-grid photo-cats">
+    <a class="cat-photo" href="jobs.html?category=hospitality"><img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80" alt="A hotel lobby"><span><b>Hospitality</b><small>Hotels and guest stays</small></span></a>
+    <a class="cat-photo" href="jobs.html?category=construction"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80" alt="A construction site"><span><b>Construction</b><small>Sites and outdoor work</small></span></a>
+    <a class="cat-photo" href="jobs.html?category=logistics"><img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80" alt="A warehouse aisle"><span><b>Logistics</b><small>Warehouses and goods</small></span></a>
+    <a class="cat-photo" href="jobs.html?category=food"><img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" alt="A kitchen being prepared"><span><b>Food service</b><small>Kitchens and service</small></span></a>
+    <a class="cat-photo" href="jobs.html?category=manufacturing"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="A technician in a workshop"><span><b>Manufacturing</b><small>Production lines</small></span></a>
+    <a class="cat-photo" href="jobs.html?category=office"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80" alt="A modern office building"><span><b>Office support</b><small>Admin and reception</small></span></a>
+  </div>
+</div></section>
+
+<section class="section"><div class="container"><div class="section-heading"><span class="eyebrow">REAL PEOPLE, REAL EXPERIENCES</span><h2>Workers Who Made It</h2><p>Sample testimonial cards for layout preview. Publish only genuine, approved testimonials.</p></div>
+  <div class="testimonial-grid"><article class="quote-card"><div class="stars">★★★★★</div><p>“The process was easier to understand once I had a clear list of the steps and documents.”</p><div class="person"><b>AM</b><span><strong>Alex M.</strong><small>Illustrative testimonial</small></span></div></article><article class="quote-card"><div class="stars">★★★★★</div><p>“Having information in one place helped me prepare better questions before applying.”</p><div class="person"><b>SK</b><span><strong>Sam K.</strong><small>Illustrative testimonial</small></span></div></article><article class="quote-card"><div class="stars">★★★★★</div><p>“I appreciated being reminded to check the requirements and read the details carefully.”</p><div class="person"><b>JR</b><span><strong>Jamie R.</strong><small>Illustrative testimonial</small></span></div></article></div>
+</div></section>
+
+<section class="section upgrade-section"><div class="container"><div class="section-heading"><span class="eyebrow">MORE THAN A JOB SEARCH</span><h2>A Complete Life Upgrade</h2><p>Explore the wider factors that can shape your experience abroad.</p></div>
+  <div class="benefit-grid">
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4.5l8 7V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><h3>New Opportunities</h3><p>Discover professional paths and new experiences.</p></article>
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5.2-5.2 3.3 3.2L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 7h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Career Growth</h3><p>Learn about roles, skills and workplace expectations.</p></article>
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><h3>New Environment</h3><p>Explore culture, communities and daily life.</p></article>
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.6 5.2L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><h3>Personal Development</h3><p>Build confidence through new experiences.</p></article>
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.8v3.2M16 3.8v3.2M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><h3>Future Planning</h3><p>Make informed decisions about your next steps.</p></article>
+    <article><span class="art-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19s-6.5-4-6.5-8.2A3.6 3.6 0 0 1 12 8a3.6 3.6 0 0 1 6.5 2.8C18.5 15 12 19 12 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><h3>Ongoing Learning</h3><p>Prepare, ask questions and keep learning.</p></article>
+  </div>
+</div></section>
+
+<section class="section faq-section" id="faq"><div class="container narrow"><div class="section-heading"><span class="eyebrow">NEED MORE INFORMATION?</span><h2>Frequently Asked Questions</h2><p>Some common questions to help you get started.</p></div>
+  <div class="faq-list">
+    <details><summary>How do I start exploring opportunities? <span>＋</span></summary><p>Begin by browsing the destinations and sample job categories, then review the requirements for any role that interests you.</p></details>
+    <details><summary>Do I need work experience? <span>＋</span></summary><p>Requirements vary by employer and role. Review each genuine vacancy carefully before applying.</p></details>
+    <details><summary>Does Euroza guarantee a work permit or visa? <span>＋</span></summary><p>No. No private consultancy can guarantee a government decision. Always verify eligibility and official requirements with the relevant authorities.</p></details>
+    <details><summary>How long does the application process take? <span>＋</span></summary><p>Timeframes depend on the country, employer, application type and government processing. Ask for current, documented information.</p></details>
+    <details><summary>What documents might I need? <span>＋</span></summary><p>Requirements vary. They may include identity, education, employment and other supporting documents.</p></details>
+    <details><summary>How can I contact Euroza? <span>＋</span></summary><p>Open the contact page, write your question, and send it from your own email app. Replace the sample phone, email, and address with the client's official details before publishing.</p></details>
+  </div>
+</div></section>
+
+<section class="final-cta section-soft" id="apply"><div class="container"><span class="eyebrow">YOUR NEXT CHAPTER CAN START HERE</span><h2>Ready to Move<br>to <span>Europe?</span></h2><p>Explore your options, understand the process and take your next step with confidence.</p><div class="hero-buttons"><a class="btn" href="register.html">Get Started →</a><a class="btn btn-light" href="jobs.html">Browse Jobs</a></div></div></section>
+</main>
+
+<footer id="contact"><div class="container footer-grid">
+  <div class="footer-brand"><a class="brand brand-white" href="#home"><span class="brand-mark">E</span>uroza<span class="brand-dot">.</span></a><p>Helping you explore opportunities and make informed decisions about your future in Europe.</p><div class="socials"><a href="contact.html">in</a><a href="contact.html">f</a><a href="contact.html">◎</a></div></div>
+  <div><h4>Quick Links</h4><a href="#home">Home</a><a href="about.html">About Us</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a></div>
+  <div><h4>Explore</h4><a href="how-it-works.html">How It Works</a><a href="jobs.html">Job Categories</a><a href="register.html">Get Started</a><a href="#faq">FAQs</a></div>
+  <div><h4>Contact Us</h4><a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a><a href="tel:+393280496165">+39 328 049 6165</a><span>Official address to be provided</span><a class="footer-write" href="contact.html">Write to the team →</a></div>
+</div><div class="container footer-countries"><h4>Countries</h4><nav class="footer-country-list" aria-label="Country guides"></nav></div>
+  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="#terms">Terms & Conditions</a></span></div></footer>
+<a class="whatsapp" href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Euroza"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.28z"/></svg><span>Write to us</span></a>
+<script src="data.js?v=6"></script>
+<script src="script.js?v=8"></script>
+</body>
+</html>
