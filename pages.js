@@ -94,26 +94,12 @@
   }
 
   function routeCards(country) {
-    function card(route) {
+    return (country.routes || []).map(function (route) {
       return '<article><span class="eyebrow">' + escapeHtml(route.kicker) + '</span><h2>' + escapeHtml(route.title) +
         '</h2><p class="detail-copy">' + escapeHtml(route.body) + '</p><ul class="check-list">' +
-        route.checks.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") + '</ul></article>';
-    }
-    var routes = [
-      {
-        kicker: "WORK",
-        title: "Work permit",
-        body: "Official authority: " + country.authority + ". " + country.permit,
-        checks: ["Read the authority's own page before you pay anyone", "Keep copies of every document you send", "A sample role on Euroza is not a job offer"]
-      },
-      {
-        kicker: "STUDY",
-        title: "Study route",
-        body: country.study || "A study stay is a different decision from a work permit. The authority named above publishes the current rule. Euroza does not enrol you and does not decide the visa.",
-        checks: ["Admission from a school is not a visa", "Check funds, insurance, and any limit on work during study", "Euroza does not enrol you"]
-      }
-    ].concat(country.moreRoutes || []);
-    return routes.map(card).join("");
+        route.checks.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
+        '</ul><p><a class="text-link" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(route.id) + '">Start this application →</a></p></article>';
+    }).join("");
   }
 
   function renderCountry() {
@@ -122,7 +108,8 @@
       missing("That country is not listed", "countries.html", "All countries");
       return;
     }
-    document.title = "Work in " + country.name + " | Euroza";
+    var offersWork = (country.services || []).indexOf("driving") !== -1;
+    document.title = (offersWork ? "Work in " : "Routes for ") + country.name + " | Euroza";
     var roles = jobsForCountry(country.id);
     var facts = [
       ["Capital", country.capital],
@@ -135,9 +122,10 @@
     root.innerHTML = '<div class="container">' +
       '<p class="crumb"><a href="countries.html">Countries</a> <span>/</span> ' + escapeHtml(country.name) + '</p>' +
       '<div class="detail-hero">' + shot(country.image, escapeHtml(country.imageAlt), country.flag) + '<div><span class="eyebrow">' +
-      escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">Work in ' + escapeHtml(country.name) +
+      escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">' + (offersWork ? "Work in " : "Routes for ") + escapeHtml(country.name) +
       '</h1><p class="detail-copy">' + escapeHtml(country.lifestyle) + '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) +
-      '</p><div class="hero-buttons"><a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' sample roles</a><a class="btn btn-light" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=work">Start a work permit application</a><a class="text-link" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
+      '</p><div class="hero-buttons">' + (roles.length ? '<a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' work visas</a>' : '') +
+      '<a class="btn btn-light" href="dashboard.html">Open applications</a><a class="text-link" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
       '<div class="glance">' + facts.map(function (fact) {
         return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
       }).join("") + '</div>' +
@@ -146,10 +134,13 @@
       country.costs.map(function (row) {
         return '<div><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></div>';
       }).join("") + '</div></section><section><h2>What this page is for</h2><p class="detail-copy">Use it to compare the work route, the study route, everyday costs, and the sample roles stored for ' +
-      escapeHtml(country.name) + '. It is not an application and it is not a government decision.</p><ul class="check-list"><li>Work permit and the office that usually decides it</li><li>Study route, kept separate from work</li><li>Visit, job-seeker, or scholarship notes where this country page stores them</li><li>Sample roles you can open one by one</li></ul></section></div>' +
-      '<div class="section-heading heading-row"><div><span class="eyebrow">SAMPLE ROLES</span><h2>Roles stored for ' + escapeHtml(country.name) +
+      escapeHtml(country.name) + '. It is not an application and it is not a government decision.</p><ul class="check-list">' +
+      '<li>Only the routes listed on this page</li>' +
+      (country.routes || []).map(function (route) { return '<li>' + escapeHtml(route.title) + '</li>'; }).join("") +
+      '<li>Sample work visas only where this country offers them</li></ul></section></div>' +
+      (roles.length ? '<div class="section-heading heading-row"><div><span class="eyebrow">WORK VISAS</span><h2>Work visas for ' + escapeHtml(country.name) +
       '</h2></div><a class="text-link" href="jobs.html?country=' + encodeURIComponent(country.id) + '">Open the list →</a></div><div class="job-grid">' +
-      roles.map(jobCard).join("") + '</div><p class="disclaimer">*Illustrative sample pay, not a verified wage or an offer.</p></div>';
+      roles.map(jobCard).join("") + '</div><p class="disclaimer">*Pay is not stated on these samples. They are not vacancies or offers.</p>' : '') + '</div>';
   }
 
   function listingCard(job) {
@@ -173,7 +164,13 @@
     var page = parseInt(params.get("page") || "1", 10);
     if (!page || page < 1) page = 1;
     var pageSize = 12;
-    var categories = Object.keys(data.categoryName);
+    var jobCountries = data.countries.filter(function (item) {
+      return data.jobs.some(function (job) { return job.country === item.id; });
+    });
+    var categories = [];
+    data.jobs.forEach(function (job) {
+      if (categories.indexOf(job.category) === -1) categories.push(job.category);
+    });
     var filtered = data.jobs.filter(function (job) {
       if (category && job.category !== category) return false;
       if (country && job.country !== country) return false;
@@ -188,10 +185,10 @@
     if (page > pages) page = pages;
     var start = (page - 1) * pageSize;
     var visibleJobs = filtered.slice(start, start + pageSize);
-    var previewCountries = data.countries.slice(0, 6);
+    var previewCountries = jobCountries.slice(0, 6);
     var selectedOutside = country && previewCountries.every(function (item) { return item.id !== country; });
     var showAll = params.get("list") === "all" || selectedOutside;
-    var visibleCountries = showAll ? data.countries : previewCountries;
+    var visibleCountries = jobCountries;
 
     function option(value, label, selected) {
       return '<option value="' + escapeHtml(value) + '"' + (selected ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
@@ -205,13 +202,16 @@
     var pills = pill("", "All countries", !country) + visibleCountries.map(function (item) {
       return pill(item.id, (item.flag ? item.flag + " " : "") + escapeHtml(item.name), country === item.id);
     }).join("");
-    if (data.countries.length > 6) {
+    if (jobCountries.length > 6) {
       pills += '<button type="button" class="hero-pill hero-pill-more' + (showAll ? ' is-active' : '') + '" data-kind="list" data-id="' +
         (showAll && !selectedOutside ? '' : 'all') + '">' + (showAll && !selectedOutside ? 'Show 6' : 'More countries') + '</button>';
     }
 
     var range = filtered.length ? (start + 1) + '–' + Math.min(start + pageSize, filtered.length) : '0';
-    var cards = visibleJobs.length ? visibleJobs.map(listingCard).join("") : '<p class="listing-empty">No sample roles match this search. Clear a filter and try again.</p>';
+    var emptyCopy = country && !data.jobs.some(function (job) { return job.country === country; })
+      ? "Euroza does not offer a work visa for this country. Open the country page for the visa that is available."
+      : "No sample roles match this search. Clear a filter and try again.";
+    var cards = visibleJobs.length ? visibleJobs.map(listingCard).join("") : '<p class="listing-empty">' + emptyCopy + '</p>';
     var pageLinks = '';
     if (pages > 1) {
       pageLinks = '<nav class="listing-pages" aria-label="Pages">';
@@ -224,7 +224,7 @@
     root.innerHTML = '<section class="jobs-hero"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1800&q=80" alt="A European city skyline"><div class="jobs-hero-copy"><p>' +
       data.jobs.length + ' sample roles</p><h1>Find your job<br>in Europe</h1><p class="jobs-hero-lead">Each card opens its own page, with the country notes and a requirement check. These are samples, not vacancies you can accept today.</p><div class="hero-pills" aria-label="Filter by country">' +
       pills + '</div></div></section><section class="listing-bar"><form class="container listing-filters" id="job-filters"><select name="country" aria-label="Country">' +
-      option("", "All countries", !country) + data.countries.map(function (item) { return option(item.id, item.name, country === item.id); }).join("") +
+      option("", "All countries", !country) + jobCountries.map(function (item) { return option(item.id, item.name, country === item.id); }).join("") +
       '</select><select name="category" aria-label="Category">' + option("", "All categories", !category) +
       categories.map(function (id) { return option(id, data.categoryName[id], category === id); }).join("") +
       '</select><label class="listing-search"><span class="sr-only">Search positions</span><input name="q" type="search" value="' +
@@ -303,7 +303,7 @@
       encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
       '<div class="detail-hero">' + shot(job.image, "", country.flag) + '<div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
       '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
-      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=work&role=' + encodeURIComponent(job.id) + '">Start a work permit application</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
+      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(job.route || job.category) + '&role=' + encodeURIComponent(job.id) + '">Start this work visa application</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
       escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
       escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +

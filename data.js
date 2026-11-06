@@ -544,6 +544,7 @@ window.EUROZA = (function () {
       requirements: fields.requirements || requirementSets[fields.category],
       duties: fields.duties || duties[fields.category],
       type: fields.type || "Full time",
+      route: fields.route || "",
       categoryLabel: categoryName[fields.category],
       id: fields.id,
       title: fields.title,
@@ -709,22 +710,135 @@ window.EUROZA = (function () {
       checks: seekerChecks
     };
   }
-  routeFor("france", [visitRoute("France")]);
-  routeFor("spain", [visitRoute("Spain")]);
-  routeFor("sweden", [seekerRoute("Sweden"), visitRoute("Sweden")]);
-  routeFor("germany", [
-    seekerRoute("Germany"),
-    {
+  var offered = {
+    france: ["driving", "warehouse", "labour", "construction", "study", "visit"],
+    spain: ["driving", "warehouse", "labour", "construction", "study", "visit"],
+    italy: ["driving", "warehouse", "labour", "construction", "study"],
+    czechia: ["driving", "warehouse", "labour", "construction"],
+    greece: ["driving", "warehouse", "labour", "construction"],
+    serbia: ["driving", "warehouse", "labour", "construction"],
+    sweden: ["seeker", "study", "visit"],
+    germany: ["seeker", "study", "scholarship", "visit"],
+    switzerland: ["visit"],
+    netherlands: ["visit"],
+    austria: ["visit"]
+  };
+  var offeredOrder = ["france", "spain", "italy", "czechia", "greece", "serbia", "sweden", "germany", "switzerland", "netherlands", "austria"];
+  var workChecks = ["This is a sample service, not a job offer", "Read the authority's own page before you pay anyone", "Euroza does not decide the visa"];
+
+  function countryByStoredId(id) {
+    for (var i = 0; i < countries.length; i++) {
+      if (countries[i].id === id) return countries[i];
+    }
+    return null;
+  }
+
+  function workVisaCard(kind, country) {
+    var copy = {
+      driving: ["Driving work visa", "A driving work visa is for delivery and goods vehicles. A valid driving licence is the usual starting point. "],
+      warehouse: ["Warehouse work visa", "A warehouse work visa is for picking, packing, and loading. "],
+      labour: ["Labour work visa", "A labour work visa is for general site labour. "],
+      construction: ["Construction work visa", "A construction work visa is for building work. "]
+    };
+    return {
+      id: kind,
+      kicker: "WORK",
+      title: copy[kind][0],
+      body: copy[kind][1] + country.authority + " decides. Euroza does not file it and does not decide it.",
+      checks: workChecks
+    };
+  }
+
+  function studyCard(country) {
+    return {
+      id: "study",
+      kicker: "STUDY",
+      title: "Student visa",
+      body: "A student visa is the second route, after the work visas where those are offered. " + country.study,
+      checks: (country.services.indexOf("driving") === -1
+        ? ["A student visa is separate from a job-seeker stay and a visit", "Admission from a school is not a visa", "Euroza does not enrol you"]
+        : ["A student visa is the second route, after the work visas", "Admission from a school is not a visa", "Euroza does not enrol you"])
+    };
+  }
+
+  function scholarshipCard() {
+    return {
+      id: "scholarship",
       kicker: "SCHOLARSHIP",
       title: "Scholarship",
       body: "A scholarship is money from a school or a funder. It is not a visa and it is not a place at a school. Admission and the visa are still separate decisions. Euroza does not award scholarships.",
       checks: ["A scholarship letter is not a visa", "Admission and the visa are separate", "Euroza does not award funding"]
-    },
-    visitRoute("Germany")
-  ]);
-  routeFor("netherlands", [visitRoute("the Netherlands")]);
-  routeFor("austria", [visitRoute("Austria")]);
-  routeFor("switzerland", [visitRoute("Switzerland")]);
+    };
+  }
+
+  countries = offeredOrder.map(function (id) {
+    var country = countryByStoredId(id);
+    country.services = offered[id];
+    country.routes = country.services.map(function (kind) {
+      if (kind === "study") return studyCard(country);
+      if (kind === "visit") {
+        var visit = visitRoute(country.name);
+        visit.id = "visit";
+        return visit;
+      }
+      if (kind === "seeker") {
+        var seeker = seekerRoute(country.name);
+        seeker.id = "seeker";
+        return seeker;
+      }
+      if (kind === "scholarship") return scholarshipCard();
+      return workVisaCard(kind, country);
+    });
+    if (country.services.indexOf("driving") === -1) {
+      country.salaryNote = "Euroza does not offer a work visa for " + country.name + ". The route on this page is the one listed below. Euroza does not decide it.";
+    } else {
+      country.salaryNote = "The work visas Euroza can explain here are driving, warehouse, labour, and construction. Pay is not stated on the sample. Ask for the contract figure. A student visa, where this page lists one, is the second route.";
+    }
+    return country;
+  });
+
+  images.driving = images.logistics;
+  images.warehouse = images.logistics;
+  images.labour = images.construction;
+  images.construction = images.construction;
+  categoryName.driving = "Driving work visa";
+  categoryName.warehouse = "Warehouse work visa";
+  categoryName.labour = "Labour work visa";
+  categoryName.construction = "Construction work visa";
+
+  var workPlaces = {
+    france: ["Paris", "Lyon", "Marseille", "Lille"],
+    spain: ["Madrid", "Barcelona", "Valencia", "Seville"],
+    italy: ["Milan", "Rome", "Turin", "Bologna"],
+    czechia: ["Prague", "Brno", "Ostrava", "Plzen"],
+    greece: ["Athens", "Thessaloniki", "Patras", "Heraklion"],
+    serbia: ["Belgrade", "Novi Sad", "Nis", "Kragujevac"]
+  };
+  var workKinds = [
+    { id: "driving", title: "Driving Work Visa", requirements: ["passport", "licence-b", "record", "english-basic"], duties: ["Drive the route a real employer assigns", "Keep the vehicle and the paperwork in order", "Hold the licence the vehicle needs. Euroza does not issue one."] },
+    { id: "warehouse", title: "Warehouse Work Visa", requirements: ["passport", "fitness-lift", "safety", "english-basic"], duties: ["Pick, pack, and load goods", "Check counts against the list", "Work the shift a real employer publishes"] },
+    { id: "labour", title: "Labour Work Visa", requirements: ["passport", "fitness-outdoor", "safety", "english-basic"], duties: ["Move materials and prepare a site", "Follow the supervisor's task for the day", "Wear the protective equipment the site requires"] },
+    { id: "construction", title: "Construction Work Visa", requirements: ["passport", "experience-site", "safety", "fitness-lift"], duties: ["Help with concrete, blockwork, or formwork", "Keep the work area clear", "Follow the site safety rules"] }
+  ];
+  jobs = [];
+  offeredOrder.forEach(function (countryId) {
+    if (offered[countryId].indexOf("driving") === -1) return;
+    var country = countryByStoredId(countryId);
+    workKinds.forEach(function (kind, index) {
+      jobs.push(job({
+        id: countryId + "-" + kind.id,
+        title: kind.title,
+        country: countryId,
+        city: workPlaces[countryId][index],
+        category: kind.id,
+        route: kind.id,
+        salary: "Not stated",
+        requirements: kind.requirements,
+        duties: kind.duties,
+        about: "Sample " + kind.title.toLowerCase() + " for " + country.name + ". It is one of the four work visas Euroza can explain. It is not a vacancy you can accept today, and Euroza does not decide the visa."
+      }));
+    });
+  });
 
   return { countries: countries, jobs: jobs, requirements: requirements, categoryName: categoryName };
 })();

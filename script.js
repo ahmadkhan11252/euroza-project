@@ -194,16 +194,9 @@
   }
 
   function countryRoutes(country) {
-    var routes = [{ id: "work", title: "Work permit" }];
-    if (country.study && country.study.indexOf("was not part of the notes") === -1) {
-      routes.push({ id: "study", title: "Study route" });
-    }
-    (country.moreRoutes || []).forEach(function (route) {
-      var id = String(route.kicker || route.title || "route").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
-      if (!id || id === "work" || id === "study") return;
-      routes.push({ id: id, title: route.title });
+    return (country.routes || []).map(function (route) {
+      return { id: route.id, title: route.title };
     });
-    return routes;
   }
 
   function routeTitle(country, routeId) {
@@ -539,7 +532,11 @@
           window.EUROZA.countries.forEach(function (item) {
             if (item.name === country) matchedCountry = item;
           });
-          if (matchedCountry) linkedApp = findApplication(signed, matchedCountry.id, "work");
+          if (matchedCountry) {
+            signed.applications.forEach(function (item) {
+              if (!linkedApp && item.countryId === matchedCountry.id) linkedApp = item;
+            });
+          }
         }
         if (linkedApp) {
           linkedApp.status = "sent";
@@ -701,9 +698,13 @@
         return item.status === "started" || item.status === "documents";
       }).length;
       var countries = window.EUROZA && window.EUROZA.countries ? window.EUROZA.countries : [];
-      var workOpen = countries.filter(function (country) {
-        return !findApplication(user, country.id, "work");
-      }).length;
+      var workVisaIds = { driving: true, warehouse: true, labour: true, construction: true };
+      var workOpen = 0;
+      countries.forEach(function (country) {
+        countryRoutes(country).forEach(function (route) {
+          if (workVisaIds[route.id] && !findApplication(user, country.id, route.id)) workOpen += 1;
+        });
+      });
 
       function openedOn(iso) {
         var when = new Date(iso);
@@ -728,12 +729,13 @@
 
       function permitCard(country) {
         var buttons = countryRoutes(country).map(function (route) {
+          var note = route.id === "study" ? '<p class="permit-next">Second priority</p>' : "";
           var existing = findApplication(user, country.id, route.id);
           if (existing) {
-            return '<a class="permit-state" href="#app-' + escapeHtml(existing.number) + '"><b>' + escapeHtml(route.title) +
+            return note + '<a class="permit-state" href="#app-' + escapeHtml(existing.number) + '"><b>' + escapeHtml(route.title) +
               "</b><span>" + escapeHtml(existing.number) + " · " + escapeHtml(statusLabel(existing.status)) + "</span></a>";
           }
-          return '<button type="button" data-start-app="' + escapeHtml(country.id) + "|" + escapeHtml(route.id) + '"><b>' +
+          return note + '<button type="button" data-start-app="' + escapeHtml(country.id) + "|" + escapeHtml(route.id) + '"><b>' +
             escapeHtml(route.title) + "</b><span>Start application</span></button>";
         }).join("");
         return '<article class="permit-card"><h3>' + (country.flag ? '<span aria-hidden="true">' + country.flag + "</span> " : "") +
@@ -742,14 +744,14 @@
 
       dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
         '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
-        '<p class="detail-copy">This dashboard is yours. Each work permit you start gets an application number and a status you can update. The file stays in this browser. Euroza does not send it to a government office and does not decide the permit.</p></div>' +
+        '<p class="detail-copy">This dashboard is yours. Euroza’s work visas are driving, warehouse, labour, and construction, and only for the countries that offer them. A student visa is the second route. Each file you start gets a number and a status you set. Euroza does not decide the visa.</p></div>' +
         '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
         '<div class="glance"><article><span>Your applications</span><strong>' + applications.length + '</strong></article><article><span>In progress</span><strong>' +
-        inProgress + '</strong></article><article><span>Work permits still open</span><strong>' + workOpen + '</strong></article><article><span>Saved roles</span><strong>' +
+        inProgress + '</strong></article><article><span>Work visas still open</span><strong>' + workOpen + '</strong></article><article><span>Saved roles</span><strong>' +
         saved.length + '</strong></article></div>' +
-        '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a permit was granted.</p>' +
-        (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the work permits below.</p>') +
-        '</section><section class="dash-permits"><h2>Available applications</h2><p class="detail-copy">One work-permit file for each country guide. Study, visit, job-seeker, and scholarship files appear where that country page stores them.</p><div class="permit-grid">' +
+        '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a visa was granted.</p>' +
+        (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the countries below.</p>') +
+        '</section><section class="dash-permits"><h2>Available applications</h2><p class="detail-copy">These are the only countries Euroza is taking applications for. Work visas come first. A student visa is marked as the second priority.</p><div class="permit-grid">' +
         countries.map(permitCard).join("") + '</div></section>' +
         '<div class="dash-grid"><section><h2>Roles on your dashboard</h2>' +
         (saved.length ? '<div class="dash-list">' + saved.map(function (job) { return roleCard(job, true); }).join("") + '</div>' : '<p class="detail-copy">You have not saved a role yet. Open a sample job and choose Save to my dashboard.</p><a class="btn" href="jobs.html">Browse jobs</a>') +
