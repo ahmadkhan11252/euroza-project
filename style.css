@@ -442,10 +442,31 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 .dash-message strong{display:block;color:#172b63}
 .dash-message span{display:block;color:#5c6574;font-size:12px;font-weight:700;margin:4px 0 8px}
 .dash-message pre{white-space:pre-wrap;font:500 14px/1.55 "DM Sans",sans-serif;color:#17264b;margin:0}
+.dash-apps,.dash-permits{margin:28px 0}
+.dash-apps h2,.dash-permits h2{font:800 26px/1.2 Manrope,sans-serif;color:#172b63;margin:8px 0 8px}
+.app-list{display:grid;gap:12px}
+.app-row{display:grid;grid-template-columns:128px minmax(0,1fr) 220px;gap:14px 18px;align-items:center;background:#fff;border:1px solid #e6edf6;border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px #172b630d}
+.app-number{margin:0;font:800 18px/1.2 Manrope,sans-serif;color:#8b680e;letter-spacing:.04em}
+.app-row h3{margin:0;font:800 16px/1.3 Manrope,sans-serif;color:#172b63}
+.app-row p{margin:4px 0 0;color:#445068;font-size:14px}
+.app-row label{display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5c6574}
+.app-row select{width:100%;background:#fff;color:#172b63;border:1px solid #d5deea;border-radius:8px;padding:8px 10px;font:700 14px/1.3 "DM Sans",sans-serif;text-transform:none;letter-spacing:0}
+.app-actions{grid-column:2;display:flex;gap:16px;align-items:center}
+.app-remove{background:none;border:0;padding:0;color:#8b680e;font:700 14px/1 "DM Sans",sans-serif;cursor:pointer}
+.permit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.permit-card{background:#fff;border:1px solid #e6edf6;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 24px #172b630d}
+.permit-card h3{margin:0 0 4px;font:800 18px/1.3 Manrope,sans-serif;color:#172b63}
+.permit-card p{margin:0 0 10px;color:#445068;font-size:13px}
+.permit-actions{display:grid;gap:8px}
+.permit-actions button,.permit-state{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:#f7f4ea;border:1px solid #ead9a4;border-radius:10px;padding:8px 10px;color:#172b63;cursor:pointer;text-decoration:none}
+.permit-actions b{font:700 13px/1.3 "DM Sans",sans-serif}
+.permit-actions span{font:700 12px/1.3 "DM Sans",sans-serif;color:#8b680e;white-space:nowrap}
+.permit-state{background:#fff;cursor:pointer}
 @media(max-width:800px){
-  .dash-head,.dash-grid,.dash-role{grid-template-columns:1fr}
+  .dash-head,.dash-grid,.dash-role,.app-row,.permit-grid{grid-template-columns:1fr}
   .dash-head{align-items:flex-start;flex-direction:column}
   .dash-role img{width:100%;height:140px}
+  .app-actions{grid-column:auto}
 }
 
 /* Photo collage, flags, and illustrated cards. */
@@ -1016,8 +1037,15 @@ body:has(.site-backdrop) footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
   .site-backdrop video{display:none}
 }
+html[data-theme="navy"] .dash-page{background:transparent}
+html[data-theme="navy"] .app-row .app-number{color:#e2c47a}
+html[data-theme="navy"] .app-row label{color:#d4dce6}
+html[data-theme="navy"] .app-row select{background:#0c1a2e;color:#fff;border-color:#ffffff24;border-radius:0}
+html[data-theme="navy"] .app-remove{color:#e2c47a}
+html[data-theme="navy"] .permit-actions button,html[data-theme="navy"] .permit-state{background:#0c1a2e;border-color:#ffffff24;color:#fff}
+html[data-theme="navy"] .permit-actions span{color:#e2c47a}
 html[data-theme="navy"] .hero .btn-teal .play{border-color:#ffffff99;color:#fff}
-html[data-theme="navy"] :is(.hero h1,.section-heading h2,.split h2,.detail-title,.works-hero h1,.works-step h2,.process-copy h2,.works-cta h2,.final-cta h2,.detail-split h2,.dash-grid h2,.dash-messages h2,.related-title,.route-grid h2,.form-card h2,.job-body h3,.listing-head h3,.process-list h3,.info-grid h3,.dash-role h3,.contact-card-copy strong,.glance strong,.float-card strong,.salary-note strong,.works-box>p){color:#fff;font-weight:500}
+html[data-theme="navy"] :is(.hero h1,.section-heading h2,.split h2,.detail-title,.works-hero h1,.works-step h2,.process-copy h2,.works-cta h2,.final-cta h2,.detail-split h2,.dash-grid h2,.dash-messages h2,.dash-apps h2,.dash-permits h2,.related-title,.route-grid h2,.form-card h2,.job-body h3,.listing-head h3,.process-list h3,.info-grid h3,.dash-role h3,.app-row h3,.permit-card h3,.contact-card-copy strong,.glance strong,.float-card strong,.salary-note strong,.works-box>p){color:#fff;font-weight:500}
 html[data-theme="navy"] :is(.hero h1 span,.final-cta h2 span){color:#e2c47a;font-style:italic}
 html[data-theme="navy"] .final-cta.section-soft h2,
 html[data-theme="navy"] .final-cta.section-soft p,
@@ -1027,7 +1055,7 @@ html[data-theme="navy"] .eyebrow,
 html[data-theme="navy"] .text-link,
 html[data-theme="navy"] .crumb a,
 html[data-theme="navy"] .works-more{color:#e2c47a}
-html[data-theme="navy"] :is(.lead,.hero .lead,.section-heading p,.split p,.process-copy>p,.detail-copy,.works-hero>div>p,.works-step>div>p,.works-cta p,.stats-note,.talk-note,.crumb,.disclaimer,.req-score,.route-grid .detail-copy,.job-body>p,.quote-card>p,.process-list p,.info-grid p,.dash-role p,.contact-card-copy span,.form-card p,.glance span,.salary-note,.salary-note p,.float-card small,.listing-about,.listing-place,.check-list li,.faq-list details p){color:#d4dce6}
+html[data-theme="navy"] :is(.lead,.hero .lead,.section-heading p,.split p,.process-copy>p,.detail-copy,.works-hero>div>p,.works-step>div>p,.works-cta p,.stats-note,.talk-note,.crumb,.disclaimer,.req-score,.route-grid .detail-copy,.job-body>p,.quote-card>p,.process-list p,.info-grid p,.dash-role p,.app-row p,.permit-card p,.contact-card-copy span,.form-card p,.glance span,.salary-note,.salary-note p,.float-card small,.listing-about,.listing-place,.check-list li,.faq-list details p){color:#d4dce6}
 html[data-theme="navy"] .trust-row strong{color:#fff}
 html[data-theme="navy"] .trust-row small{color:#d4dce6}
 html[data-theme="navy"] .check-list li:before{color:#e2c47a}
@@ -1039,7 +1067,7 @@ html[data-theme="navy"] .cost-list span{color:#d4dce6}
 html[data-theme="navy"] .cost-list div{border-bottom-color:#ffffff24}
 html[data-theme="navy"] .listing-count,
 html[data-theme="navy"] .listing-count strong{color:#d7dfe8}
-html[data-theme="navy"] :is(.job-card,.listing-card,.form-card,.route-grid article,.contact-card,.quote-card,.process-list li,.faq-list details,.glance article,.works-box,.dash-role,.info-grid article,.float-card,.salary-note,.benefit-grid article,.step-card,.payment-card,.modal-card,.dash-message){
+html[data-theme="navy"] :is(.job-card,.listing-card,.form-card,.route-grid article,.contact-card,.quote-card,.process-list li,.faq-list details,.glance article,.works-box,.dash-role,.app-row,.permit-card,.info-grid article,.float-card,.salary-note,.benefit-grid article,.step-card,.payment-card,.modal-card,.dash-message){
   background:#071629d6;color:#d7dfe8;border-color:#ffffff24;box-shadow:none;
 }
 html[data-theme="navy"] .listing-bar{

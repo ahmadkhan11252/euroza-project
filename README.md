@@ -18,7 +18,7 @@ Open http://127.0.0.1:8741
 - `home.html` — the main site home, with the Euroza Global Consultant opening
 - `how-it-works.html`, `about.html` — the process and the company page
 - `contact.html` — the enquiry form, which prepares an email in your own mail app
-- `register.html`, `login.html`, `dashboard.html` — an account kept in this browser, with the roles, documents, and messages for that person
+- `register.html`, `login.html`, `dashboard.html` — an account kept in this browser, with that person's application numbers, status, work-permit files, saved roles, documents, and messages
 - `countries.html`, `country.html` — destination guides
 - `jobs.html`, `job.html` — sample roles and the requirement check
 - `data.js` — the stored country and job information

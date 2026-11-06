@@ -179,6 +179,84 @@
     saveUser(user);
   }
 
+  var APP_STATUSES = [
+    ["started", "Started"],
+    ["documents", "Documents in progress"],
+    ["ready", "Ready for the team"],
+    ["sent", "Message prepared"]
+  ];
+
+  function statusLabel(id) {
+    for (var i = 0; i < APP_STATUSES.length; i++) {
+      if (APP_STATUSES[i][0] === id) return APP_STATUSES[i][1];
+    }
+    return "Started";
+  }
+
+  function countryRoutes(country) {
+    var routes = [{ id: "work", title: "Work permit" }];
+    if (country.study && country.study.indexOf("was not part of the notes") === -1) {
+      routes.push({ id: "study", title: "Study route" });
+    }
+    (country.moreRoutes || []).forEach(function (route) {
+      var id = String(route.kicker || route.title || "route").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+      if (!id || id === "work" || id === "study") return;
+      routes.push({ id: id, title: route.title });
+    });
+    return routes;
+  }
+
+  function routeTitle(country, routeId) {
+    var routes = countryRoutes(country);
+    for (var i = 0; i < routes.length; i++) {
+      if (routes[i].id === routeId) return routes[i].title;
+    }
+    return "";
+  }
+
+  function nextApplicationNumber() {
+    var current = parseInt(localStorage.getItem("euroza-app-seq") || "26000", 10);
+    if (!current || current < 26000) current = 26000;
+    current += 1;
+    localStorage.setItem("euroza-app-seq", String(current));
+    return "EZ-" + current;
+  }
+
+  function findApplication(user, countryId, routeId) {
+    var list = user && user.applications ? user.applications : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].countryId === countryId && list[i].route === routeId) return list[i];
+    }
+    return null;
+  }
+
+  function openApplication(user, countryId, routeId, roleId) {
+    if (!user.applications) user.applications = [];
+    var country = findCountry(countryId);
+    if (!country || !routeTitle(country, routeId)) return null;
+    var existing = findApplication(user, countryId, routeId);
+    var job = findJob(roleId);
+    if (existing) {
+      if (job && job.country === countryId && !existing.roleId) existing.roleId = job.id;
+      existing.updatedAt = new Date().toISOString();
+      saveUser(user);
+      return existing;
+    }
+    var now = new Date().toISOString();
+    var application = {
+      number: nextApplicationNumber(),
+      countryId: countryId,
+      route: routeId,
+      roleId: job && job.country === countryId ? job.id : "",
+      status: "started",
+      createdAt: now,
+      updatedAt: now
+    };
+    user.applications.unshift(application);
+    saveUser(user);
+    return application;
+  }
+
   function paintAccountNav() {
     var user = currentUser();
     document.querySelectorAll(".login-link, .nav-login").forEach(function (link) {
@@ -198,7 +276,16 @@
 
   function finishAuth(roleId) {
     if (roleId) rememberRole(roleId);
-    window.location.href = "dashboard.html";
+    var params = new URLSearchParams(window.location.search);
+    var start = params.get("start");
+    if (!start) {
+      window.location.href = "dashboard.html";
+      return;
+    }
+    var next = "dashboard.html?start=" + encodeURIComponent(start) + "&route=" + encodeURIComponent(params.get("route") || "work");
+    var role = roleId || params.get("role") || "";
+    if (role) next += "&role=" + encodeURIComponent(role);
+    window.location.href = next;
   }
 
   paintAccountNav();
@@ -274,7 +361,8 @@
         password: password,
         savedRoles: [],
         documents: { passport: false, cv: false, certificates: false, photo: false },
-        enquiries: []
+        enquiries: [],
+        applications: []
       });
       registerNote.textContent = "Account created. Opening your dashboard.";
       finishAuth(roleFromQuery());
@@ -438,6 +526,29 @@
       if (topic) lines.push("Topic: " + topic);
       if (country) lines.push("Country: " + country);
       if (role) lines.push("Sample role: " + role);
+      var linkedApp = null;
+      var signed = currentUser();
+      if (signed) {
+        if (!signed.applications) signed.applications = [];
+        var requestedNumber = params.get("app") || "";
+        signed.applications.forEach(function (item) {
+          if (requestedNumber && item.number === requestedNumber) linkedApp = item;
+        });
+        if (!linkedApp && country && window.EUROZA && window.EUROZA.countries) {
+          var matchedCountry = null;
+          window.EUROZA.countries.forEach(function (item) {
+            if (item.name === country) matchedCountry = item;
+          });
+          if (matchedCountry) linkedApp = findApplication(signed, matchedCountry.id, "work");
+        }
+        if (linkedApp) {
+          linkedApp.status = "sent";
+          linkedApp.updatedAt = new Date().toISOString();
+          saveUser(signed);
+          lines.push("Application number: " + linkedApp.number);
+          lines.push("Dashboard status: Message prepared");
+        }
+      }
       if (kind === "appointment") {
         lines.push("Request: Appointment");
         lines.push("Preferred date: " + when);
@@ -536,8 +647,24 @@
     var user = currentUser();
     if (!user) {
       document.title = "Your dashboard | Euroza";
-      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Log in to open your dashboard.</h1><p class="detail-copy">A dashboard is created when you make an account on this device. It keeps the sample roles you save, the documents you mark, and the messages you prepare.</p><div class="hero-buttons"><a class="btn" href="login.html">Log in</a><a class="btn btn-light" href="register.html">Create an account</a></div></div>';
+      var returnQuery = window.location.search || "";
+      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Log in to open your dashboard.</h1><p class="detail-copy">A dashboard is created when you make an account on this device. It keeps your application numbers, the status of each file, and the work permits you can start.</p><div class="hero-buttons"><a class="btn" href="login.html' + escapeHtml(returnQuery) + '">Log in</a><a class="btn btn-light" href="register.html' + escapeHtml(returnQuery) + '">Create an account</a></div></div>';
     } else {
+      if (!user.applications) user.applications = [];
+      var startParams = new URLSearchParams(window.location.search);
+      if (startParams.get("start")) {
+        var opened = openApplication(user, startParams.get("start"), startParams.get("route") || "work", startParams.get("role") || "");
+        if (startParams.get("role")) rememberRole(startParams.get("role"));
+        if (opened) {
+          window.location.replace("dashboard.html#app-" + opened.number);
+          return;
+        }
+      }
+      user = currentUser();
+      if (!user.applications) user.applications = [];
+      if (!user.savedRoles) user.savedRoles = [];
+      if (!user.enquiries) user.enquiries = [];
+      if (!user.documents) user.documents = { passport: false, cv: false, certificates: false, photo: false };
       document.title = user.firstName + "’s dashboard | Euroza";
       var checks = readChecks();
       var metTotal = Object.keys(checks).filter(function (id) { return checks[id]; }).length;
@@ -569,14 +696,61 @@
       var started = (window.EUROZA && window.EUROZA.jobs ? window.EUROZA.jobs : []).filter(function (job) {
         return metCount(job) > 0 && user.savedRoles.indexOf(job.id) === -1;
       });
+      var applications = user.applications || [];
+      var inProgress = applications.filter(function (item) {
+        return item.status === "started" || item.status === "documents";
+      }).length;
+      var countries = window.EUROZA && window.EUROZA.countries ? window.EUROZA.countries : [];
+      var workOpen = countries.filter(function (country) {
+        return !findApplication(user, country.id, "work");
+      }).length;
+
+      function openedOn(iso) {
+        var when = new Date(iso);
+        return isNaN(when.getTime()) ? "" : when.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+      }
+
+      function applicationRow(app) {
+        var country = findCountry(app.countryId);
+        var title = (country ? country.name : "Country") + " · " + (country ? routeTitle(country, app.route) || app.route : app.route);
+        var job = findJob(app.roleId);
+        var options = APP_STATUSES.map(function (item) {
+          return '<option value="' + item[0] + '"' + (app.status === item[0] ? " selected" : "") + ">" + item[1] + "</option>";
+        }).join("");
+        return '<article class="app-row" id="app-' + escapeHtml(app.number) + '"><p class="app-number">' + escapeHtml(app.number) +
+          '</p><div><h3>' + escapeHtml(title) + "</h3><p>" + (country && country.flag ? escapeHtml(country.flag) + " " : "") +
+          (job ? escapeHtml(job.title + ", " + job.city) + " · " : "") + "Opened " + escapeHtml(openedOn(app.createdAt)) +
+          '</p></div><label>Status<select data-app-status="' + escapeHtml(app.number) + '">' + options +
+          '</select></label><div class="app-actions"><a class="text-link" href="contact.html?country=' + encodeURIComponent(app.countryId) +
+          "&app=" + encodeURIComponent(app.number) + '">Prepare a message</a><button type="button" class="app-remove" data-remove-app="' +
+          escapeHtml(app.number) + '">Remove</button></div></article>';
+      }
+
+      function permitCard(country) {
+        var buttons = countryRoutes(country).map(function (route) {
+          var existing = findApplication(user, country.id, route.id);
+          if (existing) {
+            return '<a class="permit-state" href="#app-' + escapeHtml(existing.number) + '"><b>' + escapeHtml(route.title) +
+              "</b><span>" + escapeHtml(existing.number) + " · " + escapeHtml(statusLabel(existing.status)) + "</span></a>";
+          }
+          return '<button type="button" data-start-app="' + escapeHtml(country.id) + "|" + escapeHtml(route.id) + '"><b>' +
+            escapeHtml(route.title) + "</b><span>Start application</span></button>";
+        }).join("");
+        return '<article class="permit-card"><h3>' + (country.flag ? '<span aria-hidden="true">' + country.flag + "</span> " : "") +
+          escapeHtml(country.name) + "</h3><p>" + escapeHtml(country.authority) + '</p><div class="permit-actions">' + buttons + "</div></article>";
+      }
 
       dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
         '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
-        '<p class="detail-copy">This is where the roles you save, the requirements you tick, and the messages you prepare stay together. It lives in this browser only. Saving a role is not an application, and Euroza does not file a permit for you.</p></div>' +
+        '<p class="detail-copy">This dashboard is yours. Each work permit you start gets an application number and a status you can update. The file stays in this browser. Euroza does not send it to a government office and does not decide the permit.</p></div>' +
         '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
-        '<div class="glance"><article><span>Saved roles</span><strong>' + saved.length + '</strong></article><article><span>Requirements ticked</span><strong>' +
-        metTotal + '</strong></article><article><span>Documents marked</span><strong>' + docsMarked + ' of 4</strong></article><article><span>Messages prepared</span><strong>' +
-        user.enquiries.length + '</strong></article></div>' +
+        '<div class="glance"><article><span>Your applications</span><strong>' + applications.length + '</strong></article><article><span>In progress</span><strong>' +
+        inProgress + '</strong></article><article><span>Work permits still open</span><strong>' + workOpen + '</strong></article><article><span>Saved roles</span><strong>' +
+        saved.length + '</strong></article></div>' +
+        '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a permit was granted.</p>' +
+        (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the work permits below.</p>') +
+        '</section><section class="dash-permits"><h2>Available applications</h2><p class="detail-copy">One work-permit file for each country guide. Study, visit, job-seeker, and scholarship files appear where that country page stores them.</p><div class="permit-grid">' +
+        countries.map(permitCard).join("") + '</div></section>' +
         '<div class="dash-grid"><section><h2>Roles on your dashboard</h2>' +
         (saved.length ? '<div class="dash-list">' + saved.map(function (job) { return roleCard(job, true); }).join("") + '</div>' : '<p class="detail-copy">You have not saved a role yet. Open a sample job and choose Save to my dashboard.</p><a class="btn" href="jobs.html">Browse jobs</a>') +
         (started.length ? '<h2 class="related-title">Checks already started</h2><p class="detail-copy">These roles share the requirement ticks in this browser. They are not saved to the account until you choose Save.</p><div class="dash-list">' + started.map(function (job) { return roleCard(job, false); }).join("") + '</div>' : '') +
@@ -616,6 +790,43 @@
         button.addEventListener("click", function () {
           rememberRole(button.getAttribute("data-keep-role"));
           window.location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-start-app]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var parts = button.getAttribute("data-start-app").split("|");
+          var created = openApplication(currentUser(), parts[0], parts[1], "");
+          if (!created) return;
+          location.hash = "app-" + created.number;
+          location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-app-status]").forEach(function (select) {
+        select.addEventListener("change", function () {
+          var number = select.getAttribute("data-app-status");
+          var fresh = currentUser();
+          (fresh.applications || []).forEach(function (app) {
+            if (app.number === number) {
+              app.status = select.value;
+              app.updatedAt = new Date().toISOString();
+            }
+          });
+          saveUser(fresh);
+          location.hash = "app-" + number;
+          location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-remove-app]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var number = button.getAttribute("data-remove-app");
+          var fresh = currentUser();
+          fresh.applications = (fresh.applications || []).filter(function (app) { return app.number !== number; });
+          saveUser(fresh);
+          location.hash = "applications";
+          location.reload();
         });
       });
 

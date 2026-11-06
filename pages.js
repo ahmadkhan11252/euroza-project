@@ -137,7 +137,7 @@
       '<div class="detail-hero">' + shot(country.image, escapeHtml(country.imageAlt), country.flag) + '<div><span class="eyebrow">' +
       escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">Work in ' + escapeHtml(country.name) +
       '</h1><p class="detail-copy">' + escapeHtml(country.lifestyle) + '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) +
-      '</p><div class="hero-buttons"><a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' sample roles</a><a class="btn btn-light" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
+      '</p><div class="hero-buttons"><a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' sample roles</a><a class="btn btn-light" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=work">Start a work permit application</a><a class="text-link" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
       '<div class="glance">' + facts.map(function (fact) {
         return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
       }).join("") + '</div>' +
@@ -303,7 +303,7 @@
       encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
       '<div class="detail-hero">' + shot(job.image, "", country.flag) + '<div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
       '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
-      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="contact.html?role=' + encodeURIComponent(job.id) + '">Ask about this role</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
+      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=work&role=' + encodeURIComponent(job.id) + '">Start a work permit application</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
       escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
       escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +
