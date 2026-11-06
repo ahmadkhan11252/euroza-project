@@ -921,3 +921,99 @@ body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
   .process-list li{grid-template-columns:1fr}
   .process-list figure,.process-list img{min-height:200px;height:200px}
 }
+
+/* Navy page background, from the client sample. Cards and forms stay white. */
+
+html[data-theme="navy"] body{
+  background-color:#0e1e33;
+  background-image:
+    radial-gradient(circle at 92% 12%, rgba(132,156,176,.34), transparent 34%),
+    radial-gradient(circle at 6% 0%, rgba(46,78,120,.55), transparent 38%),
+    linear-gradient(180deg,#0c1a2e 0%,#132844 46%,#0e1e33 100%);
+  background-attachment:fixed;
+  color:#d7e0ee;
+}
+html[data-theme="navy"] :is(.section,.section-tint,.section-blue,.upgrade-section,.jobs-feature,.works-hero,.works-cta,.listing-board,.stats-strip,.section-soft:not(.final-cta)){background:transparent}
+html[data-theme="navy"] .site-header{
+  background:rgba(14,30,51,.92);
+  box-shadow:0 1px 0 #ffffff14;
+  backdrop-filter:blur(14px);
+}
+html[data-theme="navy"] .brand,
+html[data-theme="navy"] .main-nav,
+html[data-theme="navy"] .login-link,
+html[data-theme="navy"] .menu-toggle{color:#e7edf6}
+html[data-theme="navy"] .brand-mark{background:#e4c56a;color:#17264b}
+html[data-theme="navy"] .main-nav a:hover,
+html[data-theme="navy"] .login-link:hover{color:#f4c64f}
+html[data-theme="navy"] .main-nav a[aria-current="page"],
+html[data-theme="navy"] .login-link[aria-current="page"]{color:#f4c64f;box-shadow:inset 0 -2px 0 #f4c64f}
+html[data-theme="navy"] .nav-actions .btn,
+html[data-theme="navy"] .btn{background:#e4c56a;color:#17264b;box-shadow:none}
+html[data-theme="navy"] .nav-actions .btn:hover,
+html[data-theme="navy"] .btn:hover{background:#ffe08a;color:#17264b}
+html[data-theme="navy"] .btn-light{background:transparent;color:#fff;border:1px solid #ffffff73}
+html[data-theme="navy"] .btn-light:hover{background:#ffffff14;color:#fff}
+html[data-theme="navy"] .hero .btn-teal,
+html[data-theme="navy"] .trust-split .talk-book{background:#0f766e;color:#fff;border:0}
+html[data-theme="navy"] .hero .btn-teal:hover,
+html[data-theme="navy"] .trust-split .talk-book:hover{background:#0d8a72;color:#fff}
+html[data-theme="navy"] .hero .btn-gold{background:linear-gradient(180deg,#ffe08a,#f0b429);color:#17264b;border:0}
+html[data-theme="navy"] .footer-form .btn{background:#f4c64f;color:#17264b}
+html[data-theme="navy"] :is(.hero h1,.section-heading h2,.split h2,.detail-title,.works-hero h1,.works-step h2,.process-copy h2,.works-cta h2,.final-cta h2,.detail-split h2,.dash-grid h2,.dash-messages h2,.related-title){color:#fff}
+html[data-theme="navy"] :is(.hero h1 span,.final-cta h2 span){color:#e4c56a}
+html[data-theme="navy"] .final-cta.section-soft h2,
+html[data-theme="navy"] .final-cta.section-soft p,
+html[data-theme="navy"] .final-cta.section-soft .eyebrow{color:#fff}
+html[data-theme="navy"] .final-cta.section-soft h2 span{color:#f4c64f}
+html[data-theme="navy"] .eyebrow{color:#f4c64f}
+html[data-theme="navy"] :is(.lead,.hero .lead,.section-heading p,.split p,.process-copy>p,.detail-copy,.works-hero>div>p,.works-step>div>p,.works-cta p,.stats-note,.talk-note,.crumb,.disclaimer,.req-score){color:#c5d0e2}
+html[data-theme="navy"] .crumb a{color:#f4c64f}
+html[data-theme="navy"] .check-list li{color:#d5deee}
+html[data-theme="navy"] .salary-bars div{color:#d5deee}
+html[data-theme="navy"] .salary-bars b{color:#f4c64f}
+html[data-theme="navy"] .salary-bars i{background:#ffffff22}
+html[data-theme="navy"] .cost-list b{color:#fff}
+html[data-theme="navy"] .cost-list span{color:#c5d0e2}
+html[data-theme="navy"] .cost-list div{border-bottom-color:#ffffff24}
+html[data-theme="navy"] .text-link{color:#f4c64f}
+html[data-theme="navy"] .trust-split .text-link{background:#e4c56a;color:#17264b}
+html[data-theme="navy"] .trust-row strong{color:#fff}
+html[data-theme="navy"] .trust-row small{color:#c5d0e2}
+html[data-theme="navy"] .listing-count,
+html[data-theme="navy"] .listing-count strong{color:#d7e0ee}
+html[data-theme="navy"] .whatsapp{box-shadow:0 12px 28px #00000066,0 0 0 4px #0e1e33}
+html[data-theme="navy"] :focus-visible{outline-color:#f4c64f}
+html[data-theme="navy"] .route-grid h2,
+html[data-theme="navy"] .route-grid .detail-copy,
+html[data-theme="navy"] .form-card h2,
+html[data-theme="navy"] .glance strong,
+html[data-theme="navy"] .job-body h3,
+html[data-theme="navy"] .listing-head h3,
+html[data-theme="navy"] .process-list h3,
+html[data-theme="navy"] .quote-card strong,
+html[data-theme="navy"] .info-grid h3,
+html[data-theme="navy"] .dash-role h3,
+html[data-theme="navy"] .contact-card-copy strong,
+html[data-theme="navy"] .works-box>p{color:#172b63}
+html[data-theme="navy"] .route-grid .detail-copy,
+html[data-theme="navy"] .route-grid .check-list li,
+html[data-theme="navy"] .works-box .check-list li,
+html[data-theme="navy"] .job-body>p,
+html[data-theme="navy"] .quote-card>p,
+html[data-theme="navy"] .process-list p,
+html[data-theme="navy"] .info-grid p,
+html[data-theme="navy"] .dash-role p,
+html[data-theme="navy"] .contact-card-copy span,
+html[data-theme="navy"] .form-card p,
+html[data-theme="navy"] .glance span,
+html[data-theme="navy"] .salary-note,
+html[data-theme="navy"] .salary-note p,
+html[data-theme="navy"] .float-card strong,
+html[data-theme="navy"] .float-card small{color:#445068}
+html[data-theme="navy"] .salary-note strong,
+html[data-theme="navy"] .float-card strong{color:#172b63}
+html[data-theme="navy"] footer{background:#0a1628;box-shadow:inset 0 1px 0 #ffffff14}
+@media(max-width:980px){
+  html[data-theme="navy"] .main-nav{background:#0e1e33;box-shadow:0 16px 28px #00000055}
+}

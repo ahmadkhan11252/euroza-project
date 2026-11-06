@@ -22,22 +22,27 @@
   }
 
   var THEME_KEY = "euroza-theme";
+  var THEME_REV = "navy";
 
   function paintTheme(name) {
-    var aesthetic = name === "aesthetic";
-    document.body.classList.toggle("theme-aesthetic", aesthetic);
+    document.documentElement.setAttribute("data-theme", name);
+    document.body.classList.toggle("theme-aesthetic", name === "aesthetic");
+    document.body.classList.toggle("theme-navy", name === "navy");
     document.querySelectorAll("[data-theme]").forEach(function (button) {
       button.setAttribute("aria-pressed", button.getAttribute("data-theme") === name ? "true" : "false");
     });
   }
 
   var theme = localStorage.getItem(THEME_KEY);
-  if (theme !== "original" && theme !== "aesthetic") theme = "aesthetic";
+  if (localStorage.getItem("euroza-theme-rev") !== THEME_REV) theme = "navy";
+  if (theme !== "original" && theme !== "aesthetic" && theme !== "navy") theme = "navy";
+  localStorage.setItem(THEME_KEY, theme);
+  localStorage.setItem("euroza-theme-rev", THEME_REV);
   var themeSwitch = document.createElement("div");
   themeSwitch.className = "theme-switch";
   themeSwitch.setAttribute("role", "group");
   themeSwitch.setAttribute("aria-label", "Page background");
-  themeSwitch.innerHTML = "<span>Background</span><button type=\"button\" data-theme=\"original\">Original</button><button type=\"button\" data-theme=\"aesthetic\">Aesthetic</button>";
+  themeSwitch.innerHTML = "<span>Background</span><button type=\"button\" data-theme=\"navy\">Navy</button><button type=\"button\" data-theme=\"aesthetic\">Aesthetic</button><button type=\"button\" data-theme=\"original\">Original</button>";
   document.body.appendChild(themeSwitch);
   paintTheme(theme);
   themeSwitch.addEventListener("click", function (event) {
