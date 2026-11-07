@@ -717,13 +717,14 @@ window.EUROZA = (function () {
     czechia: ["driving", "warehouse", "labour", "construction"],
     greece: ["driving", "warehouse", "labour", "construction"],
     serbia: ["driving", "warehouse", "labour", "construction"],
+    poland: ["driving", "warehouse", "labour", "construction"],
     sweden: ["seeker", "study", "visit"],
     germany: ["seeker", "study", "scholarship", "visit"],
     switzerland: ["visit"],
     netherlands: ["visit"],
     austria: ["visit"]
   };
-  var offeredOrder = ["france", "spain", "italy", "czechia", "greece", "serbia", "sweden", "germany", "switzerland", "netherlands", "austria"];
+  var offeredOrder = ["france", "spain", "italy", "czechia", "greece", "serbia", "poland", "sweden", "germany", "switzerland", "netherlands", "austria"];
   var workChecks = ["This is a sample service, not a job offer", "Read the authority's own page before you pay anyone", "Euroza does not decide the visa"];
 
   function countryByStoredId(id) {
@@ -812,7 +813,8 @@ window.EUROZA = (function () {
     italy: ["Milan", "Rome", "Turin", "Bologna"],
     czechia: ["Prague", "Brno", "Ostrava", "Plzen"],
     greece: ["Athens", "Thessaloniki", "Patras", "Heraklion"],
-    serbia: ["Belgrade", "Novi Sad", "Nis", "Kragujevac"]
+    serbia: ["Belgrade", "Novi Sad", "Nis", "Kragujevac"],
+    poland: ["Warsaw", "Krakow", "Gdansk", "Katowice"]
   };
   var workKinds = [
     { id: "driving", title: "Driving Work Visa", requirements: ["passport", "licence-b", "record", "english-basic"], duties: ["Drive the route a real employer assigns", "Keep the vehicle and the paperwork in order", "Hold the licence the vehicle needs. Euroza does not issue one."] },

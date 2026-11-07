@@ -187,9 +187,6 @@
     if (page > pages) page = pages;
     var start = (page - 1) * pageSize;
     var visibleJobs = filtered.slice(start, start + pageSize);
-    var previewCountries = jobCountries.slice(0, 6);
-    var selectedOutside = country && previewCountries.every(function (item) { return item.id !== country; });
-    var showAll = params.get("list") === "all" || selectedOutside;
     var visibleCountries = jobCountries;
 
     function option(value, label, selected) {
@@ -204,10 +201,6 @@
     var pills = pill("", "All countries", !country) + visibleCountries.map(function (item) {
       return pill(item.id, (item.flag ? item.flag + " " : "") + escapeHtml(item.name), country === item.id);
     }).join("");
-    if (jobCountries.length > 6) {
-      pills += '<button type="button" class="hero-pill hero-pill-more' + (showAll ? ' is-active' : '') + '" data-kind="list" data-id="' +
-        (showAll && !selectedOutside ? '' : 'all') + '">' + (showAll && !selectedOutside ? 'Show 6' : 'More countries') + '</button>';
-    }
 
     var range = filtered.length ? (start + 1) + '–' + Math.min(start + pageSize, filtered.length) : '0';
     var emptyCopy = country && !data.jobs.some(function (job) { return job.country === country; })
