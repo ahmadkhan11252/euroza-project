@@ -14,11 +14,32 @@ export interface StepView {
   state: "complete" | "current" | "upcoming";
 }
 
+export interface CountryRoute {
+  id: string;
+  title: string;
+  summary: string;
+  group: "work" | "study" | "other";
+}
+
+export interface CountryOffer {
+  id: string;
+  name: string;
+  flag: string;
+  capital: string;
+  image: string;
+  imageAlt: string;
+  summary: string;
+  routes: CountryRoute[];
+}
+
 export interface ApplicationView {
   id: string;
   title: string;
   visaType: string;
   country: string;
+  countryId?: string;
+  routeId?: string;
+  routeLabel?: string;
   programName: string;
   currentStep: number;
   status: string;

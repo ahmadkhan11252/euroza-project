@@ -751,8 +751,15 @@
         saved.length + '</strong></article></div>' +
         '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a visa was granted.</p>' +
         (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the countries below.</p>') +
-        '</section><section class="dash-permits"><h2>Available applications</h2><p class="detail-copy">These are the only countries Euroza is taking applications for. Work visas come first. A student visa is marked as the second priority.</p><div class="permit-grid">' +
-        countries.map(permitCard).join("") + '</div></section>' +
+        '</section><section class="dash-permits" id="countries"><h2>Choose a country</h2><p class="detail-copy">Open a country to see the visas you can start. Work visas come first. A student visa is the second route where it is listed. Euroza does not decide the visa.</p><div class="country-grid">' +
+        countries.map(function (country) {
+          var routes = countryRoutes(country);
+          var work = routes.filter(function (route) { return workVisaIds[route.id]; }).length;
+          var line = work ? work + " work visa" + (work === 1 ? "" : "s") + (routes.length > work ? " · more routes inside" : "") : routes.map(function (route) { return route.title; }).join(" · ");
+          return '<button type="button" class="country-card dash-country" data-pick-country="' + escapeHtml(country.id) + '"><img src="' +
+            country.image + '" alt="' + escapeHtml(country.imageAlt || country.name) + '"><div><h3>' +
+            (country.flag ? escapeHtml(country.flag) + " " : "") + escapeHtml(country.name) + "</h3><p>" + escapeHtml(line) + "</p></div></button>";
+        }).join("") + '</div><div id="country-desk" class="country-desk" hidden></div></section>' +
         '<div class="dash-grid"><section><h2>Roles on your dashboard</h2>' +
         (saved.length ? '<div class="dash-list">' + saved.map(function (job) { return roleCard(job, true); }).join("") + '</div>' : '<p class="detail-copy">You have not saved a role yet. Open a sample job and choose Save to my dashboard.</p><a class="btn" href="jobs.html">Browse jobs</a>') +
         (started.length ? '<h2 class="related-title">Checks already started</h2><p class="detail-copy">These roles share the requirement ticks in this browser. They are not saved to the account until you choose Save.</p><div class="dash-list">' + started.map(function (job) { return roleCard(job, false); }).join("") + '</div>' : '') +
@@ -795,13 +802,43 @@
         });
       });
 
-      dashboardRoot.querySelectorAll("[data-start-app]").forEach(function (button) {
+      function bindStart(button) {
         button.addEventListener("click", function () {
           var parts = button.getAttribute("data-start-app").split("|");
           var created = openApplication(currentUser(), parts[0], parts[1], "");
           if (!created) return;
           location.hash = "app-" + created.number;
           location.reload();
+        });
+      }
+
+      function showCountry(id) {
+        var country = findCountry(id);
+        var desk = document.getElementById("country-desk");
+        if (!country || !desk) return;
+        dashboardRoot.querySelectorAll("[data-pick-country]").forEach(function (button) {
+          var on = button.getAttribute("data-pick-country") === id;
+          button.classList.toggle("is-picked", on);
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        desk.hidden = false;
+        desk.innerHTML = '<h2>' + escapeHtml(country.name) + '</h2><p class="detail-copy">Choose a visa to start. If you already started it, the number is shown here.</p><div class="permit-actions">' +
+          countryRoutes(country).map(function (route) {
+            var note = route.id === "study" ? '<p class="permit-next">Second priority</p>' : "";
+            var existing = findApplication(currentUser(), country.id, route.id);
+            if (existing) {
+              return note + '<a class="permit-state" href="#app-' + escapeHtml(existing.number) + '"><b>' + escapeHtml(route.title) +
+                "</b><span>" + escapeHtml(existing.number) + " · " + escapeHtml(statusLabel(existing.status)) + "</span></a>";
+            }
+            return note + '<button type="button" data-start-app="' + escapeHtml(country.id) + "|" + escapeHtml(route.id) + '"><b>' +
+              escapeHtml(route.title) + "</b><span>Start application</span></button>";
+          }).join("") + "</div>";
+        desk.querySelectorAll("[data-start-app]").forEach(bindStart);
+      }
+
+      dashboardRoot.querySelectorAll("[data-pick-country]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          showCountry(button.getAttribute("data-pick-country"));
         });
       });
 

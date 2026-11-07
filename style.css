@@ -456,6 +456,10 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 .app-actions{grid-column:2;display:flex;gap:16px;align-items:center}
 .app-remove{background:none;border:0;padding:0;color:#8b680e;font:700 14px/1 "DM Sans",sans-serif;cursor:pointer}
 .permit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button.dash-country{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;font:inherit;color:inherit}
+button.dash-country.is-picked{outline:2px solid #e2c47a;outline-offset:3px}
+.country-desk{margin-top:18px}
+.country-desk[hidden]{display:none}
 .permit-card{background:#fff;border:1px solid #e6edf6;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 24px #172b630d}
 .permit-card h3{margin:0 0 4px;font:800 18px/1.3 Manrope,sans-serif;color:#172b63}
 .permit-card p{margin:0 0 10px;color:#445068;font-size:13px}

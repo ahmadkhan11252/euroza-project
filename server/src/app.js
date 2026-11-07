@@ -9,6 +9,7 @@ import applicationRoutes from "./routes/applications.js";
 import documentRoutes from "./routes/documents.js";
 import appointmentRoutes from "./routes/appointments.js";
 import updateRoutes from "./routes/updates.js";
+import countryRoutes from "./routes/countries.js";
 
 export function createApp() {
   const app = express();
@@ -26,6 +27,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/applications", applicationRoutes);
+  app.use("/api/countries", countryRoutes);
   app.use("/api/documents", documentRoutes);
   app.use("/api/appointments", appointmentRoutes);
   app.use("/api/updates", updateRoutes);

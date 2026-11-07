@@ -4,6 +4,7 @@ import { LoginPage } from "./pages/login/login.page";
 import { RegisterPage } from "./pages/register/register.page";
 import { ShellComponent } from "./shell/shell.component";
 import { DashboardPage } from "./pages/dashboard/dashboard.page";
+import { CountryDeskPage } from "./pages/country-desk/country-desk.page";
 import { ApplicationsPage } from "./pages/applications/applications.page";
 import { ApplicationDetailPage } from "./pages/application-detail/application-detail.page";
 import { DocumentsPage } from "./pages/documents/documents.page";
@@ -20,6 +21,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: "dashboard", component: DashboardPage },
+      { path: "dashboard/:countryId", component: CountryDeskPage },
       { path: "applications", component: ApplicationsPage },
       { path: "applications/:id", component: ApplicationDetailPage },
       { path: "documents", component: DocumentsPage },

@@ -17,7 +17,7 @@ import { IconComponent } from "../icon/icon.component";
       </a>
       <div class="topbar-copy">
         <h1>Welcome back, {{ firstName() }}</h1>
-        <p>Here is where your visa application stands today.</p>
+        <p>Choose a country, then start the visa you want.</p>
       </div>
       <div class="bell-wrap">
         <button class="bell" type="button" aria-label="Notifications" [attr.aria-expanded]="open()" (click)="toggle()">

@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import { AppointmentView, ApplicationView, DashboardPayload, DocumentSummary, DocumentView, PublicUser, UpdateView } from "./models";
+import { AppointmentView, ApplicationView, CountryOffer, DashboardPayload, DocumentSummary, DocumentView, PublicUser, UpdateView } from "./models";
 
 @Injectable({ providedIn: "root" })
 export class DashboardService {
@@ -24,6 +24,14 @@ export class DashboardService {
 
   applications() {
     return this.http.get<{ applications: ApplicationView[] }>("/api/applications");
+  }
+
+  countries() {
+    return this.http.get<{ countries: CountryOffer[] }>("/api/countries");
+  }
+
+  startApplication(countryId: string, routeId: string) {
+    return this.http.post<{ application: ApplicationView; created: boolean }>("/api/applications", { countryId, routeId });
   }
 
   application(id: string) {

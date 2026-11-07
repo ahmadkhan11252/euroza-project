@@ -27,6 +27,7 @@ export const DOCUMENT_STATUS_LABELS = {
 };
 
 export function applicationTitle(application) {
+  if (application.routeLabel) return `${application.routeLabel} — ${application.country}`;
   const visa = VISA_LABELS[application.visaType] || "Visa";
   const program = application.programName ? ` (${application.programName})` : "";
   return `${visa} — ${application.country}${program}`;

@@ -49,7 +49,10 @@ export async function seed() {
     user: applicant._id,
     visaType: "student",
     country: "Italy",
-    programName: "Scholarship",
+    countryId: "italy",
+    routeId: "study",
+    routeLabel: "Student visa",
+    programName: "",
     currentStep: 3,
     status: "in_progress",
     nextStepText: "Upload the bank statement and passport photos, then confirm the interview preparation session."

@@ -1,57 +1,47 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
+import { RouterLink } from "@angular/router";
+import { forkJoin } from "rxjs";
 import { DashboardService } from "../../core/dashboard.service";
-import { DashboardPayload } from "../../core/models";
-import { ApplicationCardComponent } from "../../components/application-card/application-card.component";
-import { AppointmentCardComponent } from "../../components/appointment-card/appointment-card.component";
-import { DocumentsCardComponent } from "../../components/documents-card/documents-card.component";
-import { UpdatesCardComponent } from "../../components/updates-card/updates-card.component";
+import { ApplicationView, CountryOffer } from "../../core/models";
 
 @Component({
   selector: "app-dashboard-page",
   standalone: true,
-  imports: [ApplicationCardComponent, AppointmentCardComponent, DocumentsCardComponent, UpdatesCardComponent],
+  imports: [RouterLink],
   template: `
     @if (loading()) {
-      <section class="grid-2" aria-hidden="true">
-        <article class="card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-block"></div></article>
-        <article class="card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></article>
-      </section>
-      <section class="grid-2">
-        <article class="card"><div class="skeleton skeleton-block"></div></article>
-        <article class="card"><div class="skeleton skeleton-block"></div></article>
-      </section>
+      <div class="country-board" aria-hidden="true">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="skeleton skeleton-block"></div>
+        }
+      </div>
     } @else if (error()) {
       <article class="card error-card">
-        <h2>The dashboard did not load</h2>
+        <h2>The countries did not load</h2>
         <p class="muted">{{ error() }}</p>
         <button class="btn" type="button" (click)="load()">Try again</button>
       </article>
-    } @else if (data()) {
-      <section class="grid-2">
-        @if (data()!.currentApplication) {
-          <app-application-card [application]="data()!.currentApplication!" />
-        } @else {
-          <article class="card">
-            <p class="label">Current application</p>
-            <h2>No application on file yet</h2>
-            <p class="muted">When a visa file is opened for this account, the steps will show here.</p>
-          </article>
-        }
-        @if (data()!.nextAppointment) {
-          <app-appointment-card [appointment]="data()!.nextAppointment!" />
-        } @else {
-          <article class="card">
-            <p class="label">Next appointment</p>
-            <h2>Nothing booked</h2>
-            <p class="muted">Your consultant will add the next session here.</p>
-          </article>
-        }
+    } @else {
+      <section>
+        <p class="label">Countries</p>
+        <h2 class="desk-title">Where do you want to go?</h2>
+        <p class="muted">Open a country to see the visas Euroza can explain. Starting a file is your record with the team. Euroza does not decide the visa.</p>
       </section>
-      <section class="grid-2 grid-fill">
-        <app-documents-card [summary]="data()!.documents" />
-        <app-updates-card [updates]="data()!.updates" />
-      </section>
+      <div class="country-board">
+        @for (country of countries(); track country.id) {
+          <a class="country-tile" [routerLink]="['/dashboard', country.id]">
+            <img [src]="country.image" [alt]="country.imageAlt">
+            <span>
+              <strong>{{ country.flag }} {{ country.name }}</strong>
+              <small>{{ country.summary }}</small>
+              @if (count(country.id)) {
+                <em>{{ count(country.id) }} started</em>
+              }
+            </span>
+          </a>
+        }
+      </div>
     }
   `
 })
@@ -59,18 +49,27 @@ export class DashboardPage {
   private readonly api = inject(DashboardService);
   readonly loading = signal(true);
   readonly error = signal("");
-  readonly data = signal<DashboardPayload | null>(null);
+  readonly countries = signal<CountryOffer[]>([]);
+  readonly applications = signal<ApplicationView[]>([]);
 
   constructor() {
     this.load();
   }
 
+  count(countryId: string): number {
+    return this.applications().filter((item) => item.countryId === countryId).length;
+  }
+
   load(): void {
     this.loading.set(true);
     this.error.set("");
-    this.api.dashboard().subscribe({
-      next: (payload) => {
-        this.data.set(payload);
+    forkJoin({
+      countries: this.api.countries(),
+      applications: this.api.applications()
+    }).subscribe({
+      next: (response) => {
+        this.countries.set(response.countries.countries);
+        this.applications.set(response.applications.applications);
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
