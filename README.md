@@ -4,13 +4,37 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-From this folder:
+The public site is static. From this folder:
 
 ```bash
 python3 -m http.server 8741
 ```
 
 Open http://127.0.0.1:8741
+
+## Case dashboard
+
+The signed-in case dashboard is an Angular app with an Express and MongoDB API. It uses the same Euroza colours as `theme.css`. The browser-only account on `dashboard.html` is separate: that file stays on this device and does not call the API.
+
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm start
+```
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+npm start
+```
+
+The API listens on port 8742. The dashboard listens on port 4317. Leave `MONGO_URI` empty in `server/.env` to use the local database folder `server/.mongo`. Set `MONGO_URI` when you already have MongoDB.
+
+Sample applicant: `amina.rahman@euroza.example` / `Euroza-demo-2026`. The seeded file is a student visa for Italy (Scholarship), at step 3.
 
 ## What is included
 
