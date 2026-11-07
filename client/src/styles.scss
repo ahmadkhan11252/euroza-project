@@ -658,4 +658,23 @@ button, input { font: inherit; }
   }
 
   .bottom-nav a.is-active { color: var(--color-primary); background: transparent; }
+
+  .shell.shell-focus { padding-bottom: 0; }
+  .shell.shell-focus .content { margin-top: 0; padding: 20px 16px 40px; }
 }
+
+.shell.shell-focus {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-page);
+}
+
+.shell.shell-focus .content {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+.back-row { margin: 0; }
+
+.back-row .btn { min-width: 120px; }

@@ -742,7 +742,7 @@
           escapeHtml(country.name) + "</h3><p>" + escapeHtml(country.authority) + '</p><div class="permit-actions">' + buttons + "</div></article>";
       }
 
-      dashboardRoot.innerHTML = '<div class="container"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
+      dashboardRoot.innerHTML = '<div class="container"><div id="country-focus" class="country-focus" hidden></div><div id="dash-home"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
         '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
         '<p class="detail-copy">This dashboard is yours. Euroza’s work visas are driving, warehouse, labour, and construction, and only for the countries that offer them. A student visa is the second route. Each file you start gets a number and a status you set. Euroza does not decide the visa.</p></div>' +
         '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
@@ -778,7 +778,7 @@
           return '<article class="dash-message"><strong>' + escapeHtml(item.subject) + '</strong><span>' + escapeHtml(whenText) +
             '</span><pre>' + escapeHtml(item.body) + '</pre></article>';
         }).join("") : '<p class="detail-copy">When you prepare an email while you are signed in, a copy appears here. Euroza still does not send or store it on a server.</p>') +
-        '</section></div>';
+        '</section></div></div>';
 
       document.getElementById("log-out").addEventListener("click", function () {
         localStorage.removeItem(SESSION_KEY);
@@ -807,40 +807,69 @@
           var parts = button.getAttribute("data-start-app").split("|");
           var created = openApplication(currentUser(), parts[0], parts[1], "");
           if (!created) return;
-          location.hash = "app-" + created.number;
+          location.hash = "country-" + parts[0];
           location.reload();
         });
       }
 
       function showCountry(id) {
         var country = findCountry(id);
-        var desk = document.getElementById("country-desk");
-        if (!country || !desk) return;
-        dashboardRoot.querySelectorAll("[data-pick-country]").forEach(function (button) {
-          var on = button.getAttribute("data-pick-country") === id;
-          button.classList.toggle("is-picked", on);
-          button.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        desk.hidden = false;
-        desk.innerHTML = '<h2>' + escapeHtml(country.name) + '</h2><p class="detail-copy">Choose a visa to start. If you already started it, the number is shown here.</p><div class="permit-actions">' +
-          countryRoutes(country).map(function (route) {
+        var focus = document.getElementById("country-focus");
+        var home = document.getElementById("dash-home");
+        if (!country || !focus || !home) return;
+        var mine = (currentUser().applications || []).filter(function (app) { return app.countryId === country.id; });
+        var started = {};
+        mine.forEach(function (app) { started[app.route] = app; });
+        var remaining = countryRoutes(country).filter(function (route) { return !started[route.id]; });
+        home.hidden = true;
+        focus.hidden = false;
+        focus.innerHTML = '<button type="button" class="btn btn-light" id="country-back">Back</button>' +
+          '<article class="country-focus-hero"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt || country.name) + '"><div><p class="eyebrow">' +
+          escapeHtml(country.capital || "") + "</p><h1>" + (country.flag ? escapeHtml(country.flag) + " " : "") + escapeHtml(country.name) +
+          "</h1><p>" + escapeHtml(country.salaryNote || country.authority || "") + "</p></div></article>" +
+          "<section><h2>Applications for " + escapeHtml(country.name) + "</h2><p class=\"detail-copy\">Only this country is open. Euroza does not decide the visa.</p>" +
+          (mine.length ? '<div class="app-list">' + mine.map(applicationRow).join("") + "</div>" : "<p class=\"detail-copy\">You have not started a file for " + escapeHtml(country.name) + " yet.</p>") +
+          "</section>" +
+          (remaining.length ? "<section><h2>Visas you can open</h2><div class=\"permit-actions\">" +
+          remaining.map(function (route) {
             var note = route.id === "study" ? '<p class="permit-next">Second priority</p>' : "";
-            var existing = findApplication(currentUser(), country.id, route.id);
-            if (existing) {
-              return note + '<a class="permit-state" href="#app-' + escapeHtml(existing.number) + '"><b>' + escapeHtml(route.title) +
-                "</b><span>" + escapeHtml(existing.number) + " · " + escapeHtml(statusLabel(existing.status)) + "</span></a>";
-            }
             return note + '<button type="button" data-start-app="' + escapeHtml(country.id) + "|" + escapeHtml(route.id) + '"><b>' +
               escapeHtml(route.title) + "</b><span>Start application</span></button>";
-          }).join("") + "</div>";
-        desk.querySelectorAll("[data-start-app]").forEach(bindStart);
+          }).join("") + "</div></section>" : "");
+        document.getElementById("country-back").addEventListener("click", function () {
+          history.replaceState(null, "", location.pathname + location.search);
+          focus.hidden = true;
+          home.hidden = false;
+          window.scrollTo(0, 0);
+        });
+        focus.querySelectorAll("[data-start-app]").forEach(bindStart);
+        focus.querySelectorAll("[data-app-status]").forEach(function (select) {
+          select.addEventListener("change", function () {
+            var number = select.getAttribute("data-app-status");
+            var fresh = currentUser();
+            (fresh.applications || []).forEach(function (app) {
+              if (app.number === number) {
+                app.status = select.value;
+                app.updatedAt = new Date().toISOString();
+              }
+            });
+            saveUser(fresh);
+            location.hash = "country-" + country.id;
+            location.reload();
+          });
+        });
+        window.scrollTo(0, 0);
       }
 
       dashboardRoot.querySelectorAll("[data-pick-country]").forEach(function (button) {
         button.addEventListener("click", function () {
-          showCountry(button.getAttribute("data-pick-country"));
+          var id = button.getAttribute("data-pick-country");
+          location.hash = "country-" + id;
+          showCountry(id);
         });
       });
+      var openedCountry = (location.hash || "").match(/^#country-([a-z]+)$/);
+      if (openedCountry) showCountry(openedCountry[1]);
 
       dashboardRoot.querySelectorAll("[data-app-status]").forEach(function (select) {
         select.addEventListener("change", function () {
