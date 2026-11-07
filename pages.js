@@ -128,7 +128,9 @@
       '<a class="btn btn-light" href="dashboard.html">Open applications</a><a class="text-link" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
       '<div class="glance">' + facts.map(function (fact) {
         return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
-      }).join("") + '</div>' +
+      }).join("") +
+      '<article><span>Email</span><strong><a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a></strong></article>' +
+      '<article><span>Phone</span><strong><a href="tel:+393280496165">+39 328 049 6165</a></strong></article></div>' +
       '<div class="route-grid">' + routeCards(country) + '</div>' +
       '<div class="detail-split"><section><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
       country.costs.map(function (row) {
@@ -307,7 +309,7 @@
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
       escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
       escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +
-      escapeHtml(job.flight) + '</strong></article><article><span>Work permit</span><strong>Decided by ' + escapeHtml(country.authority) + '</strong></article><article><span>Status</span><strong>Sample listing</strong></article></div>' +
+      escapeHtml(job.flight) + '</strong></article><article><span>Work permit</span><strong>Decided by ' + escapeHtml(country.authority) + '</strong></article><article><span>Status</span><strong>Sample listing</strong></article><article><span>Email</span><strong><a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a></strong></article><article><span>Phone</span><strong><a href="tel:+393280496165">+39 328 049 6165</a></strong></article></div>' +
       '<div class="detail-split"><section><h2>What the work involves</h2><ul class="check-list">' + job.duties.map(function (duty) {
         return '<li>' + escapeHtml(duty) + '</li>';
       }).join("") + '</ul><p class="detail-copy"><a class="text-link" href="country.html?id=' + encodeURIComponent(country.id) + '">Read the ' +

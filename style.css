@@ -273,7 +273,8 @@ footer{padding-bottom:84px}
 .glance{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 34px}
 .glance article{background:#fff;border:1px solid #e7edf6;border-radius:12px;padding:14px}
 .glance span{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5c6574;margin-bottom:6px}
-.glance strong{display:block;font-size:14px;line-height:1.45;color:#172b63}
+.glance strong{display:block;font-size:14px;line-height:1.45;color:#172b63;overflow-wrap:anywhere}
+.glance strong a{color:inherit}
 .detail-split{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:34px}
 .detail-split h2,.related-title{font:800 26px/1.2 Manrope,sans-serif;color:#172b63;margin:0 0 12px}
 .cost-list div{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid #e7edf6}
