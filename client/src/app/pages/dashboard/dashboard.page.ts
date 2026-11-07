@@ -4,11 +4,12 @@ import { RouterLink } from "@angular/router";
 import { forkJoin } from "rxjs";
 import { DashboardService } from "../../core/dashboard.service";
 import { ApplicationView, CountryOffer } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-dashboard-page",
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RevealDirective],
   template: `
     @if (loading()) {
       <div class="country-board" aria-hidden="true">
@@ -23,12 +24,12 @@ import { ApplicationView, CountryOffer } from "../../core/models";
         <button class="btn" type="button" (click)="load()">Try again</button>
       </article>
     } @else {
-      <section>
+      <section appReveal="fade" [revealOnLoad]="true">
         <p class="label">Countries</p>
         <h2 class="desk-title">Where do you want to go?</h2>
         <p class="muted">Open a country to see the visas Euroza can explain. Starting a file is your record with the team. Euroza does not decide the visa.</p>
       </section>
-      <div class="country-board">
+      <div class="country-board" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
         @for (country of countries(); track country.id) {
           <a class="country-tile" [routerLink]="['/dashboard', country.id]">
             <img [src]="country.image" [alt]="country.imageAlt">

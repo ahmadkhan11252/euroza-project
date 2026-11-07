@@ -2,12 +2,14 @@ import { Component, inject, signal } from "@angular/core";
 import { DocumentsCardComponent } from "../../components/documents-card/documents-card.component";
 import { DashboardService } from "../../core/dashboard.service";
 import { DocumentSummary, DocumentView } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-documents-page",
   standalone: true,
-  imports: [DocumentsCardComponent],
+  imports: [DocumentsCardComponent, RevealDirective],
   template: `
+    <div class="reveal-contents" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
     @if (loading()) {
       <article class="card"><div class="skeleton skeleton-block"></div></article>
     } @else if (error()) {
@@ -30,6 +32,7 @@ import { DocumentSummary, DocumentView } from "../../core/models";
         @if (note()) { <p class="fine">{{ note() }}</p> }
       </article>
     }
+    </div>
   `
 })
 export class DocumentsPage {

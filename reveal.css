@@ -1,0 +1,103 @@
+/* Scroll reveal. Motion only: opacity and transform.
+   Hidden styles are added in the browser after the reveal code runs.
+   Without JavaScript, without IntersectionObserver, or with reduced motion,
+   nothing in this file hides content. */
+
+:root {
+  --reveal-duration: 700ms;
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-distance: 32px;
+  --reveal-shift: 40px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --reveal-distance: 20px;
+    --reveal-shift: 20px;
+  }
+}
+
+.reveal-hide {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+  transition-property: opacity, transform;
+  transition-duration: var(--reveal-duration);
+  transition-timing-function: var(--reveal-ease);
+  transition-delay: calc(var(--reveal-delay, 0ms) + min(calc(var(--i, 0) * 90ms), 600ms));
+  will-change: opacity, transform;
+}
+
+.reveal-hide[data-reveal="left"] { transform: translateX(calc(var(--reveal-shift) * -1)); }
+.reveal-hide[data-reveal="right"] { transform: translateX(var(--reveal-shift)); }
+.reveal-hide[data-reveal="zoom"] { transform: scale(0.96); }
+.reveal-hide[data-reveal="fade"] { transform: none; }
+
+.reveal-show {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-settled { will-change: auto; }
+
+.reveal-contents { display: contents; }
+
+.site-header {
+  transition: box-shadow 300ms ease;
+}
+
+html body:has(.site-backdrop) .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.site-header.is-scrolled,
+html[data-theme="navy"] .site-header.is-scrolled,
+body.theme-aesthetic .site-header.is-scrolled { box-shadow: var(--shadow-card); }
+
+@keyframes euroza-rise {
+  from { opacity: 0; transform: translateY(var(--reveal-distance)); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-copy > h1,
+.works-hero h1,
+.jobs-hero-copy h1,
+.detail-hero .detail-title {
+  animation: euroza-rise var(--reveal-duration) var(--reveal-ease) both;
+}
+
+.hero-copy > .lead,
+.works-hero > div > p,
+.jobs-hero-lead,
+.detail-hero .detail-copy {
+  animation: euroza-rise var(--reveal-duration) var(--reveal-ease) 120ms both;
+}
+
+.hero-copy > .hero-buttons,
+.detail-hero .hero-buttons,
+.jobs-hero-copy .hero-pills {
+  animation: euroza-rise var(--reveal-duration) var(--reveal-ease) 240ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-hide,
+  .reveal-show,
+  .hero-copy > h1,
+  .hero-copy > .lead,
+  .hero-copy > .hero-buttons,
+  .works-hero h1,
+  .works-hero > div > p,
+  .jobs-hero-copy h1,
+  .jobs-hero-lead,
+  .jobs-hero-copy .hero-pills,
+  .detail-hero .detail-title,
+  .detail-hero .detail-copy,
+  .detail-hero .hero-buttons {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}

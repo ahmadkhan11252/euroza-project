@@ -1,12 +1,14 @@
 import { Component, inject, signal } from "@angular/core";
 import { DashboardService } from "../../core/dashboard.service";
 import { PublicUser } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-profile-page",
   standalone: true,
+  imports: [RevealDirective],
   template: `
-    <article class="card">
+    <article class="card" appReveal="fade" [revealOnLoad]="true">
       <p class="label">Profile</p>
       @if (loading()) {
         <div class="skeleton skeleton-title"></div>

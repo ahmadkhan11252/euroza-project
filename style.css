@@ -1,4 +1,5 @@
 @import url("theme.css");
+@import url("reveal.css");
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:"DM Sans",sans-serif;color:#17264b;background:#fff;line-height:1.6}
@@ -910,16 +911,10 @@ body.theme-aesthetic .stats-strip .stats-note{color:#d7e0f2}
 .works-ico svg{width:20px;height:20px}
 .works-step h2{font:800 28px/1.2 Manrope,sans-serif;color:var(--color-heading);margin:0 0 12px}
 .works-step>div>p{font-size:15px;color:var(--color-muted);line-height:1.6;margin:0 0 16px}
-.works-wait{opacity:0;transform:translateY(18px)}
-.works-in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
 body[data-page="how"] .main-nav a[aria-current="page"]{
   background:var(--color-info-bg);color:var(--color-heading);border-radius:999px;
   padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;
   box-shadow:inset 0 -2px 0 var(--color-accent)
-}
-@media (prefers-reduced-motion:reduce){
-  .works-wait{opacity:1;transform:none}
-  .works-in{transition:none}
 }
 .works-box{background:var(--color-page);border:1px solid var(--color-border);border-radius:18px;padding:16px 18px 8px}
 .works-box>p{font:800 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--color-heading);margin:0 0 4px}

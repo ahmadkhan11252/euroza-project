@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { forkJoin, of, switchMap } from "rxjs";
 import { DashboardService } from "../../core/dashboard.service";
 import { ApplicationView, CountryOffer, toneFor } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-country-desk",
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RevealDirective],
   template: `
     <p class="back-row"><a class="btn btn-ghost" routerLink="/dashboard">Back</a></p>
     @if (loading()) {
@@ -19,7 +20,7 @@ import { ApplicationView, CountryOffer, toneFor } from "../../core/models";
         <a class="btn" routerLink="/dashboard">Back</a>
       </article>
     } @else if (country()) {
-      <article class="country-hero">
+      <article class="country-hero" appReveal="fade" [revealOnLoad]="true">
         <img [src]="country()!.image" [alt]="country()!.imageAlt">
         <div>
           <p class="label">{{ country()!.capital }}</p>
@@ -27,7 +28,7 @@ import { ApplicationView, CountryOffer, toneFor } from "../../core/models";
           <p>{{ country()!.summary }}</p>
         </div>
       </article>
-      <section class="stack">
+      <section class="stack" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
         <div>
           <p class="label">Applications</p>
           <h2 class="desk-title">Your files for {{ country()!.name }}</h2>
@@ -58,7 +59,7 @@ import { ApplicationView, CountryOffer, toneFor } from "../../core/models";
         }
       </section>
       @if (openRoutes().length) {
-        <section class="stack">
+        <section class="stack" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
           <div>
             <p class="label">Start</p>
             <h2 class="desk-title">Visas you can open</h2>

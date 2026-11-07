@@ -941,4 +941,219 @@
     if (enquiryEmail && !enquiryEmail.value) enquiryEmail.value = signedIn.email;
     if (enquiryPhone && !enquiryPhone.value && signedIn.phone) enquiryPhone.value = signedIn.phone;
   }
+
+  var header = document.querySelector(".site-header");
+  function paintHeader() {
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 8);
+  }
+  paintHeader();
+  window.addEventListener("scroll", paintHeader, { passive: true });
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canReveal = !reduceMotion && "IntersectionObserver" in window;
+  if (!canReveal) return;
+
+  var observed = new Set();
+  var groups = new WeakMap();
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var target = entry.target;
+      revealObserver.unobserve(target);
+      observed.delete(target);
+      var reveal = target._eurozaReveal;
+      if (reveal) reveal();
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -10% 0px" });
+
+  function watch(element, reveal) {
+    element._eurozaReveal = reveal;
+    observed.add(element);
+    revealObserver.observe(element);
+  }
+
+  function forgetTree(node) {
+    if (!node || node.nodeType !== 1) return;
+    if (observed.has(node)) {
+      revealObserver.unobserve(node);
+      observed.delete(node);
+    }
+    Array.prototype.forEach.call(node.children || [], forgetTree);
+  }
+
+  function blocked(element) {
+    return Boolean(element.closest("header, footer, .hero-cover, .listing-bar, .theme-switch, .whatsapp, .skip-link"));
+  }
+
+  function kids(parent) {
+    return Array.prototype.filter.call(parent.children, function (node) { return node.nodeType === 1; });
+  }
+
+  function slot(index) {
+    return window.matchMedia("(max-width: 900px)").matches ? Math.min(index, 5) : index;
+  }
+
+  function onDashboard(element) {
+    return Boolean(element.closest(".dash-page"));
+  }
+
+  function settle(element) {
+    function done(event) {
+      if (event.target !== element) return;
+      if (event.propertyName !== "opacity" && event.propertyName !== "transform") return;
+      element.classList.add("reveal-settled");
+      element.removeEventListener("transitionend", done);
+    }
+    element.addEventListener("transitionend", done);
+  }
+
+  function startCount(element) {
+    if (!element || element.dataset.counted || !element.dataset.count) return;
+    element.dataset.counted = "1";
+    var target = parseInt(element.dataset.count, 10);
+    var suffix = element.dataset.suffix || "";
+    var duration = 1600;
+    var started = performance.now();
+    function frame(now) {
+      var progress = Math.min(1, (now - started) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = String(Math.round(target * eased)) + suffix;
+      if (progress < 1) requestAnimationFrame(frame);
+      else element.textContent = String(target) + suffix;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function show(element) {
+    if (!element || element.classList.contains("reveal-show")) return;
+    element.classList.add("reveal-show");
+    settle(element);
+    if (element.dataset.count) startCount(element);
+    element.querySelectorAll("[data-count]").forEach(startCount);
+  }
+
+  function showSoon(elements) {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { elements.forEach(show); });
+    });
+  }
+
+  function prepare(element, variant, index) {
+    if (!element || element.dataset.revealBound || blocked(element)) return false;
+    element.dataset.revealBound = "1";
+    element.dataset.reveal = variant;
+    element.style.setProperty("--i", String(index));
+    element.style.setProperty("--reveal-delay", "0ms");
+    element.classList.add("reveal-hide");
+    return true;
+  }
+
+  function arm(element, variant) {
+    if (!element || element.dataset.revealBound || blocked(element)) return;
+    var parent = element.parentElement;
+    while (parent) {
+      if (parent.dataset && parent.dataset.revealBound) return;
+      parent = parent.parentElement;
+    }
+    if (!prepare(element, variant, 0)) return;
+    if (onDashboard(element)) showSoon([element]);
+    else watch(element, function () { show(element); });
+  }
+
+  function armGroup(parent, variant) {
+    if (!parent || blocked(parent)) return;
+    var state = groups.get(parent);
+    if (!state) {
+      state = { variant: variant, onLoad: onDashboard(parent), revealed: false };
+      groups.set(parent, state);
+      if (!state.onLoad) {
+        watch(parent, function () {
+          state.revealed = true;
+          kids(parent).forEach(show);
+        });
+      }
+    }
+    var fresh = [];
+    kids(parent).forEach(function (child, index) {
+      if (prepare(child, state.variant, slot(index))) fresh.push(child);
+    });
+    if (fresh.length && (state.onLoad || state.revealed)) showSoon(fresh);
+  }
+
+  function markCounts(root) {
+    root.querySelectorAll(".stats-strip .stats-grid strong").forEach(function (element) {
+      if (element.dataset.count) return;
+      var match = (element.textContent || "").trim().match(/^(\d+)([+%]?)$/);
+      if (!match) return;
+      element.dataset.count = match[1];
+      element.dataset.suffix = match[2] || "";
+    });
+  }
+
+  function scan(root) {
+    markCounts(root);
+    [
+      [".country-grid", "up"],
+      [".job-grid", "up"],
+      [".listing-grid", "up"],
+      [".category-grid", "up"],
+      [".benefit-grid", "up"],
+      [".faq-list", "up"],
+      [".process-list", "up"],
+      [".info-grid", "up"],
+      [".safety-art", "up"],
+      [".testimonial-grid", "up"],
+      [".glance", "fade"],
+      [".route-grid", "up"],
+      [".stats-grid", "up"],
+      [".lifestyle-grid", "zoom"],
+      [".works-line", "up"],
+      [".dash-list", "fade"],
+      [".salary-bars", "up"],
+      [".cost-list", "fade"],
+      [".contact-scenes", "zoom"],
+      [".about-mosaic", "zoom"],
+      [".req-list", "up"]
+    ].forEach(function (pair) {
+      root.querySelectorAll(pair[0]).forEach(function (parent) { armGroup(parent, pair[1]); });
+    });
+    root.querySelectorAll(".works-step figure, .salary-photo, .detail-hero .shot, .trust-images img").forEach(function (photo) {
+      arm(photo, "zoom");
+    });
+    root.querySelectorAll(".works-step").forEach(function (step, index) {
+      arm(step, index % 2 === 0 ? "left" : "right");
+    });
+    root.querySelectorAll(".split, .contact-layout, .detail-split").forEach(function (row) {
+      kids(row).forEach(function (column, index) {
+        arm(column, index % 2 === 0 ? "left" : "right");
+      });
+    });
+    root.querySelectorAll(".section-heading, .process-copy, .payment-card, .payment-inner > .eyebrow, .payment-inner > h2, .payment-inner > p, .final-cta .container, .works-cta .container, .works-timeline h2, .works-lead, .related-title").forEach(function (block) {
+      arm(block, "up");
+    });
+  }
+
+  var queued = false;
+  new MutationObserver(function (mutations) {
+    var structural = false;
+    mutations.forEach(function (mutation) {
+      Array.prototype.forEach.call(mutation.removedNodes, function (node) {
+        if (node.nodeType === 1) {
+          structural = true;
+          forgetTree(node);
+        }
+      });
+      Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+        if (node.nodeType === 1) structural = true;
+      });
+    });
+    if (!structural || queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      scan(document);
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+  scan(document);
 })();

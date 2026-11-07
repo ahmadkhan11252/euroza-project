@@ -1,10 +1,12 @@
 import { Component, inject, signal } from "@angular/core";
 import { DashboardService } from "../../core/dashboard.service";
 import { UpdateView } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-messages-page",
   standalone: true,
+  imports: [RevealDirective],
   template: `
     <article class="card">
       <p class="label">Messages</p>
@@ -15,7 +17,7 @@ import { UpdateView } from "../../core/models";
       } @else if (error()) {
         <p class="form-error">{{ error() }}</p>
       } @else {
-        <ul class="update-list">
+        <ul class="update-list" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
           @for (item of items(); track item.id) {
             <li>
               <strong>{{ item.title }}</strong>

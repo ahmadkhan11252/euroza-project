@@ -55,6 +55,7 @@
             ],
             "styles": [
               "../theme.css",
+              "../reveal.css",
               "src/styles.scss"
             ],
             "scripts": []
@@ -120,6 +121,7 @@
             ],
             "styles": [
               "../theme.css",
+              "../reveal.css",
               "src/styles.scss"
             ],
             "scripts": []

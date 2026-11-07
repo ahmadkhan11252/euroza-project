@@ -2,12 +2,14 @@ import { Component, inject, signal } from "@angular/core";
 import { AppointmentCardComponent } from "../../components/appointment-card/appointment-card.component";
 import { DashboardService } from "../../core/dashboard.service";
 import { AppointmentView } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-appointments-page",
   standalone: true,
-  imports: [AppointmentCardComponent],
+  imports: [AppointmentCardComponent, RevealDirective],
   template: `
+    <div class="reveal-contents" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
     @if (loading()) {
       <article class="card"><div class="skeleton skeleton-block"></div></article>
     } @else if (error()) {
@@ -19,6 +21,7 @@ import { AppointmentView } from "../../core/models";
         <app-appointment-card [appointment]="item" />
       }
     }
+    </div>
   `
 })
 export class AppointmentsPage {

@@ -2,13 +2,14 @@ import { Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { DashboardService } from "../../core/dashboard.service";
 import { ApplicationView, toneFor } from "../../core/models";
+import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
   selector: "app-applications-page",
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RevealDirective],
   template: `
-    <section class="stack">
+    <section class="stack" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
       <article class="card">
         <p class="label">My applications</p>
         <h2>Visa files on this account</h2>
