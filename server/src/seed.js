@@ -7,12 +7,19 @@ import { DocumentFile } from "./models/Document.js";
 import { Appointment } from "./models/Appointment.js";
 import { Update } from "./models/Update.js";
 
-export const DEMO_PASSWORD = "Euroza-demo-2026";
 export const APPLICANT_EMAIL = "amina.rahman@euroza.example";
 export const CONSULTANT_EMAIL = "giulia.rossi@euroza.example";
 
+function seedPassword() {
+  const value = process.env.SEED_PASSWORD || "";
+  if (value.length < 8) {
+    throw new Error("Set SEED_PASSWORD in the environment before seeding.");
+  }
+  return value;
+}
+
 export async function seed() {
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const passwordHash = await bcrypt.hash(seedPassword(), 10);
 
   const consultant = await User.findOneAndUpdate(
     { email: CONSULTANT_EMAIL },

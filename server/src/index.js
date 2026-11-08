@@ -10,9 +10,9 @@ if (!process.env.JWT_SECRET) {
 }
 
 await connectDatabase();
-if ((await User.countDocuments()) === 0) {
+if ((await User.countDocuments()) === 0 && process.env.SEED_PASSWORD) {
   await seed();
-  console.log("Seeded the demo applicant and consultant.");
+  console.log("Seeded the sample applicant and consultant.");
 }
 
 const port = Number(process.env.PORT || 8742);

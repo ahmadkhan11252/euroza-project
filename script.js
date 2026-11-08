@@ -99,7 +99,17 @@
   function readAccounts() {
     try {
       var saved = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
-      return saved && typeof saved === "object" ? saved : {};
+      if (!saved || typeof saved !== "object") return {};
+      var changed = false;
+      Object.keys(saved).forEach(function (email) {
+        var account = saved[email];
+        if (account && Object.prototype.hasOwnProperty.call(account, "password")) {
+          delete account.password;
+          changed = true;
+        }
+      });
+      if (changed) localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved));
+      return saved;
     } catch (error) {
       return {};
     }
@@ -293,14 +303,13 @@
       event.preventDefault();
       var data = new FormData(loginForm);
       var email = String(data.get("email") || "").trim().toLowerCase();
-      var password = String(data.get("password") || "");
-      if (!emailPattern.test(email) || password.length < 8) {
-        loginNote.textContent = "Enter a valid email and a password of at least 8 characters.";
+      if (!emailPattern.test(email)) {
+        loginNote.textContent = "Enter the email you used on this device.";
         return;
       }
       var account = readAccounts()[email];
-      if (!account || account.password !== password) {
-        loginNote.textContent = "That email and password do not match an account on this device.";
+      if (!account) {
+        loginNote.textContent = "No account with that email is saved on this device. Create one first.";
         return;
       }
       localStorage.setItem(SESSION_KEY, email);
@@ -327,15 +336,9 @@
       var lastName = String(data.get("last_name") || "").trim();
       var email = String(data.get("email") || "").trim().toLowerCase();
       var phone = String(data.get("phone") || "").trim();
-      var password = String(data.get("password") || "");
-      var confirm = String(data.get("password_confirmation") || "");
       var phoneDigits = phone.replace(/\D/g, "");
       if (!firstName || !lastName || !emailPattern.test(email)) {
         registerNote.textContent = "Add your first name, last name, and a valid email.";
-        return;
-      }
-      if (password.length < 8 || password !== confirm) {
-        registerNote.textContent = "Use a password of at least 8 characters, and type it the same way twice.";
         return;
       }
       if (phone && phoneDigits.length < 6) {
@@ -351,7 +354,6 @@
         lastName: lastName,
         email: email,
         phone: phone,
-        password: password,
         savedRoles: [],
         documents: { passport: false, cv: false, certificates: false, photo: false },
         enquiries: [],

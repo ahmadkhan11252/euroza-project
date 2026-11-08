@@ -29,7 +29,6 @@ import { DashboardService } from "../../core/dashboard.service";
         </label>
         @if (error()) { <p class="form-error">{{ error() }}</p> }
         <button class="btn btn-block" type="submit" [disabled]="busy()">{{ busy() ? "Signing in…" : "Log in" }}</button>
-        <p class="demo">Sample sign-in: amina.rahman&#64;euroza.example<br>Password: Euroza-demo-2026</p>
         <a class="text-link" routerLink="/register">Create an account</a>
       </form>
     </main>
@@ -39,7 +38,7 @@ export class LoginPage {
   private readonly api = inject(DashboardService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  email = "amina.rahman@euroza.example";
+  email = "";
   password = "";
   readonly busy = signal(false);
   readonly error = signal("");
