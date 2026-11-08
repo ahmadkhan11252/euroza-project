@@ -11,7 +11,7 @@ import { RevealDirective } from "../../motion/reveal.directive";
     <article class="card">
       <p class="label">Messages</p>
       <h2>Updates from your consultant</h2>
-      <p class="muted">Writing here does not book a visa or a job. Ask the team by email at info.eurozaglobal&#64;gmail.com or by phone on +39 328 049 6165.</p>
+      <p class="muted">Writing here does not book a visa or a job. Ask the team by email at info.eurozaglobal&#64;gmail.com, by phone on +39 328 049 6165, or at the office in Via Vicolo Moia, Iseo BS, Italy. TikTok: tiktok.com/@euroza1.</p>
       @if (loading()) {
         <div class="skeleton skeleton-block"></div>
       } @else if (error()) {

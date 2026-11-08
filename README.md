@@ -1,6 +1,6 @@
 # Euroza
 
-Euroza is a European recruitment and consultancy site. The site is static HTML, CSS, and JavaScript. Job cards, salaries, and testimonials are sample content. The phone, email, and WhatsApp link are the client's.
+Euroza is a European recruitment and consultancy site. The site is static HTML, CSS, and JavaScript. Job cards, salaries, and testimonials are sample content. The phone, email, WhatsApp link, office address, and TikTok account are the client's. Office: Via Vicolo Moia, Iseo BS, Italy. TikTok: https://www.tiktok.com/@euroza1.
 
 ## Run locally
 
