@@ -170,8 +170,9 @@ footer{background:#172958;color:#fff;padding:55px 0 20px}
 .footer-grid h4{font:800 12px Manrope;margin-bottom:15px;color:#fff}
 .footer-grid>div:not(:first-child){display:flex;flex-direction:column;gap:10px}
 .footer-grid>div>a,.footer-grid>div>span{font-size:10px;color:#bdc8df}
-.socials{display:flex;gap:8px}
-.socials a{width:27px;height:27px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;font-size:10px}
+.socials{display:flex;gap:8px;margin-top:14px}
+.socials a{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;color:#fff}
+.socials svg{width:18px;height:18px}
 .footer-bottom{border-top:1px solid #ffffff25;margin-top:40px;padding-top:17px;display:flex;justify-content:space-between;color:#aebbd5;font-size:9px}
 .whatsapp{position:fixed;right:20px;bottom:20px;width:42px;height:42px;background:#1fbd79;color:white;border-radius:50%;display:grid;place-items:center;font-size:21px;box-shadow:0 5px 15px #0b633b45;z-index:30}
 @media(max-width:900px){.main-nav{gap:13px}.hero-grid{gap:25px}.country-grid{grid-template-columns:repeat(3,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.footer-grid{gap:25px}.main-photo{height:260px}}
