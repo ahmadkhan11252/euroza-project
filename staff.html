@@ -130,8 +130,8 @@
     return response.json();
   }).then(function (session) {
     if (!session.ready) {
-      form.hidden = true;
-      note.textContent = "Staff sign-in is not turned on yet. Add the office password in Cursor's secure form, then publish the site again.";
+      form.hidden = false;
+      note.textContent = "This is the staff sign-in. There is no separate signup page. The office email is already filled in. The password box starts working after the office password is saved in Cursor and the site is published again.";
       return;
     }
     if (!session.signedIn) {
