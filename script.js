@@ -132,6 +132,25 @@
     localStorage.setItem(SESSION_KEY, user.email);
   }
 
+  function sendToOffice(payload) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+    }, 8000);
+    return fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      clearTimeout(timer);
+      return response.ok;
+    }).catch(function () {
+      clearTimeout(timer);
+      return false;
+    });
+  }
+
   function roleFromQuery() {
     return new URLSearchParams(window.location.search).get("role") || "";
   }
@@ -359,8 +378,22 @@
         enquiries: [],
         applications: []
       });
-      registerNote.textContent = "Account created. Opening your dashboard.";
-      finishAuth(roleFromQuery());
+      var website = String(data.get("website") || "");
+      registerNote.textContent = "Account created. Sending your name and email to the Euroza office.";
+      sendToOffice({
+        kind: "account",
+        name: firstName + " " + lastName,
+        email: email,
+        phone: phone,
+        topic: "New account",
+        message: "",
+        website: website
+      }).then(function (saved) {
+        registerNote.textContent = saved
+          ? "The Euroza office has your name and email. Opening your dashboard."
+          : "Your account is on this device. The office did not receive it, so use the contact page if you still need a reply.";
+        window.setTimeout(function () { finishAuth(roleFromQuery()); }, 700);
+      });
     });
   }
 
@@ -417,15 +450,15 @@
       for (var j = 0; j < kindButtons.length; j++) {
         kindButtons[j].setAttribute("aria-selected", kindButtons[j].getAttribute("data-kind") === kind ? "true" : "false");
       }
-      if (prepareButton) prepareButton.textContent = kind === "appointment" ? "Prepare the appointment email" : "Prepare my email";
+      if (prepareButton) prepareButton.textContent = kind === "appointment" ? "Send the appointment request" : "Send to Euroza";
       var phoneOptional = document.getElementById("phone-optional");
       if (phoneOptional) phoneOptional.textContent = kind === "appointment" ? "so we can confirm" : "optional";
       if (contactKicker) contactKicker.lastChild.textContent = kind === "appointment" ? " BOOK A TIME" : " WRITE TO THE TEAM";
       if (contactTitle) contactTitle.textContent = kind === "appointment" ? "Ask for an appointment." : "Tell us what you want to know.";
       if (contactLead) {
         contactLead.textContent = kind === "appointment"
-          ? "Use this when you already have your information and attested documents. Choose a date and a time. The request goes to info.eurozaglobal@gmail.com, and the team replies to confirm. Nothing is booked until that reply."
-          : "Ask about the services and the process. The note is prepared here, then you send one email from your own email app to info.eurozaglobal@gmail.com.";
+          ? "Use this when you already have your information and attested documents. Choose a date and a time. Euroza receives the request, and the team replies to confirm. Nothing is booked until that reply."
+          : "Ask about the services and the process. Euroza receives your name, email, and message.";
       }
       if (topicField && (topicField.value === "Services and the process" || topicField.value === "Appointment" || !topicField.value)) {
         topicField.value = kind === "appointment" ? "Appointment" : "Services and the process";
@@ -572,19 +605,32 @@
         roleId: params.get("role") || "",
         roleLabel: role
       });
-      var panelTitle = sendPanel.querySelector("h2");
-      var panelCopy = sendPanel.querySelector(".detail-copy");
-      if (panelTitle) panelTitle.textContent = kind === "appointment" ? "Your appointment request is ready." : "Your message is ready.";
-      if (panelCopy) {
-        panelCopy.textContent = kind === "appointment"
-          ? "Nothing is booked yet. Open your email app to send this request to info.eurozaglobal@gmail.com. The team replies to confirm a time. Do not attach passport scans."
-          : "Nothing has been sent. Open your email app when you are happy with the text, or copy it into mail you already use.";
-      }
-      enquiryNote.textContent = "";
-      if (sendNote) sendNote.textContent = "";
-      enquiryForm.hidden = true;
-      sendPanel.hidden = false;
-      sendPanel.scrollIntoView({ block: "nearest" });
+      enquiryNote.textContent = "Sending this to the Euroza office.";
+      sendToOffice({
+        kind: kind === "appointment" ? "appointment" : "question",
+        name: name,
+        email: email,
+        phone: phone,
+        topic: topic,
+        country: country,
+        roleLabel: role,
+        message: body,
+        website: String(data.get("website") || "")
+      }).then(function (saved) {
+        var panelTitle = sendPanel.querySelector("h2");
+        var panelCopy = sendPanel.querySelector(".detail-copy");
+        if (panelTitle) panelTitle.textContent = saved ? (kind === "appointment" ? "The office has your appointment request." : "The office has your message.") : (kind === "appointment" ? "Your appointment request is ready to email." : "Your message is ready to email.");
+        if (panelCopy) {
+          panelCopy.textContent = saved
+            ? "Euroza can read this in the office inbox. You can also email a copy to info.eurozaglobal@gmail.com. Do not attach passport scans."
+            : "The office did not receive it from the site. Open your email app to send the same note to info.eurozaglobal@gmail.com.";
+        }
+        enquiryNote.textContent = "";
+        if (sendNote) sendNote.textContent = "";
+        enquiryForm.hidden = true;
+        sendPanel.hidden = false;
+        sendPanel.scrollIntoView({ block: "nearest" });
+      });
     });
 
     if (writeAnother) {

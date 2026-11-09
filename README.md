@@ -4,17 +4,18 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-The public site is static. From this folder:
+To receive customer names and messages, start the site with an office password you choose. Do not commit that password.
 
 ```bash
-python3 -m http.server 8741
+npm install
+npm start
 ```
 
-Open http://127.0.0.1:8741
+Set `LEADS_PASSWORD` in the environment first, to a password you choose of at least 8 characters. Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for the office. Open Office inbox from the footer and enter that same password. A plain preview without the inbox can still use `python3 -m http.server 8741`.
 
 ## Case dashboard
 
-The signed-in case dashboard is an Angular app with an Express and MongoDB API. It uses the same Euroza colours as `theme.css`. The browser-only account on `dashboard.html` is separate: that file stays on this device and does not call the API.
+The signed-in case dashboard is an Angular app with an Express and MongoDB API. It uses the same Euroza colours as `theme.css`. A new account on the public site is also sent to the office inbox. The case dashboard remains a separate tool.
 
 ```bash
 cd server

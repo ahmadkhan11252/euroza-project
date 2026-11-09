@@ -9,6 +9,12 @@ a{text-decoration:none;color:inherit}
 .nav-wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:28px}
 .brand{font:800 25px Manrope,sans-serif;letter-spacing:-1.5px;color:#17264b;display:flex;align-items:center;line-height:0}
 .brand .logo{height:78px;width:auto;display:block;border-radius:8px;background:#fff}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.inbox-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.inbox-card{text-align:left}
+.inbox-card h2{font:800 18px Manrope,sans-serif;color:#172b63}
+.inbox-meta{color:#67738e;font-size:13px;margin:4px 0 8px}
+.inbox-card p{white-space:pre-wrap}
 .footer-brand .logo{height:156px}
 .brand-dot{color:#f5bd35}
 .brand-name{display:flex;flex-direction:column;justify-content:center;line-height:1.05}

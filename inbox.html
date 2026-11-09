@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Euroza office inbox for customer names and messages.">
+  <title>Office inbox | Euroza</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("euroza-theme");
+        if (localStorage.getItem("euroza-theme-rev") !== "navy") theme = "navy";
+        if (theme !== "original" && theme !== "aesthetic" && theme !== "navy") theme = "navy";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "navy");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=34">
+</head>
+<body data-page="inbox">
+<a class="skip-link" href="#page">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="home.html" aria-label="Euroza home"><img class="logo" src="logo.jpg" alt=""></a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="main-nav" id="site-nav">
+      <a href="home.html">Home</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a>
+      <a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact</a>
+      <a class="nav-login" href="login.html">Log in</a>
+    </nav>
+    <div class="nav-actions"><a class="login-link" href="login.html">Log in</a><a class="btn btn-small" href="register.html">Get Started <span>↗</span></a></div>
+  </div>
+</header>
+<main id="page">
+<section class="section section-soft">
+  <div class="container" style="max-width:760px">
+    <p class="crumb"><a href="home.html">Home</a> <span>/</span> Office inbox</p>
+    <span class="eyebrow">OFFICE</span>
+    <h1 class="detail-title">Customer messages</h1>
+    <p class="detail-copy">New accounts and contact-form messages arrive here. Only someone with the office password can open them.</p>
+    <form class="form-card login-fields" id="inbox-lock">
+      <label>Office password
+        <input type="password" name="office_password" autocomplete="current-password" required minlength="8">
+      </label>
+      <button class="btn" type="submit">Open inbox</button>
+      <p class="form-note" id="inbox-note" role="status"></p>
+    </form>
+    <div id="inbox-list" class="inbox-list" hidden></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container footer-grid">
+    <div class="footer-brand"><a class="brand" href="home.html" aria-label="Euroza home"><img class="logo" src="logo.jpg" alt=""></a><p>Sample roles and country notes to help you compare options. Not a job offer and not a visa decision.</p></div>
+    <div><h4>Quick Links</h4><a href="home.html">Home</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a><a href="about.html">About Us</a></div>
+    <div><h4>Explore</h4><a href="how-it-works.html">How It Works</a><a href="home.html#faq">FAQs</a><a href="contact.html">Contact</a></div>
+    <div><h4>Contact Us</h4><a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a><a href="tel:+393280496165">+39 328 049 6165</a><span>Via Vicolo Moia, Iseo BS, Italy</span></div>
+  </div>
+  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a> &nbsp; · &nbsp; <a href="inbox.html">Office inbox</a></span></div>
+</footer>
+<script src="script.js?v=16"></script>
+<script>
+(function () {
+  var form = document.getElementById("inbox-lock");
+  var note = document.getElementById("inbox-note");
+  var list = document.getElementById("inbox-list");
+  var labels = { account: "New account", question: "Question", appointment: "Appointment" };
+
+  function line(label, value) {
+    var row = document.createElement("p");
+    row.className = "inbox-meta";
+    row.textContent = label + ": " + (value || "—");
+    return row;
+  }
+
+  function show(leads) {
+    list.hidden = false;
+    list.replaceChildren();
+    if (!leads.length) {
+      var empty = document.createElement("p");
+      empty.className = "detail-copy";
+      empty.textContent = "No customer messages yet.";
+      list.appendChild(empty);
+      return;
+    }
+    leads.forEach(function (lead) {
+      var card = document.createElement("article");
+      card.className = "form-card inbox-card";
+      var title = document.createElement("h2");
+      title.textContent = lead.name || "Customer";
+      card.appendChild(title);
+      var when = lead.createdAt ? new Date(lead.createdAt) : null;
+      card.appendChild(line("Received", when && !isNaN(when.getTime()) ? when.toLocaleString() : ""));
+      card.appendChild(line("Type", labels[lead.kind] || "Message"));
+      card.appendChild(line("Email", lead.email));
+      if (lead.phone) card.appendChild(line("Phone", lead.phone));
+      if (lead.topic) card.appendChild(line("Topic", lead.topic));
+      if (lead.country) card.appendChild(line("Country", lead.country));
+      if (lead.roleLabel) card.appendChild(line("Role", lead.roleLabel));
+      if (lead.message) {
+        var message = document.createElement("p");
+        message.textContent = lead.message;
+        card.appendChild(message);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var password = new FormData(form).get("office_password") || "";
+    note.textContent = "Opening the inbox.";
+    fetch("/api/leads", { headers: { "X-Office-Key": password } })
+      .then(function (response) {
+        return response.json().then(function (body) {
+          return { ok: response.ok, status: response.status, body: body };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          note.textContent = result.body && result.body.error ? result.body.error : "The inbox could not be opened.";
+          list.hidden = true;
+          return;
+        }
+        note.textContent = "";
+        show(result.body.leads || []);
+      })
+      .catch(function () {
+        note.textContent = "The inbox could not be opened. Start the site with npm start, then try again.";
+      });
+  });
+})();
+</script>
+</body>
+</html>
