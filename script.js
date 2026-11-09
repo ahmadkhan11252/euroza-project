@@ -624,7 +624,7 @@
         if (panelTitle) panelTitle.textContent = saved ? (kind === "appointment" ? "The office has your appointment request." : "The office has your message.") : (kind === "appointment" ? "Your appointment request is ready to email." : "Your message is ready to email.");
         if (panelCopy) {
           panelCopy.textContent = saved
-            ? "Euroza can read this in the office inbox. You can also email a copy to info.eurozaglobal@gmail.com. Do not attach passport scans."
+            ? "Euroza can read this on the staff page. You can also email a copy to info.eurozaglobal@gmail.com. Do not attach passport scans."
             : "The office did not receive it from the site. Open your email app to send the same note to info.eurozaglobal@gmail.com.";
         }
         enquiryNote.textContent = "";

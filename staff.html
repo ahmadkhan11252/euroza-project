@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Euroza staff sign-in for saved customer names and messages.">
+  <title>Staff | Euroza</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("euroza-theme");
+        if (localStorage.getItem("euroza-theme-rev") !== "navy") theme = "navy";
+        if (theme !== "original" && theme !== "aesthetic" && theme !== "navy") theme = "navy";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "navy");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=36">
+</head>
+<body>
+<a class="skip-link" href="#page">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="home.html" aria-label="Euroza home"><img class="logo" src="logo.jpg" alt=""></a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="main-nav" id="site-nav">
+      <a href="home.html">Home</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a>
+      <a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact</a>
+      <a class="nav-login" href="login.html">Log in</a>
+    </nav>
+    <div class="nav-actions"><a class="login-link" href="login.html">Log in</a><a class="btn btn-small" href="register.html">Get Started <span>↗</span></a></div>
+  </div>
+</header>
+<main id="page">
+<section class="section section-soft">
+  <div class="container" style="max-width:980px">
+    <p class="crumb"><a href="home.html">Home</a> <span>/</span> Staff</p>
+    <div class="form-card" id="staff-card">
+      <span class="eyebrow">STAFF</span>
+      <h1 class="detail-title">Customer records</h1>
+      <p class="detail-copy" id="staff-intro">Sign in with the office email to see names, emails, phone numbers, and messages saved from the site.</p>
+      <form class="login-fields" id="staff-form">
+        <label>Office email
+          <input type="email" name="email" autocomplete="username" value="info.eurozaglobal@gmail.com" required>
+        </label>
+        <label>Office password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">Sign in</button>
+        <p class="form-note" id="staff-note" role="status">Loading the staff page.</p>
+      </form>
+      <div id="staff-list" hidden>
+        <div class="staff-bar">
+          <p class="detail-copy" id="staff-count"></p>
+          <button class="btn btn-light" type="button" id="staff-logout">Log out</button>
+        </div>
+        <div class="inbox-list" id="staff-rows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a> &nbsp; · &nbsp; <a href="staff.html">Staff</a></span></div>
+</footer>
+<script src="script.js?v=18"></script>
+<script>
+(function () {
+  var form = document.getElementById("staff-form");
+  var note = document.getElementById("staff-note");
+  var list = document.getElementById("staff-list");
+  var rows = document.getElementById("staff-rows");
+  var count = document.getElementById("staff-count");
+  var logout = document.getElementById("staff-logout");
+  var intro = document.getElementById("staff-intro");
+
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function kindLabel(kind) {
+    if (kind === "account") return "New account";
+    if (kind === "appointment") return "Appointment";
+    return "Message";
+  }
+
+  function whenLabel(value) {
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString();
+  }
+
+  function showRecords(customers) {
+    note.textContent = "";
+    form.hidden = true;
+    list.hidden = false;
+    intro.textContent = "These are the names and messages saved from the public site. Log out when you are finished.";
+    count.textContent = customers.length === 1 ? "1 record" : customers.length + " records";
+    if (!customers.length) {
+      rows.innerHTML = '<article class="inbox-card"><h2>No customer details yet</h2><p>They appear here after someone creates an account or sends the contact form.</p></article>';
+      return;
+    }
+    rows.innerHTML = customers.map(function (person) {
+      var extra = [person.email, person.phone, person.topic, person.country].filter(Boolean).join(" · ");
+      return '<article class="inbox-card"><h2>' + escapeHtml(person.name) + '</h2><p class="inbox-meta">' + escapeHtml(kindLabel(person.kind)) + " · " + escapeHtml(whenLabel(person.createdAt)) + "</p><p>" + escapeHtml(extra) + "</p><p>" + escapeHtml(person.message) + "</p></article>";
+    }).join("");
+  }
+
+  function loadRecords() {
+    return fetch("/api/staff/customers", { headers: { Accept: "application/json" } }).then(function (response) {
+      if (response.status === 401) return null;
+      if (!response.ok) throw new Error("list");
+      return response.json();
+    }).then(function (body) {
+      if (!body) return false;
+      showRecords(body.customers || []);
+      return true;
+    });
+  }
+
+  fetch("/api/staff/session", { headers: { Accept: "application/json" } }).then(function (response) {
+    return response.json();
+  }).then(function (session) {
+    if (!session.ready) {
+      form.hidden = true;
+      note.textContent = "Staff sign-in is not turned on yet. Add the office password in Cursor's secure form, then publish the site again.";
+      return;
+    }
+    if (!session.signedIn) {
+      note.textContent = "";
+      return;
+    }
+    return loadRecords();
+  }).catch(function () {
+    note.textContent = "The staff page could not be opened. Refresh and try again.";
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = new FormData(form);
+    note.textContent = "Checking the office email and password.";
+    fetch("/api/staff/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: data.get("email"), password: data.get("password") })
+    }).then(function (response) {
+      return response.json().then(function (body) {
+        return { ok: response.ok, body: body };
+      });
+    }).then(function (result) {
+      if (!result.ok) {
+        note.textContent = (result.body && result.body.error) || "That email or password is not right.";
+        return;
+      }
+      form.querySelector("[name=password]").value = "";
+      return loadRecords();
+    }).catch(function () {
+      note.textContent = "Sign-in could not be completed. Try again in a minute.";
+    });
+  });
+
+  logout.addEventListener("click", function () {
+    fetch("/api/staff/logout", { method: "POST" }).finally(function () {
+      list.hidden = true;
+      form.hidden = false;
+      rows.innerHTML = "";
+      note.textContent = "You are logged out.";
+      intro.textContent = "Sign in with the office email to see names, emails, phone numbers, and messages saved from the site.";
+    });
+  });
+})();
+</script>
+</body>
+</html>
