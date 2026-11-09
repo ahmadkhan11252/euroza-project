@@ -155,6 +155,53 @@ const server = http.createServer(async function (request, response) {
     return;
   }
 
+  if (url.pathname === "/api/staff" && request.method === "GET") {
+    if (!staffReady() || !sessionValid(readStaffToken(request))) {
+      sendJson(response, request, 200, { ready: staffReady(), signedIn: false, customers: [] });
+      return;
+    }
+    try {
+      sendJson(response, request, 200, { ready: true, signedIn: true, customers: await listLeads() });
+    } catch (error) {
+      console.error("Could not read customer records.");
+      sendJson(response, request, 500, { error: "The customer list could not be opened." });
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/staff" && request.method === "POST") {
+    let body;
+    try {
+      body = await readBody(request);
+    } catch (error) {
+      sendJson(response, request, 400, { error: "Enter the office email and password." });
+      return;
+    }
+    if (!body || typeof body !== "object") {
+      sendJson(response, request, 400, { error: "Enter the office email and password." });
+      return;
+    }
+    if (body.action === "logout") {
+      sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, "") });
+      return;
+    }
+    const result = loginResult(body.email, body.password);
+    if (result.status !== 200) {
+      await new Promise(function (resolve) {
+        setTimeout(resolve, 600);
+      });
+      sendJson(response, request, result.status, { error: result.error });
+      return;
+    }
+    try {
+      sendJson(response, request, 200, { ok: true, customers: await listLeads() }, { "Set-Cookie": staffCookie(request, result.token) });
+    } catch (error) {
+      console.error("Could not read customer records.");
+      sendJson(response, request, 500, { error: "The customer list could not be opened." });
+    }
+    return;
+  }
+
   if (url.pathname === "/api/staff/session" && request.method === "GET") {
     sendJson(response, request, 200, {
       ready: staffReady(),

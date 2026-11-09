@@ -114,19 +114,14 @@
     }).join("");
   }
 
-  function loadRecords() {
-    return fetch("/api/staff/customers", { headers: { Accept: "application/json" } }).then(function (response) {
-      if (response.status === 401) return null;
-      if (!response.ok) throw new Error("list");
-      return response.json();
-    }).then(function (body) {
-      if (!body) return false;
-      showRecords(body.customers || []);
-      return true;
-    });
+  function errorText(body) {
+    if (!body) return "That email or password is not right.";
+    if (typeof body.error === "string") return body.error;
+    if (body.error && typeof body.error.message === "string") return body.error.message;
+    return "That email or password is not right.";
   }
 
-  fetch("/api/staff/session", { headers: { Accept: "application/json" } }).then(function (response) {
+  fetch("/api/staff", { headers: { Accept: "application/json" } }).then(function (response) {
     return response.json();
   }).then(function (session) {
     if (!session.ready) {
@@ -138,7 +133,7 @@
       note.textContent = "";
       return;
     }
-    return loadRecords();
+    showRecords(session.customers || []);
   }).catch(function () {
     note.textContent = "The staff page could not be opened. Refresh and try again.";
   });
@@ -147,7 +142,7 @@
     event.preventDefault();
     var data = new FormData(form);
     note.textContent = "Checking the office email and password.";
-    fetch("/api/staff/login", {
+    fetch("/api/staff", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ email: data.get("email"), password: data.get("password") })
@@ -157,18 +152,22 @@
       });
     }).then(function (result) {
       if (!result.ok) {
-        note.textContent = (result.body && result.body.error) || "That email or password is not right.";
+        note.textContent = errorText(result.body);
         return;
       }
       form.querySelector("[name=password]").value = "";
-      return loadRecords();
+      showRecords((result.body && result.body.customers) || []);
     }).catch(function () {
       note.textContent = "Sign-in could not be completed. Try again in a minute.";
     });
   });
 
   logout.addEventListener("click", function () {
-    fetch("/api/staff/logout", { method: "POST" }).finally(function () {
+    fetch("/api/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" })
+    }).finally(function () {
       list.hidden = true;
       form.hidden = false;
       rows.innerHTML = "";
