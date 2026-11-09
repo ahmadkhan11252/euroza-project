@@ -46,7 +46,7 @@
     <p class="detail-copy">New accounts and contact-form messages arrive here. Only someone with the office password can open them.</p>
     <form class="form-card login-fields" id="inbox-lock">
       <label>Office password
-        <input type="password" name="office_password" autocomplete="current-password" required minlength="8">
+        <input type="password" name="office_password" autocomplete="current-password" required minlength="12">
       </label>
       <button class="btn" type="submit">Open inbox</button>
       <p class="form-note" id="inbox-note" role="status"></p>
@@ -64,7 +64,7 @@
   </div>
   <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a> &nbsp; · &nbsp; <a href="inbox.html">Office inbox</a></span></div>
 </footer>
-<script src="script.js?v=16"></script>
+<script src="script.js?v=17"></script>
 <script>
 (function () {
   var form = document.getElementById("inbox-lock");

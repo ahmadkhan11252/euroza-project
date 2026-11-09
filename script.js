@@ -357,7 +357,7 @@
       var phone = String(data.get("phone") || "").trim();
       var phoneDigits = phone.replace(/\D/g, "");
       if (!firstName || !lastName || !emailPattern.test(email)) {
-        registerNote.textContent = "Add your first name, last name, and a valid email.";
+        registerNote.textContent = "First name, last name, and email are required. Phone can be left empty.";
         return;
       }
       if (phone && phoneDigits.length < 6) {
@@ -382,11 +382,13 @@
       registerNote.textContent = "Account created. Sending your name and email to the Euroza office.";
       sendToOffice({
         kind: "account",
+        firstName: firstName,
+        lastName: lastName,
         name: firstName + " " + lastName,
         email: email,
         phone: phone,
         topic: "New account",
-        message: "",
+        message: "First name: " + firstName + "\nLast name: " + lastName,
         website: website
       }).then(function (saved) {
         registerNote.textContent = saved

@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listLeads, normalizeLead, officePasswordMatches, officePasswordReady, saveLead, tooMany } from "./lib/leads.js";
+import { inboxFailureDelay, inboxGate, listLeads, normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -108,12 +108,10 @@ const server = http.createServer(async function (request, response) {
       return;
     }
     if (request.method === "GET") {
-      if (!officePasswordReady()) {
-        sendJson(response, 503, { error: "Choose an office password before opening the inbox." });
-        return;
-      }
-      if (!officePasswordMatches(request.headers["x-office-key"] || "")) {
-        sendJson(response, 401, { error: "That office password is not right." });
+      const gate = inboxGate(clientKey(request), request.headers["x-office-key"] || "");
+      await inboxFailureDelay(gate.status);
+      if (gate.status !== 200) {
+        sendJson(response, gate.status, { error: gate.error });
         return;
       }
       try {

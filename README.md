@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-Set `LEADS_PASSWORD` in the environment first, to a password you choose of at least 8 characters. Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for the office. Open Office inbox from the footer and enter that same password. A plain preview without the inbox can still use `python3 -m http.server 8741`.
+Set `LEADS_PASSWORD` in the environment first. Choose at least 12 characters and include a letter and a number. Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for the office. Open Office inbox from the footer and enter that same password. A plain preview without the inbox can still use `python3 -m http.server 8741`.
 
 ## Case dashboard
 

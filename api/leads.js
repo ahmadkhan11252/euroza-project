@@ -1,4 +1,4 @@
-import { listLeads, normalizeLead, officePasswordMatches, officePasswordReady, saveLead, tooMany } from "../lib/leads.js";
+import { inboxFailureDelay, inboxGate, listLeads, normalizeLead, saveLead, tooMany } from "../lib/leads.js";
 
 function clientKey(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
@@ -31,12 +31,9 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-  if (!officePasswordReady()) {
-    return Response.json({ error: "Choose an office password before opening the inbox." }, { status: 503 });
-  }
-  if (!officePasswordMatches(request.headers.get("x-office-key") || "")) {
-    return Response.json({ error: "That office password is not right." }, { status: 401 });
-  }
+  const gate = inboxGate(clientKey(request), request.headers.get("x-office-key") || "");
+  await inboxFailureDelay(gate.status);
+  if (gate.status !== 200) return Response.json({ error: gate.error }, { status: gate.status });
   const leads = await listLeads();
   return Response.json({ leads });
 }
