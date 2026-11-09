@@ -4,7 +4,7 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-To receive customer names and messages, start the site with Node. To open the staff list, set `STAFF_PASSWORD` in the environment to a password of at least 16 characters that includes a letter and a number. Do not commit that password.
+To receive customer names and messages, start the site with Node. To open the staff list, set `STAFF_PASSWORD` in the environment to the office password. Do not commit that password.
 
 ```bash
 npm install
