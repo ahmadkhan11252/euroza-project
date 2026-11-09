@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { inboxFailureDelay, inboxGate, listLeads, normalizeLead, saveLead, tooMany } from "./lib/leads.js";
+import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -59,14 +59,23 @@ function clientKey(request) {
   return request.socket.remoteAddress || "unknown";
 }
 
+const publicFiles = new Set([
+  "index.html", "home.html", "about.html", "contact.html", "countries.html", "country.html",
+  "jobs.html", "job.html", "how-it-works.html", "login.html", "register.html", "dashboard.html",
+  "inbox.html", "style.css", "theme.css", "reveal.css", "script.js", "data.js", "pages.js",
+  "logo.jpg", "favicon.png"
+]);
+
 function safeFile(urlPath) {
-  const requested = decodeURIComponent(urlPath.split("?")[0]);
+  let requested = urlPath.split("?")[0];
+  try {
+    requested = decodeURIComponent(requested);
+  } catch (error) {
+    return null;
+  }
   const relative = requested === "/" ? "index.html" : requested.replace(/^\/+/, "");
-  if (relative.includes("\0") || relative.split("/").some(function (part) { return part === ".." || part.startsWith("."); })) return null;
-  if (/^(data|node_modules|server|client\/node_modules)(\/|$)/.test(relative)) return null;
-  const full = path.resolve(root, relative);
-  if (!full.startsWith(root + path.sep) && full !== root) return null;
-  return full;
+  if (!publicFiles.has(relative)) return null;
+  return path.join(root, relative);
 }
 
 const server = http.createServer(async function (request, response) {
@@ -97,7 +106,7 @@ const server = http.createServer(async function (request, response) {
         await saveLead(lead);
       } catch (error) {
         if (error.code === "FULL") {
-          sendJson(response, 429, { error: "The office inbox is full. Email info.eurozaglobal@gmail.com instead." });
+          sendJson(response, 429, { error: "Euroza cannot store more messages right now. Email info.eurozaglobal@gmail.com instead." });
           return;
         }
         console.error("Could not save a customer message.");
@@ -108,18 +117,7 @@ const server = http.createServer(async function (request, response) {
       return;
     }
     if (request.method === "GET") {
-      const gate = inboxGate(clientKey(request), request.headers["x-office-key"] || "");
-      await inboxFailureDelay(gate.status);
-      if (gate.status !== 200) {
-        sendJson(response, gate.status, { error: gate.error });
-        return;
-      }
-      try {
-        sendJson(response, 200, { leads: await listLeads() });
-      } catch (error) {
-        console.error("Could not read the office inbox.");
-        sendJson(response, 500, { error: "The office inbox could not be opened." });
-      }
+      sendJson(response, 404, { error: "Customer records are not available on the public site." });
       return;
     }
     sendJson(response, 405, { error: "That action is not available." });

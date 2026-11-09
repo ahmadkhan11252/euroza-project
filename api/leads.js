@@ -1,4 +1,4 @@
-import { inboxFailureDelay, inboxGate, listLeads, normalizeLead, saveLead, tooMany } from "../lib/leads.js";
+import { normalizeLead, saveLead, tooMany } from "../lib/leads.js";
 
 function clientKey(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
@@ -22,7 +22,7 @@ export async function POST(request) {
     await saveLead(lead);
   } catch (error) {
     if (error.code === "FULL") {
-      return Response.json({ error: "The office inbox is full. Email info.eurozaglobal@gmail.com instead." }, { status: 429 });
+      return Response.json({ error: "Euroza cannot store more messages right now. Email info.eurozaglobal@gmail.com instead." }, { status: 429 });
     }
     console.error("Could not save a customer message.");
     return Response.json({ error: "The office could not save this message." }, { status: 500 });
@@ -30,10 +30,3 @@ export async function POST(request) {
   return Response.json({ ok: true }, { status: 201 });
 }
 
-export async function GET(request) {
-  const gate = inboxGate(clientKey(request), request.headers.get("x-office-key") || "");
-  await inboxFailureDelay(gate.status);
-  if (gate.status !== 200) return Response.json({ error: gate.error }, { status: gate.status });
-  const leads = await listLeads();
-  return Response.json({ leads });
-}
