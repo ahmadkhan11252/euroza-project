@@ -12,8 +12,7 @@ import { IconComponent } from "../icon/icon.component";
   template: `
     <header class="topbar">
       <a class="brand topbar-brand" routerLink="/dashboard" aria-label="Euroza dashboard">
-        <span class="brand-mark">E</span>
-        <span class="brand-name">EUROZA<small>GLOBAL CONSULTANT</small></span>
+        <img class="logo" src="logo.jpg" alt="">
       </a>
       <div class="topbar-copy">
         <h1>Welcome back, {{ firstName() }}</h1>

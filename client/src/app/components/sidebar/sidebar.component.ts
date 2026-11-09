@@ -10,8 +10,7 @@ import { IconComponent } from "../icon/icon.component";
   template: `
     <aside class="sidebar">
       <a class="brand" routerLink="/dashboard" aria-label="Euroza dashboard">
-        <span class="brand-mark">E</span>
-        <span class="brand-name">EUROZA<small>GLOBAL CONSULTANT</small></span>
+        <img class="logo" src="logo.jpg" alt="">
       </a>
       <nav class="side-nav" aria-label="Case">
         <a class="side-link" routerLink="/dashboard" routerLinkActive="is-active"><app-icon name="dashboard" />Dashboard</a>

@@ -5,10 +5,11 @@ html{scroll-behavior:smooth}
 body{font-family:"DM Sans",sans-serif;color:#17264b;background:#fff;line-height:1.6}
 a{text-decoration:none;color:inherit}
 .container{width:min(1160px,calc(100% - 48px));margin:auto}
-.site-header{height:76px;background:#fff;position:sticky;top:0;z-index:50;box-shadow:0 3px 20px #15264b0a}
+.site-header{height:104px;background:#fff;position:sticky;top:0;z-index:50;box-shadow:0 3px 20px #15264b0a}
 .nav-wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:28px}
-.brand{font:800 25px Manrope,sans-serif;letter-spacing:-1.5px;color:#17264b;display:flex;align-items:center}
-.brand-mark{display:inline-grid;place-items:center;background:#172b63;color:#fff;border-radius:7px;width:29px;height:29px;margin-right:5px;font-size:17px}
+.brand{font:800 25px Manrope,sans-serif;letter-spacing:-1.5px;color:#17264b;display:flex;align-items:center;line-height:0}
+.brand .logo{height:78px;width:auto;display:block;border-radius:8px;background:#fff}
+.footer-brand .logo{height:156px}
 .brand-dot{color:#f5bd35}
 .brand-name{display:flex;flex-direction:column;justify-content:center;line-height:1.05}
 .brand-name small{display:block;margin-top:3px;font-size:9px;font-weight:700;letter-spacing:.16em;color:#8b680e}
@@ -1149,4 +1150,8 @@ html[data-theme="navy"] :focus-visible{outline-color:#e2c47a}
 @media(max-width:700px){
   html[data-theme="navy"] .brand-mark{width:36px;height:36px;font-size:20px}
   html[data-theme="navy"] .brand-name small{display:none}
+  .site-header{height:84px}
+  .brand .logo{height:64px}
+  .main-nav{top:84px}
+  .footer-brand .logo{height:132px}
 }

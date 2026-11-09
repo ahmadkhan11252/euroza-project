@@ -13,8 +13,7 @@ import { DashboardService } from "../../core/dashboard.service";
     <main class="login-page">
       <form class="card login-card" (ngSubmit)="submit()">
         <div class="brand" aria-hidden="true">
-          <span class="brand-mark">E</span>
-          <span class="brand-name">EUROZA<small>GLOBAL CONSULTANT</small></span>
+          <img class="logo" src="logo.jpg" alt="Euroza Global Consultants">
         </div>
         <div>
           <p class="label">Account</p>

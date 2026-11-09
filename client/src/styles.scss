@@ -46,6 +46,24 @@ button, input { font: inherit; }
   gap: 12px;
   text-decoration: none;
   color: var(--color-on-primary);
+  line-height: 0;
+}
+
+.brand .logo {
+  height: 132px;
+  width: auto;
+  display: block;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.topbar-brand .logo { height: 52px; }
+
+.login-card .brand { justify-content: center; }
+
+.login-card .logo {
+  height: 168px;
+  margin: 0 auto 8px;
 }
 
 .brand-mark {
