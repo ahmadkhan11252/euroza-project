@@ -133,15 +133,15 @@ window.EUROZA = (function () {
       label: "Great lifestyle",
       capital: "Paris",
       currency: "Euro (EUR)",
-      language: "French. English-only work is limited outside some hotels and international teams.",
+      language: "French. English is common in some universities and tourist areas.",
       climate: "Mild on the coast, hotter in the south, cold winters inland.",
       hours: "35 hours a week is the legal full-time baseline. Overtime is regulated.",
       leave: "Five weeks of paid leave is the usual legal minimum.",
       salaryNote: "Sample roles here are shown around €1,900–€2,100 a month before tax.",
       authority: "The French consulate, then the prefecture and OFII after arrival",
-      permit: "France checks the job, the employer, and your documents before a long-stay visa. Euroza can explain the public steps. It cannot promise the prefecture will approve them.",
-      study: "A student long-stay visa is not the work route above. It usually starts with admission, often through the public Campus France path, then the consulate and later the prefecture. Euroza does not enrol anyone.",
-      lifestyle: "France pairs strict labour rules with a high cost of housing in Paris. Lyon and other cities are often more realistic on rent. Food hygiene and service standards in kitchens are taken seriously.",
+      permit: "Euroza explains the student visa and the visit visa for France. It does not offer a work visa for France, and it does not decide either visa.",
+      study: "A student long-stay visa usually starts with admission, often through the public Campus France path, then the consulate and later the prefecture. Euroza does not enrol anyone.",
+      lifestyle: "On this site France is a student and visit destination. Housing in central Paris is expensive. Lyon and other cities are often more realistic on rent. A visit does not give the right to take a job.",
       costs: [
         ["Shared room", "Often quoted around €500–€900 a month, higher in central Paris"],
         ["Groceries", "Often quoted around €250–€400 a month for one person"],
@@ -711,7 +711,7 @@ window.EUROZA = (function () {
     };
   }
   var offered = {
-    france: ["driving", "warehouse", "labour", "construction", "study", "visit"],
+    france: ["study", "visit"],
     spain: ["driving", "warehouse", "labour", "construction", "study", "visit"],
     italy: ["driving", "warehouse", "labour", "construction", "study"],
     czechia: ["driving", "warehouse", "labour", "construction"],
@@ -755,7 +755,9 @@ window.EUROZA = (function () {
       id: "study",
       kicker: "STUDY",
       title: "Student visa",
-      body: "A student visa is the second route, after the work visas where those are offered. " + country.study,
+      body: (country.services.indexOf("driving") === -1
+        ? "A student visa is separate from a work visa. "
+        : "A student visa is the second route, after the work visas where those are offered. ") + country.study,
       checks: (country.services.indexOf("driving") === -1
         ? ["A student visa is separate from a job-seeker stay and a visit", "Admission from a school is not a visa", "Euroza does not enrol you"]
         : ["A student visa is the second route, after the work visas", "Admission from a school is not a visa", "Euroza does not enrol you"])
@@ -791,7 +793,9 @@ window.EUROZA = (function () {
       return workVisaCard(kind, country);
     });
     if (country.services.indexOf("driving") === -1) {
-      country.salaryNote = "Euroza does not offer a work visa for " + country.name + ". The route on this page is the one listed below. Euroza does not decide it.";
+      country.salaryNote = country.services.length > 1
+        ? "Euroza does not offer a work visa for " + country.name + ". The routes on this page are listed below. Euroza does not decide them."
+        : "Euroza does not offer a work visa for " + country.name + ". The route on this page is the one listed below. Euroza does not decide it.";
     } else {
       country.salaryNote = "The work visas Euroza can explain here are driving, warehouse, labour, and construction. Pay is not stated on the sample. Ask for the contract figure. A student visa, where this page lists one, is the second route.";
     }

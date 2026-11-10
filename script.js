@@ -801,7 +801,7 @@
         saved.length + '</strong></article></div>' +
         '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a visa was granted.</p>' +
         (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the countries below.</p>') +
-        '</section><section class="dash-permits" id="countries"><h2>Choose a country</h2><p class="detail-copy">Open a country to see the visas you can start. Work visas come first. A student visa is the second route where it is listed. Euroza does not decide the visa.</p><div class="country-grid">' +
+        '</section><section class="dash-permits" id="countries"><h2>Choose a country</h2><p class="detail-copy">Open a country to see the visas you can start. France lists a student visa and a visit visa only. Where a country lists work visas, those come first, and a student visa is the next route where it is listed. Euroza does not decide the visa.</p><div class="country-grid">' +
         countries.map(function (country) {
           var routes = countryRoutes(country);
           var work = routes.filter(function (route) { return workVisaIds[route.id]; }).length;

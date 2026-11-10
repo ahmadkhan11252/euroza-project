@@ -28,13 +28,9 @@ export const catalogue = [
     capital: "Paris",
     image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1400&q=80",
     imageAlt: "Paris, France",
-    summary: "Work visas, a student visa, and a visit.",
+    summary: "A student visa and a visit visa. No work visa.",
     routes: [
-      work("driving", "Driving work visa", "For delivery and goods vehicles. A valid driving licence is the usual starting point."),
-      work("warehouse", "Warehouse work visa", "For picking, packing, and loading."),
-      work("labour", "Labour work visa", "For general site labour."),
-      work("construction", "Construction work visa", "For building work."),
-      route("study", "Student visa", "student", "The second route, after the work visas. Admission is not a visa."),
+      route("study", "Student visa", "student", "A student long-stay visa. Admission, often through Campus France, is not itself a visa."),
       route("visit", "Visit visa", "visit", "A short stay. It is not a work permit and it is not a student residence.")
     ]
   }),

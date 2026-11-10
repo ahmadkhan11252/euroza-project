@@ -139,7 +139,10 @@
       '<div class="detail-split"><section><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
       country.costs.map(function (row) {
         return '<div><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></div>';
-      }).join("") + '</div></section><section><h2>What this page is for</h2><p class="detail-copy">Use it to compare the work route, the study route, everyday costs, and the sample roles stored for ' +
+      }).join("") + '</div></section><section><h2>What this page is for</h2><p class="detail-copy">' +
+      (offersWork
+        ? 'Use it to compare the work route, the study route, everyday costs, and the sample roles stored for '
+        : 'Use it to compare the routes listed here and everyday costs for ') +
       escapeHtml(country.name) + '. It is not an application and it is not a government decision.</p><ul class="check-list">' +
       '<li>Only the routes listed on this page</li>' +
       (country.routes || []).map(function (route) { return '<li>' + escapeHtml(route.title) + '</li>'; }).join("") +
