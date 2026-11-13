@@ -13,6 +13,8 @@ npm start
 
 Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with info.eurozaglobal@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
 
+After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to info.eurozaglobal@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
+
 ## Case dashboard
 
 The signed-in case dashboard is an Angular app with an Express and MongoDB API. It uses the same Euroza colours as `theme.css`. A new account on the public site is also saved for the staff page. The case dashboard remains a separate tool.

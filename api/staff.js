@@ -1,5 +1,5 @@
 import { clientAddress } from "../lib/client.js";
-import { beginLogin, confirmCode, confirmReset, endSession, requestReset, sessionCustomers, staffReady } from "../lib/staff.js";
+import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "../lib/staff.js";
 
 function tokenFrom(request) {
   const cookie = request.headers.get("cookie") || "";
@@ -16,6 +16,21 @@ function cookie(request, token) {
 
 function ipFrom(request) {
   return clientAddress(request.headers.get("x-forwarded-for"), "");
+}
+
+function requestOrigin(request) {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (error) {
+    return "";
+  }
+  const forwardedHost = request.headers.get("x-forwarded-host") || "";
+  const forwardedProto = request.headers.get("x-forwarded-proto") || "";
+  const host = (forwardedHost || url.host).split(",")[0].trim();
+  const proto = (forwardedProto || url.protocol.replace(":", "")).split(",")[0].trim();
+  if (!host || (proto !== "https" && proto !== "http")) return "";
+  return proto + "://" + host;
 }
 
 export async function GET(request) {
@@ -45,15 +60,15 @@ export async function POST(request) {
       await endSession(tokenFrom(request));
       return Response.json({ ok: true }, { headers: { "Set-Cookie": cookie(request, "") } });
     }
-    if (body.action === "reset") {
-      const result = await requestReset(body.email);
+    if (body.action === "change-password") {
+      const result = await requestPasswordChange(tokenFrom(request), body.currentPassword, body.newPassword, body.confirmPassword, requestOrigin(request));
       if (result.status !== 200) return Response.json({ error: result.error }, { status: result.status });
-      return Response.json({ ok: true, step: "reset" });
+      return Response.json({ ok: true, sentTo: result.sentTo });
     }
-    if (body.action === "new-password") {
-      const result = await confirmReset(body.code, body.password, ipFrom(request));
+    if (body.action === "verify-password") {
+      const result = await confirmPasswordChange(body.token);
       if (result.status !== 200) return Response.json({ error: result.error }, { status: result.status });
-      return Response.json({ ok: true });
+      return Response.json({ ok: true }, { headers: { "Set-Cookie": cookie(request, "") } });
     }
     if (body.action === "code") {
       const result = await confirmCode(body.code, ipFrom(request));

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Euroza staff sign-in for saved customer names and messages.">
   <title>Staff | Euroza</title>
   <link rel="icon" href="favicon.png" type="image/png">
@@ -21,7 +22,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=36">
+  <link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <a class="skip-link" href="#page">Skip to content</a>
@@ -62,23 +63,26 @@
         <button class="btn" type="submit">Show records</button>
         <p class="form-note" id="code-note" role="status"></p>
       </form>
-      <form class="login-fields" id="reset-form" hidden>
-        <p class="detail-copy">Euroza sends the change code only to info.eurozaglobal@gmail.com. The old password stops working after you save the new one.</p>
-        <label>Code from the email
-          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
-        </label>
-        <label>New password
-          <input type="password" name="password" autocomplete="new-password" minlength="8" required>
-        </label>
-        <button class="btn" type="submit">Save new password</button>
-        <p class="form-note" id="reset-note" role="status"></p>
-      </form>
-      <p class="detail-copy"><button class="text-link" type="button" id="change-password" style="background:none;border:0;padding:0;cursor:pointer;font:inherit">Change password</button></p>
       <div id="staff-list" hidden>
         <div class="staff-bar">
           <p class="detail-copy" id="staff-count"></p>
           <button class="btn btn-light" type="button" id="staff-logout">Log out</button>
         </div>
+        <form class="login-fields staff-password" id="staff-password-form">
+          <h2>Staff password</h2>
+          <p class="detail-copy">Change the password for staff access. Euroza sends one confirmation email to info.eurozaglobal@gmail.com. The password changes only after that email is opened.</p>
+          <label>Current password
+            <input type="password" name="currentPassword" autocomplete="current-password" required>
+          </label>
+          <label>New password
+            <input type="password" name="newPassword" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label>Confirm new password
+            <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="btn" type="submit">Send confirmation email</button>
+          <p class="form-note" id="staff-password-note" role="status"></p>
+        </form>
         <div class="inbox-list" id="staff-rows"></div>
       </div>
     </div>
@@ -95,14 +99,14 @@
   var note = document.getElementById("staff-note");
   var codeForm = document.getElementById("code-form");
   var codeNote = document.getElementById("code-note");
-  var resetForm = document.getElementById("reset-form");
-  var resetNote = document.getElementById("reset-note");
-  var changeButton = document.getElementById("change-password");
+  var passwordForm = document.getElementById("staff-password-form");
+  var passwordNote = document.getElementById("staff-password-note");
   var list = document.getElementById("staff-list");
   var rows = document.getElementById("staff-rows");
   var count = document.getElementById("staff-count");
   var logout = document.getElementById("staff-logout");
   var intro = document.getElementById("staff-intro");
+  var verifyMessage = "";
 
   function escapeHtml(value) {
     return String(value || "").replace(/[&<>"']/g, function (char) {
@@ -138,8 +142,6 @@
     note.textContent = "";
     form.hidden = true;
     codeForm.hidden = true;
-    resetForm.hidden = true;
-    changeButton.hidden = true;
     list.hidden = false;
     intro.textContent = "These are the names and messages saved from the public site. Log out when you are finished.";
     count.textContent = customers.length === 1 ? "1 record" : customers.length + " records";
@@ -160,22 +162,47 @@
     return "That email or password is not right.";
   }
 
-  fetch("/api/staff", { headers: { Accept: "application/json" } }).then(function (response) {
-    return response.json();
-  }).then(function (session) {
-    if (!session.ready) {
-      form.hidden = false;
-      note.textContent = "This is the staff sign-in. There is no separate signup page. The password box starts working after the office password is saved in Cursor.";
-      return;
-    }
-    if (!session.signedIn) {
-      note.textContent = "After the password is accepted, open the email at info.eurozaglobal@gmail.com and type the code.";
-      return;
-    }
-    showRecords(session.customers || []);
-  }).catch(function () {
-    note.textContent = "The staff page could not be opened. Refresh and try again.";
-  });
+  function loadSession() {
+    fetch("/api/staff", { headers: { Accept: "application/json" } }).then(function (response) {
+      return response.json();
+    }).then(function (session) {
+      if (!session.ready) {
+        form.hidden = false;
+        note.textContent = verifyMessage || "This is the staff sign-in. There is no separate signup page. The password box starts working after the office password is saved in Cursor.";
+        return;
+      }
+      if (!session.signedIn) {
+        note.textContent = verifyMessage || "After the password is accepted, open the email at info.eurozaglobal@gmail.com and type the code.";
+        return;
+      }
+      showRecords(session.customers || []);
+      if (verifyMessage) passwordNote.textContent = verifyMessage;
+    }).catch(function () {
+      note.textContent = verifyMessage || "The staff page could not be opened. Refresh and try again.";
+    });
+  }
+
+  var verifyToken = new URLSearchParams(window.location.search).get("verify");
+  if (verifyToken) {
+    history.replaceState(null, "", "staff.html");
+    note.textContent = "Checking the confirmation link.";
+    postStaff({ action: "verify-password", token: verifyToken }).then(function (result) {
+      verifyMessage = result.ok
+        ? "The staff password is changed. Sign in with the new password."
+        : errorText(result.body);
+      if (!result.ok && verifyMessage === "That email or password is not right.") {
+        verifyMessage = "This confirmation link is not valid or it has expired. The staff password is unchanged.";
+      }
+      note.textContent = verifyMessage;
+      loadSession();
+    }).catch(function () {
+      verifyMessage = "This confirmation link is not valid or it has expired. The staff password is unchanged.";
+      note.textContent = verifyMessage;
+      loadSession();
+    });
+  } else {
+    loadSession();
+  }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -214,32 +241,31 @@
     });
   });
 
-  changeButton.addEventListener("click", function () {
-    resetNote.textContent = "Sending the change code to the office email.";
-    resetForm.hidden = false;
-    postStaff({ action: "reset", email: form.querySelector("[name=email]").value }).then(function (result) {
-      resetNote.textContent = result.ok ? "If that is the office mailbox, the code is in the inbox. Type it with the new password." : errorText(result.body);
-    }).catch(function () {
-      resetNote.textContent = "The change code could not be sent. Try again in a minute.";
-    });
-  });
-
-  resetForm.addEventListener("submit", function (event) {
+  passwordForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    var data = new FormData(resetForm);
-    resetNote.textContent = "Saving the new password.";
-    postStaff({ action: "new-password", code: data.get("code"), password: data.get("password") }).then(function (result) {
+    var data = new FormData(passwordForm);
+    var submit = passwordForm.querySelector("button");
+    submit.disabled = true;
+    passwordNote.textContent = "Sending the confirmation email to info.eurozaglobal@gmail.com.";
+    postStaff({
+      action: "change-password",
+      currentPassword: data.get("currentPassword"),
+      newPassword: data.get("newPassword"),
+      confirmPassword: data.get("confirmPassword")
+    }).then(function (result) {
       if (!result.ok) {
-        resetNote.textContent = errorText(result.body);
+        passwordNote.textContent = errorText(result.body);
+        if (passwordNote.textContent === "That email or password is not right.") {
+          passwordNote.textContent = "The verification email was not sent. The staff password is unchanged.";
+        }
         return;
       }
-      resetForm.reset();
-      resetForm.hidden = true;
-      form.hidden = false;
-      codeForm.hidden = true;
-      note.textContent = "The new password is saved. Sign in with it, then type the new code from the office email.";
+      passwordForm.reset();
+      passwordNote.textContent = "A confirmation email was sent to info.eurozaglobal@gmail.com. The password stays the same until that email is opened.";
     }).catch(function () {
-      resetNote.textContent = "The new password could not be saved. Try again in a minute.";
+      passwordNote.textContent = "The verification email was not sent. The staff password is unchanged.";
+    }).finally(function () {
+      submit.disabled = false;
     });
   });
 
@@ -252,7 +278,6 @@
       list.hidden = true;
       form.hidden = false;
       codeForm.hidden = true;
-      changeButton.hidden = false;
       rows.innerHTML = "";
       note.textContent = "You are logged out.";
       intro.textContent = "Sign in with the office email to see names, emails, phone numbers, and messages saved from the site.";

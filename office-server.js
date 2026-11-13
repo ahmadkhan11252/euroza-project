@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 import { clientAddress } from "./lib/client.js";
-import { beginLogin, confirmCode, confirmReset, endSession, requestReset, sessionCustomers, staffReady } from "./lib/staff.js";
+import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "./lib/staff.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -83,6 +83,16 @@ function readBody(request) {
     });
     request.on("error", reject);
   });
+}
+
+function requestOrigin(request) {
+  const forwardedHost = request.headers["x-forwarded-host"];
+  const forwardedProto = request.headers["x-forwarded-proto"];
+  const hostHeader = typeof forwardedHost === "string" && forwardedHost ? forwardedHost : (request.headers.host || "");
+  const host = String(hostHeader).split(",")[0].trim();
+  const proto = typeof forwardedProto === "string" && forwardedProto.split(",")[0].trim() === "https" ? "https" : "http";
+  if (!host) return "";
+  return proto + "://" + host;
 }
 
 function clientKey(request) {
@@ -189,10 +199,32 @@ const server = http.createServer(async function (request, response) {
         return;
       }
       const ip = clientKey(request);
+      if (body.action === "change-password") {
+        const change = await requestPasswordChange(readStaffToken(request), body.currentPassword, body.newPassword, body.confirmPassword, requestOrigin(request));
+        if (change.status !== 200) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 600);
+          });
+          sendJson(response, request, change.status, { error: change.error });
+          return;
+        }
+        sendJson(response, request, 200, { ok: true, sentTo: change.sentTo });
+        return;
+      }
+      if (body.action === "verify-password") {
+        const confirmed = await confirmPasswordChange(body.token);
+        if (confirmed.status !== 200) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 600);
+          });
+          sendJson(response, request, confirmed.status, { error: confirmed.error });
+          return;
+        }
+        sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, "") });
+        return;
+      }
       let result;
-      if (body.action === "reset") result = await requestReset(body.email);
-      else if (body.action === "new-password") result = await confirmReset(body.code, body.password, ip);
-      else if (body.action === "code") result = await confirmCode(body.code, ip);
+      if (body.action === "code") result = await confirmCode(body.code, ip);
       else result = await beginLogin(body.email, body.password, ip);
       if (result.status !== 200) {
         await new Promise(function (resolve) {
