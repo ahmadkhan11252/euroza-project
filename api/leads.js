@@ -1,8 +1,8 @@
 import { normalizeLead, saveLead, tooMany } from "../lib/leads.js";
+import { clientAddress } from "../lib/client.js";
 
 function clientKey(request) {
-  const forwarded = request.headers.get("x-forwarded-for") || "";
-  return forwarded.split(",")[0].trim() || "unknown";
+  return clientAddress(request.headers.get("x-forwarded-for"), "");
 }
 
 export async function POST(request) {

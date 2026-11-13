@@ -2,8 +2,9 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listLeads, normalizeLead, saveLead, tooMany } from "./lib/leads.js";
-import { loginResult, sessionValid, staffReady } from "./lib/staff.js";
+import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
+import { clientAddress } from "./lib/client.js";
+import { beginLogin, confirmCode, confirmReset, endSession, requestReset, sessionCustomers, staffReady } from "./lib/staff.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {
@@ -85,9 +86,7 @@ function readBody(request) {
 }
 
 function clientKey(request) {
-  const forwarded = request.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) return forwarded.split(",")[0].trim();
-  return request.socket.remoteAddress || "unknown";
+  return clientAddress(request.headers["x-forwarded-for"], request.socket.remoteAddress);
 }
 
 const publicFiles = new Set([
@@ -156,12 +155,14 @@ const server = http.createServer(async function (request, response) {
   }
 
   if (url.pathname === "/api/staff" && request.method === "GET") {
-    if (!staffReady() || !sessionValid(readStaffToken(request))) {
-      sendJson(response, request, 200, { ready: staffReady(), signedIn: false, customers: [] });
-      return;
-    }
     try {
-      sendJson(response, request, 200, { ready: true, signedIn: true, customers: await listLeads() });
+      const ready = await staffReady();
+      const customers = ready ? await sessionCustomers(readStaffToken(request)) : null;
+      if (!customers) {
+        sendJson(response, request, 200, { ready, signedIn: false, customers: [] });
+        return;
+      }
+      sendJson(response, request, 200, { ready: true, signedIn: true, customers });
     } catch (error) {
       console.error("Could not read customer records.");
       sendJson(response, request, 500, { error: "The customer list could not be opened." });
@@ -181,75 +182,33 @@ const server = http.createServer(async function (request, response) {
       sendJson(response, request, 400, { error: "Enter the office email and password." });
       return;
     }
-    if (body.action === "logout") {
-      sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, "") });
-      return;
-    }
-    const result = loginResult(body.email, body.password);
-    if (result.status !== 200) {
-      await new Promise(function (resolve) {
-        setTimeout(resolve, 600);
-      });
-      sendJson(response, request, result.status, { error: result.error });
-      return;
-    }
     try {
-      sendJson(response, request, 200, { ok: true, customers: await listLeads() }, { "Set-Cookie": staffCookie(request, result.token) });
+      if (body.action === "logout") {
+        await endSession(readStaffToken(request));
+        sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, "") });
+        return;
+      }
+      const ip = clientKey(request);
+      let result;
+      if (body.action === "reset") result = await requestReset(body.email);
+      else if (body.action === "new-password") result = await confirmReset(body.code, body.password, ip);
+      else if (body.action === "code") result = await confirmCode(body.code, ip);
+      else result = await beginLogin(body.email, body.password, ip);
+      if (result.status !== 200) {
+        await new Promise(function (resolve) {
+          setTimeout(resolve, 600);
+        });
+        sendJson(response, request, result.status, { error: result.error });
+        return;
+      }
+      if (result.token) {
+        sendJson(response, request, 200, { ok: true, customers: result.customers }, { "Set-Cookie": staffCookie(request, result.token) });
+        return;
+      }
+      sendJson(response, request, 200, { ok: true, step: result.step || "reset" });
     } catch (error) {
-      console.error("Could not read customer records.");
-      sendJson(response, request, 500, { error: "The customer list could not be opened." });
-    }
-    return;
-  }
-
-  if (url.pathname === "/api/staff/session" && request.method === "GET") {
-    sendJson(response, request, 200, {
-      ready: staffReady(),
-      signedIn: sessionValid(readStaffToken(request))
-    });
-    return;
-  }
-
-  if (url.pathname === "/api/staff/login" && request.method === "POST") {
-    let body;
-    try {
-      body = await readBody(request);
-    } catch (error) {
-      sendJson(response, request, 400, { error: "Enter the office email and password." });
-      return;
-    }
-    if (!body || typeof body !== "object") {
-      sendJson(response, request, 400, { error: "Enter the office email and password." });
-      return;
-    }
-    const result = loginResult(body.email, body.password);
-    if (result.status !== 200) {
-      await new Promise(function (resolve) {
-        setTimeout(resolve, 600);
-      });
-      sendJson(response, request, result.status, { error: result.error });
-      return;
-    }
-    sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, result.token) });
-    return;
-  }
-
-  if (url.pathname === "/api/staff/logout" && request.method === "POST") {
-    sendJson(response, request, 200, { ok: true }, { "Set-Cookie": staffCookie(request, "") });
-    return;
-  }
-
-  if (url.pathname === "/api/staff/customers" && request.method === "GET") {
-    if (!staffReady() || !sessionValid(readStaffToken(request))) {
-      sendJson(response, request, 401, { error: "Sign in on the staff page." });
-      return;
-    }
-    try {
-      const customers = await listLeads();
-      sendJson(response, request, 200, { customers: customers });
-    } catch (error) {
-      console.error("Could not read customer records.");
-      sendJson(response, request, 500, { error: "The customer list could not be opened." });
+      console.error("Could not complete the staff sign-in.");
+      sendJson(response, request, 500, { error: "Sign-in could not be completed. Try again in a minute." });
     }
     return;
   }

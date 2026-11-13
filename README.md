@@ -4,14 +4,14 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-To receive customer names and messages, start the site with Node. To open the staff list, set `STAFF_PASSWORD` in the environment to the office password. Do not commit that password.
+To receive customer names and messages, start the site with Node. Set `STAFF_PASSWORD` to the office password and `STAFF_SMTP_PASSWORD` to a Google app password for info.eurozaglobal@gmail.com. Do not commit either value. The customer list stays hidden until a code emailed to that inbox is entered.
 
 ```bash
 npm install
 npm start
 ```
 
-Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. Sign in at http://127.0.0.1:8743/staff.html with `info.eurozaglobal@gmail.com` and that password to read the saved records. A plain preview without saving messages can still use `python3 -m http.server 8741`.
+Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with info.eurozaglobal@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
 
 ## Case dashboard
 

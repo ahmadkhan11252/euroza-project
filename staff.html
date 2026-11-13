@@ -44,7 +44,7 @@
     <div class="form-card" id="staff-card">
       <span class="eyebrow">STAFF</span>
       <h1 class="detail-title">Customer records</h1>
-      <p class="detail-copy" id="staff-intro">Sign in with the office email to see names, emails, phone numbers, and messages saved from the site.</p>
+      <p class="detail-copy" id="staff-intro">Sign in with the office email. Euroza then emails a code to that inbox. The customer list stays hidden until you type the code.</p>
       <form class="login-fields" id="staff-form">
         <label>Office email
           <input type="email" name="email" autocomplete="username" value="info.eurozaglobal@gmail.com" required>
@@ -55,6 +55,25 @@
         <button class="btn" type="submit">Sign in</button>
         <p class="form-note" id="staff-note" role="status">Loading the staff page.</p>
       </form>
+      <form class="login-fields" id="code-form" hidden>
+        <label>Code from the office email
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        </label>
+        <button class="btn" type="submit">Show records</button>
+        <p class="form-note" id="code-note" role="status"></p>
+      </form>
+      <form class="login-fields" id="reset-form" hidden>
+        <p class="detail-copy">Euroza sends the change code only to info.eurozaglobal@gmail.com. The old password stops working after you save the new one.</p>
+        <label>Code from the email
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        </label>
+        <label>New password
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button class="btn" type="submit">Save new password</button>
+        <p class="form-note" id="reset-note" role="status"></p>
+      </form>
+      <p class="detail-copy"><button class="text-link" type="button" id="change-password" style="background:none;border:0;padding:0;cursor:pointer;font:inherit">Change password</button></p>
       <div id="staff-list" hidden>
         <div class="staff-bar">
           <p class="detail-copy" id="staff-count"></p>
@@ -67,13 +86,18 @@
 </section>
 </main>
 <footer>
-  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a> &nbsp; · &nbsp; <a href="staff.html">Staff</a></span></div>
+  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a></span></div>
 </footer>
 <script src="script.js?v=19"></script>
 <script>
 (function () {
   var form = document.getElementById("staff-form");
   var note = document.getElementById("staff-note");
+  var codeForm = document.getElementById("code-form");
+  var codeNote = document.getElementById("code-note");
+  var resetForm = document.getElementById("reset-form");
+  var resetNote = document.getElementById("reset-note");
+  var changeButton = document.getElementById("change-password");
   var list = document.getElementById("staff-list");
   var rows = document.getElementById("staff-rows");
   var count = document.getElementById("staff-count");
@@ -98,9 +122,24 @@
     return date.toLocaleString();
   }
 
+  function postStaff(body) {
+    return fetch("/api/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().then(function (payload) {
+        return { ok: response.ok, body: payload };
+      });
+    });
+  }
+
   function showRecords(customers) {
     note.textContent = "";
     form.hidden = true;
+    codeForm.hidden = true;
+    resetForm.hidden = true;
+    changeButton.hidden = true;
     list.hidden = false;
     intro.textContent = "These are the names and messages saved from the public site. Log out when you are finished.";
     count.textContent = customers.length === 1 ? "1 record" : customers.length + " records";
@@ -126,11 +165,11 @@
   }).then(function (session) {
     if (!session.ready) {
       form.hidden = false;
-      note.textContent = "This is the staff sign-in. There is no separate signup page. The office email is already filled in. The password box starts working after the office password is saved in Cursor and the site is published again.";
+      note.textContent = "This is the staff sign-in. There is no separate signup page. The password box starts working after the office password is saved in Cursor.";
       return;
     }
     if (!session.signedIn) {
-      note.textContent = "";
+      note.textContent = "After the password is accepted, open the email at info.eurozaglobal@gmail.com and type the code.";
       return;
     }
     showRecords(session.customers || []);
@@ -142,23 +181,65 @@
     event.preventDefault();
     var data = new FormData(form);
     note.textContent = "Checking the office email and password.";
-    fetch("/api/staff", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: data.get("email"), password: data.get("password") })
-    }).then(function (response) {
-      return response.json().then(function (body) {
-        return { ok: response.ok, body: body };
-      });
-    }).then(function (result) {
+    postStaff({ email: data.get("email"), password: data.get("password") }).then(function (result) {
       if (!result.ok) {
         note.textContent = errorText(result.body);
         return;
       }
       form.querySelector("[name=password]").value = "";
-      showRecords((result.body && result.body.customers) || []);
+      if (result.body && result.body.step === "code") {
+        form.hidden = true;
+        codeForm.hidden = false;
+        codeNote.textContent = "A code was sent to info.eurozaglobal@gmail.com. Type it here. No customer names are shown until the code is right.";
+        return;
+      }
+      note.textContent = "Sign-in could not be completed. Try again in a minute.";
     }).catch(function () {
       note.textContent = "Sign-in could not be completed. Try again in a minute.";
+    });
+  });
+
+  codeForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = new FormData(codeForm);
+    codeNote.textContent = "Checking the code.";
+    postStaff({ action: "code", code: data.get("code") }).then(function (result) {
+      if (!result.ok) {
+        codeNote.textContent = errorText(result.body);
+        return;
+      }
+      showRecords((result.body && result.body.customers) || []);
+    }).catch(function () {
+      codeNote.textContent = "Sign-in could not be completed. Try again in a minute.";
+    });
+  });
+
+  changeButton.addEventListener("click", function () {
+    resetNote.textContent = "Sending the change code to the office email.";
+    resetForm.hidden = false;
+    postStaff({ action: "reset", email: form.querySelector("[name=email]").value }).then(function (result) {
+      resetNote.textContent = result.ok ? "If that is the office mailbox, the code is in the inbox. Type it with the new password." : errorText(result.body);
+    }).catch(function () {
+      resetNote.textContent = "The change code could not be sent. Try again in a minute.";
+    });
+  });
+
+  resetForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = new FormData(resetForm);
+    resetNote.textContent = "Saving the new password.";
+    postStaff({ action: "new-password", code: data.get("code"), password: data.get("password") }).then(function (result) {
+      if (!result.ok) {
+        resetNote.textContent = errorText(result.body);
+        return;
+      }
+      resetForm.reset();
+      resetForm.hidden = true;
+      form.hidden = false;
+      codeForm.hidden = true;
+      note.textContent = "The new password is saved. Sign in with it, then type the new code from the office email.";
+    }).catch(function () {
+      resetNote.textContent = "The new password could not be saved. Try again in a minute.";
     });
   });
 
@@ -170,6 +251,8 @@
     }).finally(function () {
       list.hidden = true;
       form.hidden = false;
+      codeForm.hidden = true;
+      changeButton.hidden = false;
       rows.innerHTML = "";
       note.textContent = "You are logged out.";
       intro.textContent = "Sign in with the office email to see names, emails, phone numbers, and messages saved from the site.";
