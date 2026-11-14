@@ -132,6 +132,50 @@
     localStorage.setItem(SESSION_KEY, user.email);
   }
 
+  function signInLocal(profile) {
+    var accounts = readAccounts();
+    var existing = accounts[profile.email] || {};
+    saveUser({
+      firstName: existing.firstName || profile.firstName,
+      lastName: existing.lastName || profile.lastName,
+      email: profile.email,
+      phone: existing.phone || profile.phone || "",
+      savedRoles: existing.savedRoles || [],
+      documents: existing.documents || { passport: false, cv: false, certificates: false, photo: false },
+      enquiries: existing.enquiries || [],
+      applications: existing.applications || []
+    });
+  }
+
+  function postJson(url, payload) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+    }, 30000);
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      clearTimeout(timer);
+      return response.json().then(function (body) {
+        return { ok: response.ok, status: response.status, body: body && typeof body === "object" ? body : {} };
+      }, function () {
+        return { ok: false, status: response.status, body: {} };
+      });
+    }).catch(function () {
+      clearTimeout(timer);
+      return { ok: false, status: 0, body: {} };
+    });
+  }
+
+  function accountError(result, fallback) {
+    var body = result && result.body;
+    if (body && typeof body.error === "string" && body.error) return body.error;
+    return fallback;
+  }
+
   function sendToOffice(payload) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () {
@@ -314,27 +358,145 @@
 
   var loginForm = document.getElementById("login-form");
   var loginNote = document.getElementById("login-note");
+  var forgotForm = document.getElementById("forgot-form");
+  var forgotNote = document.getElementById("forgot-note");
+  var resetForm = document.getElementById("reset-form");
+  var resetNote = document.getElementById("reset-note");
+  var loginTitle = document.getElementById("login-title");
+  var loginCopy = document.getElementById("login-copy");
   if (loginForm && loginNote && !document.getElementById("dashboard-root")) {
-    if (currentUser() && document.body.getAttribute("data-page") === "login") {
+    var authParams = new URLSearchParams(window.location.search);
+    var verifyToken = authParams.get("verify") || "";
+    var resetToken = authParams.get("reset") || "";
+    if (currentUser() && !verifyToken && !resetToken && document.body.getAttribute("data-page") === "login") {
       finishAuth(roleFromQuery());
     }
+
+    function showPane(which) {
+      loginForm.hidden = which !== "login";
+      if (forgotForm) forgotForm.hidden = which !== "forgot";
+      if (resetForm) resetForm.hidden = which !== "reset";
+      if (loginTitle) {
+        loginTitle.textContent = which === "forgot" ? "Forgot password" : which === "reset" ? "Choose a new password" : "Log in";
+      }
+      if (loginCopy) {
+        if (which === "forgot") {
+          loginCopy.textContent = "Enter the email on your account. If it is registered, Euroza sends a reset link to that address. The link works once and expires after 30 minutes.";
+        } else if (which === "reset") {
+          loginCopy.textContent = "Choose a new password for your Euroza account. This link works once. If it has expired, ask for another from the sign-in page.";
+        } else {
+          loginCopy.textContent = "Sign in with the email and password for your Euroza account. Open the verification link in your email before the first sign-in. You can see your application numbers, the status of each file, and the work permits you can start.";
+        }
+      }
+    }
+
+    var forgotOpen = document.getElementById("forgot-open");
+    var forgotClose = document.getElementById("forgot-close");
+    if (forgotOpen && forgotForm) {
+      forgotOpen.addEventListener("click", function () {
+        showPane("forgot");
+        if (forgotNote) forgotNote.textContent = "";
+        var field = forgotForm.querySelector("[name=email]");
+        if (field) field.focus();
+      });
+    }
+    if (forgotClose) {
+      forgotClose.addEventListener("click", function () {
+        showPane("login");
+      });
+    }
+    if (resetToken && resetForm) showPane("reset");
+    if (verifyToken) {
+      showPane("login");
+      loginNote.textContent = "Checking the verification link.";
+      postJson("/api/account", { action: "verify", token: verifyToken }).then(function (result) {
+        loginNote.textContent = result.ok
+          ? "Your email is verified. Sign in with your password."
+          : accountError(result, "This verification link is not valid or it has expired.");
+      });
+    }
+
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = new FormData(loginForm);
       var email = String(data.get("email") || "").trim().toLowerCase();
-      if (!emailPattern.test(email)) {
-        loginNote.textContent = "Enter the email you used on this device.";
+      var password = String(data.get("password") || "");
+      if (!emailPattern.test(email) || !password) {
+        loginNote.textContent = "Enter the email and password for your account.";
         return;
       }
-      var account = readAccounts()[email];
-      if (!account) {
-        loginNote.textContent = "No account with that email is saved on this device. Create one first.";
-        return;
-      }
-      localStorage.setItem(SESSION_KEY, email);
-      loginNote.textContent = "Signed in. Opening your dashboard.";
-      finishAuth(roleFromQuery());
+      var submit = loginForm.querySelector("button[type=submit]");
+      if (submit) submit.disabled = true;
+      loginNote.textContent = "Checking your email and password.";
+      postJson("/api/account", { action: "login", email: email, password: password }).then(function (result) {
+        if (submit) submit.disabled = false;
+        var passwordField = loginForm.querySelector("[name=password]");
+        if (passwordField) passwordField.value = "";
+        if (!result.ok || !result.body.user || !result.body.user.email) {
+          loginNote.textContent = accountError(result, "That email or password is not right.");
+          return;
+        }
+        signInLocal(result.body.user);
+        loginNote.textContent = "Signed in. Opening your dashboard.";
+        finishAuth(roleFromQuery());
+      });
     });
+
+    if (forgotForm && forgotNote) {
+      forgotForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var data = new FormData(forgotForm);
+        var email = String(data.get("email") || "").trim().toLowerCase();
+        if (!emailPattern.test(email)) {
+          forgotNote.textContent = "Enter the email on the account.";
+          return;
+        }
+        var submit = forgotForm.querySelector("button[type=submit]");
+        if (submit) submit.disabled = true;
+        forgotNote.textContent = "Sending the reset email.";
+        postJson("/api/account", { action: "forgot", email: email }).then(function (result) {
+          if (submit) submit.disabled = false;
+          if (!result.ok) {
+            forgotNote.textContent = accountError(result, "The reset email was not sent. Your password is unchanged.");
+            return;
+          }
+          forgotForm.reset();
+          forgotNote.textContent = "If an account uses that email, a reset link is on its way. It works once and then expires.";
+        });
+      });
+    }
+
+    if (resetForm && resetNote) {
+      resetForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var data = new FormData(resetForm);
+        var password = String(data.get("password") || "");
+        var confirm = String(data.get("confirm") || "");
+        if (password.length < 8 || password.length > 200 || password !== confirm) {
+          resetNote.textContent = "Use 8 to 200 characters, and enter the same password twice.";
+          return;
+        }
+        var submit = resetForm.querySelector("button[type=submit]");
+        if (submit) submit.disabled = true;
+        resetNote.textContent = "Saving the new password.";
+        postJson("/api/account", {
+          action: "reset",
+          token: resetToken,
+          password: password,
+          confirm: confirm
+        }).then(function (result) {
+          if (submit) submit.disabled = false;
+          resetForm.reset();
+          if (!result.ok) {
+            resetNote.textContent = accountError(result, "This reset link is not valid or it has expired. Your password is unchanged.");
+            return;
+          }
+          localStorage.removeItem(SESSION_KEY);
+          showPane("login");
+          loginNote.textContent = "Your password is saved. Sign in with the new password.";
+        });
+      });
+    }
   }
 
   var registerForm = document.getElementById("register-form");
@@ -355,7 +517,10 @@
       var lastName = String(data.get("last_name") || "").trim();
       var email = String(data.get("email") || "").trim().toLowerCase();
       var phone = String(data.get("phone") || "").trim();
+      var password = String(data.get("password") || "");
+      var confirm = String(data.get("confirm") || "");
       var phoneDigits = phone.replace(/\D/g, "");
+      var submit = registerForm.querySelector("button[type=submit]");
       if (!firstName || !lastName || !emailPattern.test(email)) {
         registerNote.textContent = "First name, last name, and email are required. Phone can be left empty.";
         return;
@@ -364,37 +529,45 @@
         registerNote.textContent = "Add a phone number we can read, or leave the phone field empty.";
         return;
       }
-      if (readAccounts()[email]) {
-        registerNote.textContent = "An account with this email is already on this device. Log in instead.";
+      if (password.length < 8 || password.length > 200 || password !== confirm) {
+        registerNote.textContent = "Use 8 to 200 characters, and enter the same password twice.";
         return;
       }
-      saveUser({
+      if (submit) submit.disabled = true;
+      registerNote.textContent = "Sending a verification email.";
+      postJson("/api/account", {
+        action: "register",
         firstName: firstName,
         lastName: lastName,
         email: email,
         phone: phone,
-        savedRoles: [],
-        documents: { passport: false, cv: false, certificates: false, photo: false },
-        enquiries: [],
-        applications: []
-      });
-      var website = String(data.get("website") || "");
-      registerNote.textContent = "Account created. Sending your name and email to the Euroza office.";
-      sendToOffice({
-        kind: "account",
-        firstName: firstName,
-        lastName: lastName,
-        name: firstName + " " + lastName,
-        email: email,
-        phone: phone,
-        topic: "New account",
-        message: "First name: " + firstName + "\nLast name: " + lastName,
-        website: website
+        password: password,
+        confirm: confirm,
+        website: String(data.get("website") || "")
+      }).then(function (result) {
+        if (!result.ok) {
+          registerNote.textContent = accountError(result, "The verification email was not sent. The account was not created.");
+          if (submit) submit.disabled = false;
+          return null;
+        }
+        return sendToOffice({
+          kind: "account",
+          firstName: firstName,
+          lastName: lastName,
+          name: firstName + " " + lastName,
+          email: email,
+          phone: phone,
+          topic: "New account",
+          message: "First name: " + firstName + "\nLast name: " + lastName,
+          website: String(data.get("website") || "")
+        });
       }).then(function (saved) {
+        if (saved == null) return;
+        registerForm.reset();
         registerNote.textContent = saved
-          ? "The Euroza office has your name and email. Opening your dashboard."
-          : "Your account is on this device. The office did not receive it, so use the contact page if you still need a reply.";
-        window.setTimeout(function () { finishAuth(roleFromQuery()); }, 700);
+          ? "Check your email for a verification link. You can sign in after you open it. The link expires."
+          : "Check your email for a verification link. You can sign in after you open it. The office did not receive your name, so use the contact page if you still need a reply.";
+        if (submit) submit.disabled = false;
       });
     });
   }

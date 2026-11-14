@@ -2,6 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { handleAccount } from "./lib/accounts.js";
 import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 import { clientAddress } from "./lib/client.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "./lib/staff.js";
@@ -161,6 +162,35 @@ const server = http.createServer(async function (request, response) {
       return;
     }
     sendJson(response, request, 405, { error: "That action is not available." });
+    return;
+  }
+
+  if (url.pathname === "/api/account") {
+    if (request.method !== "POST") {
+      sendJson(response, request, 405, { error: "That action is not available." }, { "Cache-Control": "no-store" });
+      return;
+    }
+    let body;
+    try {
+      body = await readBody(request);
+    } catch (error) {
+      sendJson(response, request, 400, { error: "The account request could not be read." }, { "Cache-Control": "no-store" });
+      return;
+    }
+    let result;
+    try {
+      result = await handleAccount(body, clientKey(request), requestOrigin(request));
+    } catch (error) {
+      console.error("Could not complete the account request.");
+      sendJson(response, request, 500, { error: "The account could not be updated." }, { "Cache-Control": "no-store" });
+      return;
+    }
+    if (body && body.action === "login" && result.status !== 200) {
+      await new Promise(function (resolve) {
+        setTimeout(resolve, 600);
+      });
+    }
+    sendJson(response, request, result.status, result.body, { "Cache-Control": "no-store" });
     return;
   }
 
