@@ -48,7 +48,7 @@
       <p class="detail-copy" id="staff-intro">Sign in with the office email. Euroza then emails a code to that inbox. The customer list stays hidden until you type the code.</p>
       <form class="login-fields" id="staff-form">
         <label>Office email
-          <input type="email" name="email" autocomplete="username" value="info.eurozaglobal@gmail.com" required>
+          <input type="email" name="email" autocomplete="username" value="ahmaddkhan1332@gmail.com" required>
         </label>
         <label>Office password
           <input type="password" name="password" autocomplete="current-password" required>
@@ -70,7 +70,7 @@
         </div>
         <form class="login-fields staff-password" id="staff-password-form">
           <h2>Staff password</h2>
-          <p class="detail-copy">Change the password for staff access. Euroza sends one confirmation email to info.eurozaglobal@gmail.com. The password changes only after that email is opened.</p>
+          <p class="detail-copy">Change the password for staff access. Euroza sends one confirmation email to ahmaddkhan1332@gmail.com. The password changes only after that email is opened.</p>
           <label>Current password
             <input type="password" name="currentPassword" autocomplete="current-password" required>
           </label>
@@ -172,7 +172,7 @@
         return;
       }
       if (!session.signedIn) {
-        note.textContent = verifyMessage || "After the password is accepted, open the email at info.eurozaglobal@gmail.com and type the code.";
+        note.textContent = verifyMessage || "After the password is accepted, open the email at ahmaddkhan1332@gmail.com and type the code.";
         return;
       }
       showRecords(session.customers || []);
@@ -217,7 +217,7 @@
       if (result.body && result.body.step === "code") {
         form.hidden = true;
         codeForm.hidden = false;
-        codeNote.textContent = "A code was sent to info.eurozaglobal@gmail.com. Type it here. No customer names are shown until the code is right.";
+        codeNote.textContent = "A code was sent to ahmaddkhan1332@gmail.com. Type it here. No customer names are shown until the code is right.";
         return;
       }
       note.textContent = "Sign-in could not be completed. Try again in a minute.";
@@ -246,7 +246,7 @@
     var data = new FormData(passwordForm);
     var submit = passwordForm.querySelector("button");
     submit.disabled = true;
-    passwordNote.textContent = "Sending the confirmation email to info.eurozaglobal@gmail.com.";
+    passwordNote.textContent = "Sending the confirmation email to ahmaddkhan1332@gmail.com.";
     postStaff({
       action: "change-password",
       currentPassword: data.get("currentPassword"),
@@ -261,7 +261,7 @@
         return;
       }
       passwordForm.reset();
-      passwordNote.textContent = "A confirmation email was sent to info.eurozaglobal@gmail.com. The password stays the same until that email is opened.";
+      passwordNote.textContent = "A confirmation email was sent to ahmaddkhan1332@gmail.com. The password stays the same until that email is opened.";
     }).catch(function () {
       passwordNote.textContent = "The verification email was not sent. The staff password is unchanged.";
     }).finally(function () {

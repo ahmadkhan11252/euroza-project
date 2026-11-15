@@ -67,7 +67,7 @@ router.post("/", validate(startSchema), async (req, res) => {
     programName: match.route.programName,
     currentStep: 1,
     status: "started",
-    nextStepText: "Email info.eurozaglobal@gmail.com or call +39 328 049 6165 and quote this file. Euroza does not decide the visa."
+    nextStepText: "Email ahmaddkhan1332@gmail.com or call +39 328 049 6165 and quote this file. Euroza does not decide the visa."
   });
   await DocumentFile.create({
     application: application._id,

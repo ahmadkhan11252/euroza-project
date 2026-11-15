@@ -4,16 +4,16 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-To receive customer names and messages, start the site with Node. Set `STAFF_PASSWORD` to the office password and `STAFF_SMTP_PASSWORD` to a Google app password for info.eurozaglobal@gmail.com. Do not commit either value. The customer list stays hidden until a code emailed to that inbox is entered.
+To receive customer names and messages, start the site with Node. Set `STAFF_PASSWORD` to the office password and `STAFF_SMTP_PASSWORD` to a Google app password for ahmaddkhan1332@gmail.com. Do not commit either value. The customer list stays hidden until a code emailed to that inbox is entered.
 
 ```bash
 npm install
 npm start
 ```
 
-Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with info.eurozaglobal@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
+Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with ahmaddkhan1332@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
 
-After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to info.eurozaglobal@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
+After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to ahmaddkhan1332@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
 
 A public account asks for a password. Euroza stores a hash of it, then emails a one-time verification link to the address the person entered. That link expires after 24 hours. Sign-in stays closed until the link is opened. If the message cannot be sent, the account is not created. On the sign-in page, Forgot password asks for an email and does not say whether that address is registered. When the account exists, Euroza emails a reset link that works once and expires after 30 minutes. The password stays the same if that message cannot be sent. Those messages use the same office mail password, `STAFF_SMTP_PASSWORD`. Do not commit it. If `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` are set, customer mail uses those instead.
 

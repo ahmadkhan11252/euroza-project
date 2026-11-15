@@ -149,7 +149,7 @@ export class CountryDeskPage {
     this.api.startApplication(place.id, item.id).subscribe({
       next: () => {
         this.busy.set("");
-        this.note.set("The file is open. Email info.eurozaglobal@gmail.com or call +39 328 049 6165 when you want the team to look at it.");
+        this.note.set("The file is open. Email ahmaddkhan1332@gmail.com or call +39 328 049 6165 when you want the team to look at it.");
         this.load();
       },
       error: (error: HttpErrorResponse) => {

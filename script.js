@@ -768,7 +768,7 @@
       draft = {
         subject: subject,
         body: body,
-        mailto: "mailto:info.eurozaglobal@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
+        mailto: "mailto:ahmaddkhan1332@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
       };
       sendSubject.textContent = subject;
       messagePreview.textContent = body;
@@ -797,8 +797,8 @@
         if (panelTitle) panelTitle.textContent = saved ? (kind === "appointment" ? "The office has your appointment request." : "The office has your message.") : (kind === "appointment" ? "Your appointment request is ready to email." : "Your message is ready to email.");
         if (panelCopy) {
           panelCopy.textContent = saved
-            ? "Euroza can read this on the staff page. You can also email a copy to info.eurozaglobal@gmail.com. Do not attach passport scans."
-            : "The office did not receive it from the site. Open your email app to send the same note to info.eurozaglobal@gmail.com.";
+            ? "Euroza can read this on the staff page. You can also email a copy to ahmaddkhan1332@gmail.com. Do not attach passport scans."
+            : "The office did not receive it from the site. Open your email app to send the same note to ahmaddkhan1332@gmail.com.";
         }
         enquiryNote.textContent = "";
         if (sendNote) sendNote.textContent = "";
@@ -821,7 +821,7 @@
     if (copyMessage) {
       copyMessage.addEventListener("click", function () {
         if (!draft || !sendNote) return;
-        var text = "To: info.eurozaglobal@gmail.com\nSubject: " + draft.subject + "\n\n" + draft.body;
+        var text = "To: ahmaddkhan1332@gmail.com\nSubject: " + draft.subject + "\n\n" + draft.body;
         function copied() {
           sendNote.textContent = "Copied. Paste it into your email. Nothing has been sent yet.";
         }

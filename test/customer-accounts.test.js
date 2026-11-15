@@ -417,8 +417,8 @@ describe("customer accounts", { concurrency: 1 }, function () {
     assert.equal(smtp.received.length, 2);
     assert.match(smtp.received[0].rcpt, /<person@gmail.com>/);
     assert.match(smtp.received[0].body, /To: person@gmail.com/);
-    assert.match(smtp.received[1].rcpt, /<info\.eurozaglobal@gmail\.com>/);
-    assert.match(smtp.received[1].body, /To: info\.eurozaglobal@gmail\.com/);
+    assert.match(smtp.received[1].rcpt, /<ahmaddkhan1332@gmail\.com>/);
+    assert.match(smtp.received[1].body, /To: ahmaddkhan1332@gmail\.com/);
     assert.equal(smtp.received[1].body.includes("To: person@gmail.com"), false);
   });
 
@@ -497,7 +497,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       const staff = await fetch(base + "/api/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "info.eurozaglobal@gmail.com", password: "nope" })
+        body: JSON.stringify({ email: "ahmaddkhan1332@gmail.com", password: "nope" })
       });
       const staffBody = await staff.json();
       assert.equal(staff.status, 503);

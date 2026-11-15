@@ -147,7 +147,7 @@ const server = http.createServer(async function (request, response) {
         await saveLead(lead);
       } catch (error) {
         if (error.code === "FULL") {
-          sendJson(response, request, 429, { error: "Euroza cannot store more messages right now. Email info.eurozaglobal@gmail.com instead." });
+          sendJson(response, request, 429, { error: "Euroza cannot store more messages right now. Email ahmaddkhan1332@gmail.com instead." });
           return;
         }
         console.error("Could not save a customer message.");
