@@ -254,14 +254,23 @@ describe("customer accounts", { concurrency: 1 }, function () {
     const body = person();
     await accounts.registerAccount(body, ORIGIN, firstBox.send);
     const firstToken = tokenFrom(firstBox.messages[0].text, "verify");
+    const attackerBox = recorder();
+    const attacker = { ...body, firstName: "Other", password: "attacker-horse-1", confirm: "attacker-horse-1" };
+    assert.equal((await accounts.registerAccount(attacker, ORIGIN, attackerBox.send)).status, 200);
+    assert.equal(attackerBox.messages.length, 0);
+    assert.equal((await accounts.verifyAccount(firstToken)).status, 200);
+    assert.equal((await accounts.loginAccount(body.email, "attacker-horse-1")).status, 401);
+    assert.equal((await accounts.loginAccount(body.email, body.password)).status, 200);
+    const fresh = person();
+    const freshBox = recorder();
+    await accounts.registerAccount(fresh, ORIGIN, freshBox.send);
+    const freshToken = tokenFrom(freshBox.messages[0].text, "verify");
     const replacement = recorder();
-    const next = { ...body, password: "replacement-horse", confirm: "replacement-horse" };
-    assert.equal((await accounts.registerAccount(next, ORIGIN, replacement.send)).status, 200);
-    assert.equal((await accounts.verifyAccount(firstToken)).status, 400);
-    assert.equal((await accounts.loginAccount(body.email, body.password)).status, 401);
+    assert.equal((await accounts.registerAccount(fresh, ORIGIN, replacement.send)).status, 200);
+    assert.equal((await accounts.verifyAccount(freshToken)).status, 400);
     const nextToken = tokenFrom(replacement.messages[0].text, "verify");
     assert.equal((await accounts.verifyAccount(nextToken)).status, 200);
-    assert.equal((await accounts.loginAccount(body.email, "replacement-horse")).status, 200);
+    assert.equal((await accounts.loginAccount(fresh.email, fresh.password)).status, 200);
 
     const pendingBox = recorder();
     const pending = person();
