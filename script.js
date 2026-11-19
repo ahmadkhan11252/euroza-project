@@ -546,7 +546,7 @@
         website: String(data.get("website") || "")
       }).then(function (result) {
         if (!result.ok) {
-          registerNote.textContent = accountError(result, "The verification email was not sent. The account was not created.");
+          registerNote.textContent = accountError(result, "The verification email was not sent to " + email + ". The account was not created.");
           if (submit) submit.disabled = false;
           return null;
         }
@@ -564,9 +564,7 @@
       }).then(function (saved) {
         if (saved == null) return;
         registerForm.reset();
-        registerNote.textContent = saved
-          ? "Check your email for a verification link. You can sign in after you open it. The link expires."
-          : "Check your email for a verification link. You can sign in after you open it. The office did not receive your name, so use the contact page if you still need a reply.";
+        registerNote.textContent = "A verification link was sent to " + email + ". Open it in that inbox before you sign in. The account and dashboard stay closed until you do." + (saved ? "" : " The office did not receive your name, so use the contact page if you still need a reply.");
         if (submit) submit.disabled = false;
       });
     });
