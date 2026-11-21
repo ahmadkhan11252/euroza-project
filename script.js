@@ -534,7 +534,7 @@
         return;
       }
       if (submit) submit.disabled = true;
-      registerNote.textContent = "Sending a verification email.";
+      registerNote.textContent = "Sending a verification email to " + email + ".";
       postJson("/api/account", {
         action: "register",
         firstName: firstName,
@@ -546,7 +546,7 @@
         website: String(data.get("website") || "")
       }).then(function (result) {
         if (!result.ok) {
-          registerNote.textContent = accountError(result, "The verification email was not sent to " + email + ". The account was not created.");
+          showRegisterResult(false, accountError(result, "The verification email was not sent to " + email + ". The account was not created."));
           if (submit) submit.disabled = false;
           return null;
         }
@@ -564,10 +564,37 @@
       }).then(function (saved) {
         if (saved == null) return;
         registerForm.reset();
-        registerNote.textContent = "A verification link was sent to " + email + ". Open it in that inbox before you sign in. The account and dashboard stay closed until you do." + (saved ? "" : " The office did not receive your name, so use the contact page if you still need a reply.");
+        showRegisterResult(true, "A verification link was sent to " + email + ". Open it in that inbox before you sign in. The account and dashboard stay closed until you do." + (saved ? "" : " The office did not receive your name, so use the contact page if you still need a reply."));
         if (submit) submit.disabled = false;
       });
     });
+    var registerCard = document.getElementById("register-card");
+    var registerResult = document.getElementById("register-result");
+    var registerKicker = document.getElementById("register-result-kicker");
+    var registerTitle = document.getElementById("register-result-title");
+    var registerCopy = document.getElementById("register-result-copy");
+    var registerAgain = document.getElementById("register-again");
+    function showRegisterResult(sent, copy) {
+      if (!registerCard || !registerResult) {
+        registerNote.textContent = copy;
+        return;
+      }
+      if (registerKicker) registerKicker.textContent = sent ? "CHECK YOUR EMAIL" : "EMAIL NOT SENT";
+      if (registerTitle) registerTitle.textContent = sent ? "Open the verification link" : "Gmail did not send the link";
+      if (registerCopy) registerCopy.textContent = copy;
+      registerNote.textContent = "";
+      registerCard.hidden = true;
+      registerResult.hidden = false;
+      registerResult.scrollIntoView({ block: "nearest" });
+    }
+    if (registerAgain) {
+      registerAgain.addEventListener("click", function () {
+        registerResult.hidden = true;
+        registerCard.hidden = false;
+        var emailInput = registerForm.querySelector("[name=email]");
+        if (emailInput) emailInput.focus();
+      });
+    }
   }
 
   var enquiryForm = document.getElementById("enquiry-form");

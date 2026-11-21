@@ -21,6 +21,8 @@ const mail = await import(pathToFileURL(path.join(repo, "lib/mail.js")).href);
 const ORIGIN = "http://127.0.0.1:8743";
 const NOT_SENT_REGISTER = "The verification email was not sent. The account was not created.";
 const NOT_SENT_RESET = "The reset email was not sent. Your password is unchanged.";
+const NOT_READY_REGISTER = "Euroza has no mailbox password saved, so the verification email was not sent. The account was not created.";
+const NOT_READY_RESET = "Euroza has no mailbox password saved, so the reset email was not sent. Your password is unchanged.";
 let seq = 0;
 
 function person(password) {
@@ -204,8 +206,19 @@ describe("customer accounts", { concurrency: 1 }, function () {
     const body = person();
     const result = await accounts.handleAccount({ action: "register", ...body }, "ip-no-mail", ORIGIN);
     assert.equal(result.status, 503);
-    assert.equal(result.body.error, NOT_SENT_REGISTER);
+    assert.equal(result.body.error, NOT_READY_REGISTER);
     assert.equal(await stored(body.email), null);
+  });
+
+  test("a refused mailbox password does not create the account", async function () {
+    const body = person();
+    const result = await accounts.registerAccount(body, ORIGIN, async function () {
+      throw Object.assign(new Error("auth"), { code: "AUTH" });
+    });
+    assert.equal(result.status, 503);
+    assert.match(result.body.error, /refused the office mailbox password/);
+    assert.equal(await stored(body.email), null);
+    assert.equal((await accounts.loginAccount(body.email, body.password)).status, 401);
   });
 
   test("sends the verification link to the address they entered and keeps the password off disk", async function () {
@@ -346,7 +359,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
     assert.equal((await accounts.loginAccount(body.email, body.password)).status, 200);
     const down = await accounts.handleAccount({ action: "forgot", email: "nobody@gmail.com" }, "ip-forgot-down", ORIGIN);
     assert.equal(down.status, 503);
-    assert.equal(down.body.error, NOT_SENT_RESET);
+    assert.equal(down.body.error, NOT_READY_RESET);
   });
 
   test("a reset link works once and then expires", async function () {
@@ -494,7 +507,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       });
       const createdBody = await created.json();
       assert.equal(created.status, 503);
-      assert.equal(createdBody.error, NOT_SENT_REGISTER);
+      assert.equal(createdBody.error, NOT_READY_REGISTER);
       const forgotten = await fetch(base + "/api/account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -502,7 +515,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       });
       const forgottenBody = await forgotten.json();
       assert.equal(forgotten.status, 503);
-      assert.equal(forgottenBody.error, NOT_SENT_RESET);
+      assert.equal(forgottenBody.error, NOT_READY_RESET);
       const staff = await fetch(base + "/api/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

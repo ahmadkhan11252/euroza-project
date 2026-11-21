@@ -5,19 +5,28 @@ function clientKey(request) {
   return forwarded.split(",")[0].trim() || "unknown";
 }
 
+const PUBLIC_SITE = "https://euroza.apps.grok.bot";
+
+function hostAllowed(host) {
+  const name = String(host || "").replace(/:\d+$/, "").trim().toLowerCase();
+  return name === "euroza.apps.grok.bot" || name === "localhost" || name === "127.0.0.1";
+}
+
 function requestOrigin(request) {
-  let url;
+  let url = null;
   try {
     url = new URL(request.url);
   } catch (error) {
-    return "";
+    url = null;
   }
   const forwardedHost = request.headers.get("x-forwarded-host") || "";
   const forwardedProto = request.headers.get("x-forwarded-proto") || "";
-  const host = (forwardedHost || url.host).split(",")[0].trim();
-  const proto = (forwardedProto || url.protocol.replace(":", "")).split(",")[0].trim();
-  if (!host || (proto !== "https" && proto !== "http")) return "";
-  return proto + "://" + host;
+  const host = (forwardedHost || (url ? url.host : "")).split(",")[0].trim();
+  const protoHeader = forwardedProto.split(",")[0].trim();
+  const proto = protoHeader === "https" || protoHeader === "http" ? protoHeader : (url ? url.protocol.replace(":", "") : "");
+  if (hostAllowed(host) && (proto === "https" || proto === "http")) return proto + "://" + host;
+  if (url && hostAllowed(url.hostname)) return url.origin;
+  return PUBLIC_SITE;
 }
 
 function noStore() {
