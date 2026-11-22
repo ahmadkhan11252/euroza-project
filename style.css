@@ -464,7 +464,41 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 .doc-list{display:grid;gap:10px}
 .doc-list label{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;color:#17264b}
 .doc-list input{width:18px;height:18px;margin-top:3px;flex:none}
-.file-desk{display:grid;grid-template-columns:1.4fr .8fr;gap:18px;align-items:start;margin:8px 0 28px}
+.eb-auth{display:grid;grid-template-columns:1.05fr .95fr;min-height:520px;border-radius:22px;overflow:hidden;background:#0e142d;color:#fff}
+.eb-auth-brand{padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.eb-auth-brand h1{font:800 clamp(32px,4vw,46px)/1.1 Manrope,sans-serif;color:#fff;max-width:12ch;margin:0}
+.eb-auth-brand p,.eb-auth-brand li{color:rgba(255,255,255,.78);font-size:15px;line-height:1.55}
+.eb-auth-brand ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.eb-auth-brand li{padding-left:18px;position:relative}
+.eb-auth-brand li:before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:#e2c47a}
+.eb-auth-main{background:#f7f4ea;color:#151f45;padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;justify-content:center}
+.eb-auth-main h2{font:800 32px/1.15 Manrope,sans-serif;color:#1B2B5E;margin:0 0 8px}
+.eb-auth-main p{color:#5c6574;margin:0 0 18px}
+.eb-device{background:#fff;color:#1B2B5E;border-radius:22px;padding:20px;box-shadow:0 40px 80px -46px rgba(0,0,0,.8);position:relative}
+.eb-device-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #e4e7f2}
+.eb-device-head b{font:800 17px/1.2 Manrope,sans-serif}
+.eb-bell{position:relative;width:38px;height:38px;border:0;border-radius:10px;background:#f0f1f8;display:grid;place-items:center;cursor:pointer}
+.eb-bell svg{width:18px;height:18px;stroke:#1B2B5E;fill:none;stroke-width:1.8}
+.eb-bell i{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#e2c47a;border:2px solid #f0f1f8}
+.eb-card{margin-top:16px;background:#f7f8fc;border:1px solid #e4e7f2;border-radius:14px;padding:16px}
+.eb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.eb-row strong{font:700 14px/1.3 Manrope,sans-serif;color:#1B2B5E}
+.eb-row span{color:#667085}
+.eb-job{margin:8px 0 0;color:#667085;font-size:13px}
+.eb-prog{height:10px;border-radius:99px;background:#f0f1f8;margin:12px 0 8px;overflow:hidden}
+.eb-prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c9a84c,#e2c47a)}
+.eb-tl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.eb-tl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px}
+.eb-tl li:before{content:"";width:12px;height:12px;border-radius:50%;background:#1B2B5E;box-shadow:0 0 0 4px #d9dbed}
+.eb-tl li.p:before{background:#e2c47a;box-shadow:0 0 0 4px #f4e7c3}
+.eb-tl li.w:before{background:#d9dbed;box-shadow:none}
+.eb-line,.eb-tl button{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%}
+.eb-tl button{border:0;background:transparent;padding:0;text-align:left;color:#1B2B5E;font:inherit;cursor:pointer}
+.eb-tl small{font:700 10.5px/1 Manrope,sans-serif;color:#667085;letter-spacing:.06em;text-transform:uppercase}
+.eb-chat{margin-top:16px;background:#1B2B5E;color:#fff;border-radius:16px 16px 16px 4px;padding:14px 16px;font-size:13.5px;line-height:1.45;border:1px solid rgba(201,168,76,.4)}
+.eb-chat small{display:block;font:700 10px/1 Manrope,sans-serif;color:#e2c47a;letter-spacing:.1em;margin-bottom:6px}
+@media(max-width:860px){.eb-auth{grid-template-columns:1fr}.eb-auth-brand{padding-bottom:8px}}
+.file-desk{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start;margin:8px 0 28px}
 .file-board,.advisor-card{background:#fff;border:1px solid #e6edf6;border-radius:18px;padding:18px 18px 16px}
 .file-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
 .file-board h2{font:800 26px/1.2 Manrope,sans-serif;color:#172b63;margin:4px 0}

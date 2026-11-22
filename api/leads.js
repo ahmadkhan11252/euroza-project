@@ -6,6 +6,9 @@ function clientKey(request) {
 }
 
 export async function POST(request) {
+  if (request.headers.get("x-euroza-request") !== "1") {
+    return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403 });
+  }
   if (tooMany(clientKey(request))) {
     return Response.json({ error: "Too many messages. Wait a few minutes and try again." }, { status: 429 });
   }

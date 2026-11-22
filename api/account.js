@@ -1,32 +1,19 @@
 import { handleAccount } from "../lib/accounts.js";
+import { siteOrigin } from "../lib/origin.js";
 
 function clientKey(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
   return forwarded.split(",")[0].trim() || "unknown";
 }
 
-const PUBLIC_SITE = "https://euroza.apps.grok.bot";
-
-function hostAllowed(host) {
-  const name = String(host || "").replace(/:\d+$/, "").trim().toLowerCase();
-  return name === "euroza.apps.grok.bot" || name === "localhost" || name === "127.0.0.1";
-}
-
 function requestOrigin(request) {
-  let url = null;
+  let host = "";
   try {
-    url = new URL(request.url);
+    host = new URL(request.url).host;
   } catch (error) {
-    url = null;
+    host = "";
   }
-  const forwardedHost = request.headers.get("x-forwarded-host") || "";
-  const forwardedProto = request.headers.get("x-forwarded-proto") || "";
-  const host = (forwardedHost || (url ? url.host : "")).split(",")[0].trim();
-  const protoHeader = forwardedProto.split(",")[0].trim();
-  const proto = protoHeader === "https" || protoHeader === "http" ? protoHeader : (url ? url.protocol.replace(":", "") : "");
-  if (hostAllowed(host) && (proto === "https" || proto === "http")) return proto + "://" + host;
-  if (url && hostAllowed(url.hostname)) return url.origin;
-  return PUBLIC_SITE;
+  return siteOrigin(request.headers.get("x-forwarded-host"), request.headers.get("x-forwarded-proto"), host);
 }
 
 function noStore() {
@@ -34,6 +21,9 @@ function noStore() {
 }
 
 export async function POST(request) {
+  if (request.headers.get("x-euroza-request") !== "1") {
+    return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403, headers: noStore() });
+  }
   let body;
   try {
     body = await request.json();

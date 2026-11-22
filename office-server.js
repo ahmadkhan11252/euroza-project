@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleAccount } from "./lib/accounts.js";
+import { siteOrigin } from "./lib/origin.js";
 import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 import { clientAddress } from "./lib/client.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "./lib/staff.js";
@@ -26,7 +27,7 @@ function securityHeaders(request) {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
   };
   if (request.headers["x-forwarded-proto"] === "https") {
     headers["Strict-Transport-Security"] = "max-age=31536000";
@@ -87,13 +88,11 @@ function readBody(request) {
 }
 
 function requestOrigin(request) {
-  const forwardedHost = request.headers["x-forwarded-host"];
-  const forwardedProto = request.headers["x-forwarded-proto"];
-  const hostHeader = typeof forwardedHost === "string" && forwardedHost ? forwardedHost : (request.headers.host || "");
-  const host = String(hostHeader).split(",")[0].trim();
-  const proto = typeof forwardedProto === "string" && forwardedProto.split(",")[0].trim() === "https" ? "https" : "http";
-  if (!host) return "";
-  return proto + "://" + host;
+  return siteOrigin(request.headers["x-forwarded-host"], request.headers["x-forwarded-proto"], request.headers.host);
+}
+
+function sitePost(request) {
+  return request.headers["x-euroza-request"] === "1";
 }
 
 function clientKey(request) {
@@ -104,7 +103,7 @@ const publicFiles = new Set([
   "index.html", "home.html", "about.html", "contact.html", "countries.html", "country.html",
   "jobs.html", "job.html", "how-it-works.html", "login.html", "register.html", "dashboard.html",
   "inbox.html", "staff.html", "style.css", "theme.css", "reveal.css", "script.js", "data.js", "pages.js",
-  "logo.jpg", "favicon.png"
+  "logo.jpg", "favicon.png", "theme-boot.js", "staff-page.js"
 ]);
 
 function safeFile(urlPath) {
@@ -123,6 +122,10 @@ const server = http.createServer(async function (request, response) {
   const url = new URL(request.url || "/", "http://localhost");
   if (url.pathname === "/api/leads") {
     if (request.method === "POST") {
+      if (!sitePost(request)) {
+        sendJson(response, request, 403, { error: "Open this page on the Euroza site and try again." });
+        return;
+      }
       if (tooMany(clientKey(request))) {
         sendJson(response, request, 429, { error: "Too many messages. Wait a few minutes and try again." });
         return;
@@ -170,6 +173,10 @@ const server = http.createServer(async function (request, response) {
       sendJson(response, request, 405, { error: "That action is not available." }, { "Cache-Control": "no-store" });
       return;
     }
+    if (!sitePost(request)) {
+      sendJson(response, request, 403, { error: "Open this page on the Euroza site and try again." }, { "Cache-Control": "no-store" });
+      return;
+    }
     let body;
     try {
       body = await readBody(request);
@@ -211,6 +218,10 @@ const server = http.createServer(async function (request, response) {
   }
 
   if (url.pathname === "/api/staff" && request.method === "POST") {
+    if (!sitePost(request)) {
+      sendJson(response, request, 403, { error: "Open this page on the Euroza site and try again." });
+      return;
+    }
     let body;
     try {
       body = await readBody(request);

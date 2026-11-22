@@ -494,7 +494,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       assert.match(loginHtml, /id="reset-form"/);
       const created = await fetch(base + "/api/account", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Origin: base },
+        headers: { "Content-Type": "application/json", Origin: base, "X-Euroza-Request": "1" },
         body: JSON.stringify({
           action: "register",
           firstName: "Amina",
@@ -510,7 +510,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       assert.equal(createdBody.error, NOT_READY_REGISTER);
       const forgotten = await fetch(base + "/api/account", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
         body: JSON.stringify({ action: "forgot", email: "route.check@gmail.com" })
       });
       const forgottenBody = await forgotten.json();
@@ -518,7 +518,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       assert.equal(forgottenBody.error, NOT_READY_RESET);
       const staff = await fetch(base + "/api/staff", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
         body: JSON.stringify({ email: "ahmaddkhan1332@gmail.com", password: "nope" })
       });
       const staffBody = await staff.json();

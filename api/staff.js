@@ -1,4 +1,5 @@
 import { clientAddress } from "../lib/client.js";
+import { siteOrigin } from "../lib/origin.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "../lib/staff.js";
 
 function tokenFrom(request) {
@@ -19,18 +20,13 @@ function ipFrom(request) {
 }
 
 function requestOrigin(request) {
-  let url;
+  let host = "";
   try {
-    url = new URL(request.url);
+    host = new URL(request.url).host;
   } catch (error) {
-    return "";
+    host = "";
   }
-  const forwardedHost = request.headers.get("x-forwarded-host") || "";
-  const forwardedProto = request.headers.get("x-forwarded-proto") || "";
-  const host = (forwardedHost || url.host).split(",")[0].trim();
-  const proto = (forwardedProto || url.protocol.replace(":", "")).split(",")[0].trim();
-  if (!host || (proto !== "https" && proto !== "http")) return "";
-  return proto + "://" + host;
+  return siteOrigin(request.headers.get("x-forwarded-host"), request.headers.get("x-forwarded-proto"), host);
 }
 
 export async function GET(request) {
@@ -46,6 +42,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  if (request.headers.get("x-euroza-request") !== "1") {
+    return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403 });
+  }
   let body;
   try {
     body = await request.json();

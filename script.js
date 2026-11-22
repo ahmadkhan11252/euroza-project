@@ -154,7 +154,7 @@
     }, 30000);
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
@@ -183,7 +183,7 @@
     }, 8000);
     return fetch("/api/leads", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
@@ -893,7 +893,7 @@
     if (!user) {
       document.title = "Your dashboard | Euroza";
       var returnQuery = window.location.search || "";
-      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Sign in to open your file.</h1><p class="detail-copy">After you sign in you can see the stage your file is on, the documents you have marked, and the payment notes you keep on this device. Euroza does not grant the permit.</p><div class="hero-buttons"><a class="btn" href="login.html' + escapeHtml(returnQuery) + '">Log in</a><a class="btn btn-light" href="register.html' + escapeHtml(returnQuery) + '">Create an account</a></div></div>';
+      dashboardRoot.innerHTML = '<div class="eb-auth"><aside class="eb-auth-brand"><span class="eyebrow">YOUR FILE</span><h1>Welcome back.</h1><p>Sign in to track your application, read the office note, and keep your payment notes.</p><ul><li>Live file timeline, stage by stage</li><li>A note from the office on your file</li><li>Documents and payment notes in one place</li></ul></aside><div class="eb-auth-main"><h2>Sign in to your file</h2><p>The account opens after you verify the email you typed.</p><div class="hero-buttons"><a class="btn" href="login.html' + escapeHtml(returnQuery) + '">Log in</a><a class="btn btn-light" href="register.html' + escapeHtml(returnQuery) + '">Create an account</a></div></div></div>';
     } else {
       if (!user.applications) user.applications = [];
       var startParams = new URLSearchParams(window.location.search);
@@ -1032,13 +1032,35 @@
         : "No file yet";
       var pay = primary && primary.payments ? primary.payments : { invoice: false, part: false, balance: false };
       var meter = stageNow < 0 ? 0 : Math.round((stageNow / 4) * 100);
-      var fileBoard = '<section class="file-board"><div class="file-top"><div><p class="app-number">' +
-        (primary ? escapeHtml(primary.number) : "EZ-——") + '</p><h2>' + escapeHtml(primaryTitle) + '</h2><p class="detail-copy">' +
-        (primaryJob ? escapeHtml(primaryJob.title + ", " + primaryJob.city) + " · " : "") +
-        (primary ? "Opened " + escapeHtml(openedOn(primary.createdAt)) : "Choose a country below to open a file number.") +
-        '</p></div><div class="file-meter"><strong>' + (stageNow < 0 ? "0" : String(stageNow + 1)) + ' of 5</strong><span>current stage</span><div class="meter" aria-hidden="true"><i style="width:' +
-        meter + '%"></i></div></div></div><ol class="stage-list">' + (primary ? stageRows() : '<li><p class="detail-copy">The stages appear after you open a file.</p></li>') +
-        '</ol></section>';
+      function activityItems() {
+        var items = FILE_STAGES.map(function (stage, index) {
+          var kind = index < stageNow ? "done" : (index === stageNow ? "now" : "wait");
+          return { title: stage[1], kind: kind, key: stage[0], order: index };
+        });
+        items.push({ title: "Permit decision", kind: "wait", key: "", order: 99 });
+        var rank = { now: 0, done: 1, wait: 2 };
+        items.sort(function (a, b) {
+          if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];
+          if (a.kind === "wait") return a.order - b.order;
+          return b.order - a.order;
+        });
+        return items;
+      }
+      var activityHtml = primary ? activityItems().map(function (item) {
+        var label = item.kind === "now" ? "In progress" : (item.kind === "done" ? "Done" : "Upcoming");
+        var cls = item.kind === "now" ? "p" : (item.kind === "wait" ? "w" : "");
+        if (!item.key) {
+          return '<li class="' + cls + '"><div class="eb-line"><span>' + item.title + '</span><small>' + label + '</small></div></li>';
+        }
+        return '<li class="' + cls + '"><button type="button" data-set-stage="' + item.key + '"><span>' + item.title + '</span><small>' + label + '</small></button></li>';
+      }).join("") : '<li class="w"><span>Application received</span><small>Upcoming</small></li>';
+      var fileBoard = '<section class="eb-device" aria-label="My application"><div class="eb-device-head"><b>My application</b><button type="button" class="eb-bell" id="file-bell" aria-label="File updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>' +
+        (primary ? '<i></i>' : '') + '</button></div><div class="eb-card"><div class="eb-row"><strong>' + escapeHtml(primaryTitle) + '</strong><span>' +
+        (primary ? escapeHtml(primary.number) : "No file yet") + '</span></div><div class="eb-prog" aria-hidden="true"><i style="width:' + meter + '%"></i></div><div class="eb-row"><span>Overall progress</span><strong>' +
+        (stageNow < 0 ? "Not started" : (stageNow + 1) + " of 5") + '</strong></div>' +
+        (primaryJob ? '<p class="eb-job">' + escapeHtml(primaryJob.title + ", " + primaryJob.city) + '</p>' : '') +
+        '</div><div class="eb-card"><div class="eb-row"><strong>Activity</strong><span>Latest first</span></div><ul class="eb-tl">' + activityHtml +
+        '</ul></div><div class="eb-chat"><small>OFFICE</small>' + escapeHtml(primary ? advisorCopy[stageNow] : "Open a file from a country below. The stages appear after the number exists.") + '</div></section>';
       var others = applications.filter(function (app) { return !primary || app.number !== primary.number; });
       dashboardRoot.innerHTML = '<div class="container"><div id="country-focus" class="country-focus" hidden></div><div id="dash-home"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
         '<div class="dash-head"><div><span class="eyebrow">YOUR FILE</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
@@ -1048,9 +1070,10 @@
         inProgress + '</strong></article><article><span>Documents marked</span><strong>' + docsMarked + ' of 4</strong></article><article><span>Saved roles</span><strong>' +
         saved.length + '</strong></article></div>' +
         '<div class="file-desk">' + fileBoard +
-        '<div class="file-side"><section class="advisor-card"><span class="eyebrow">OFFICE</span><h2>What to do now</h2><p class="detail-copy">' +
+        '<div class="file-side"><section class="advisor-card" id="file-updates"><span class="eyebrow">UPDATES</span><h2>On this device</h2><p class="detail-copy">' +
         escapeHtml(primary ? advisorCopy[stageNow] : "Open a file from a country, then mark the documents you already hold.") +
-        '</p>' + (primary ? '<a class="btn" href="contact.html?country=' + encodeURIComponent(primary.countryId) + '&app=' + encodeURIComponent(primary.number) + '">Write to the office</a>' : '<a class="btn" href="#countries">Choose a country</a>') +
+        ' This note stays on the page. It is not a separate email.</p>' +
+        (primary ? '<a class="btn" href="contact.html?country=' + encodeURIComponent(primary.countryId) + '&app=' + encodeURIComponent(primary.number) + '">Write to the office</a>' : '<a class="btn" href="#countries">Choose a country</a>') +
         '</section><section class="form-card"><h2>Documents you have</h2><p class="detail-copy">Mark what is already in your hands. Do not upload passport scans here.</p><div class="doc-list">' +
         docLabels.map(function (item) {
           return '<label><input type="checkbox" data-doc="' + item[0] + '"' + (user.documents[item[0]] ? " checked" : "") + '> <span>' + item[1] + '</span></label>';
@@ -1087,6 +1110,14 @@
             '</span><pre>' + escapeHtml(item.body) + '</pre></article>';
         }).join("") : '<p class="detail-copy">When you prepare an email while you are signed in, a copy appears here. Euroza still does not send or store it on a server.</p>') +
         '</section></div></div>';
+
+      var fileBell = document.getElementById("file-bell");
+      if (fileBell) {
+        fileBell.addEventListener("click", function () {
+          var updates = document.getElementById("file-updates");
+          if (updates) updates.scrollIntoView({ block: "nearest" });
+        });
+      }
 
       document.getElementById("log-out").addEventListener("click", function () {
         localStorage.removeItem(SESSION_KEY);

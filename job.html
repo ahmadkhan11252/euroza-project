@@ -9,18 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem("euroza-theme");
-        if (localStorage.getItem("euroza-theme-rev") !== "navy") theme = "navy";
-        if (theme !== "original" && theme !== "aesthetic" && theme !== "navy") theme = "navy";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "navy");
-      }
-    })();
-  </script>
+  <script src="theme-boot.js"></script>
   <link rel="stylesheet" href="style.css?v=36">
 </head>
 <body data-page="job">
