@@ -893,7 +893,7 @@
     if (!user) {
       document.title = "Your dashboard | Euroza";
       var returnQuery = window.location.search || "";
-      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Log in to open your dashboard.</h1><p class="detail-copy">A dashboard is created when you make an account on this device. It keeps your application numbers, the status of each file, and the work permits you can start.</p><div class="hero-buttons"><a class="btn" href="login.html' + escapeHtml(returnQuery) + '">Log in</a><a class="btn btn-light" href="register.html' + escapeHtml(returnQuery) + '">Create an account</a></div></div>';
+      dashboardRoot.innerHTML = '<div class="container narrow"><span class="eyebrow">ACCOUNT</span><h1 class="detail-title">Sign in to open your file.</h1><p class="detail-copy">After you sign in you can see the stage your file is on, the documents you have marked, and the payment notes you keep on this device. Euroza does not grant the permit.</p><div class="hero-buttons"><a class="btn" href="login.html' + escapeHtml(returnQuery) + '">Log in</a><a class="btn btn-light" href="register.html' + escapeHtml(returnQuery) + '">Create an account</a></div></div>';
     } else {
       if (!user.applications) user.applications = [];
       var startParams = new URLSearchParams(window.location.search);
@@ -990,16 +990,80 @@
           escapeHtml(country.name) + "</h3><p>" + escapeHtml(country.authority) + '</p><div class="permit-actions">' + buttons + "</div></article>";
       }
 
+      var FILE_STAGES = [
+        ["started", "Application received", "The file number is open on this device."],
+        ["documents", "Documents marked", "Tick the papers you already hold. Do not upload scans."],
+        ["ready", "Ready for the office", "The checklist is the one you want the office to see."],
+        ["sent", "Message prepared", "A prepared message is not a permit filing."]
+      ];
+      var focusNumber = (location.hash || "").indexOf("#app-") === 0 ? location.hash.slice(5) : "";
+      var primary = null;
+      applications.forEach(function (app) {
+        if (!primary && app.number === focusNumber) primary = app;
+      });
+      if (!primary) primary = applications[0] || null;
+      function stageAt(status) {
+        for (var i = 0; i < FILE_STAGES.length; i++) {
+          if (FILE_STAGES[i][0] === status) return i;
+        }
+        return 0;
+      }
+      var stageNow = primary ? stageAt(primary.status) : -1;
+      var advisorCopy = [
+        "Tick the documents you already have. The list stays on this device.",
+        "When the ticks match what you hold, move the file to Ready for the office.",
+        "Write to the office with this file number. There is no chat inside this page.",
+        "The office can read the message you prepared. A permit is filed only when they tell you it was."
+      ];
+      function stageRows() {
+        var rows = FILE_STAGES.map(function (stage, index) {
+          var state = index < stageNow ? "is-done" : (index === stageNow ? "is-now" : "");
+          var label = index < stageNow ? "Done" : (index === stageNow ? "In progress" : "Upcoming");
+          return '<li><button type="button" class="stage ' + state + '" data-set-stage="' + stage[0] + '"><i class="stage-dot" aria-hidden="true"></i><span><b>' +
+            stage[1] + '</b><em>' + stage[2] + '</em></span><span class="stage-state">' + label + '</span></button></li>';
+        });
+        rows.push('<li><div class="stage"><i class="stage-dot" aria-hidden="true"></i><span><b>Decision recorded</b><em>Euroza does not grant the permit. This stays open until you are told the result.</em></span><span class="stage-state">Upcoming</span></div></li>');
+        return rows.join("");
+      }
+      var primaryCountry = primary ? findCountry(primary.countryId) : null;
+      var primaryJob = primary ? findJob(primary.roleId) : null;
+      var primaryTitle = primary
+        ? (primaryCountry ? primaryCountry.name : "Country") + " · " + (primaryCountry ? routeTitle(primaryCountry, primary.route) || primary.route : primary.route)
+        : "No file yet";
+      var pay = primary && primary.payments ? primary.payments : { invoice: false, part: false, balance: false };
+      var meter = stageNow < 0 ? 0 : Math.round((stageNow / 4) * 100);
+      var fileBoard = '<section class="file-board"><div class="file-top"><div><p class="app-number">' +
+        (primary ? escapeHtml(primary.number) : "EZ-——") + '</p><h2>' + escapeHtml(primaryTitle) + '</h2><p class="detail-copy">' +
+        (primaryJob ? escapeHtml(primaryJob.title + ", " + primaryJob.city) + " · " : "") +
+        (primary ? "Opened " + escapeHtml(openedOn(primary.createdAt)) : "Choose a country below to open a file number.") +
+        '</p></div><div class="file-meter"><strong>' + (stageNow < 0 ? "0" : String(stageNow + 1)) + ' of 5</strong><span>current stage</span><div class="meter" aria-hidden="true"><i style="width:' +
+        meter + '%"></i></div></div></div><ol class="stage-list">' + (primary ? stageRows() : '<li><p class="detail-copy">The stages appear after you open a file.</p></li>') +
+        '</ol></section>';
+      var others = applications.filter(function (app) { return !primary || app.number !== primary.number; });
       dashboardRoot.innerHTML = '<div class="container"><div id="country-focus" class="country-focus" hidden></div><div id="dash-home"><p class="crumb"><a href="home.html">Home</a> <span>/</span> Dashboard</p>' +
-        '<div class="dash-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
-        '<p class="detail-copy">This dashboard is yours. Euroza’s work visas are driving, warehouse, labour, and construction, and only for the countries that offer them. A student visa is the second route. Each file you start gets a number and a status you set. Euroza does not decide the visa.</p></div>' +
+        '<div class="dash-head"><div><span class="eyebrow">YOUR FILE</span><h1 class="detail-title">Hello, ' + escapeHtml(user.firstName) + '.</h1>' +
+        '<p class="detail-copy">Follow one file from the number you opened to the message you prepared. Euroza does not grant the permit, and this page does not take a payment.</p></div>' +
         '<button class="btn btn-light" type="button" id="log-out">Log out</button></div>' +
-        '<div class="glance"><article><span>Your applications</span><strong>' + applications.length + '</strong></article><article><span>In progress</span><strong>' +
-        inProgress + '</strong></article><article><span>Work visas still open</span><strong>' + workOpen + '</strong></article><article><span>Saved roles</span><strong>' +
+        '<div class="glance"><article><span>Open files</span><strong>' + applications.length + '</strong></article><article><span>In progress</span><strong>' +
+        inProgress + '</strong></article><article><span>Documents marked</span><strong>' + docsMarked + ' of 4</strong></article><article><span>Saved roles</span><strong>' +
         saved.length + '</strong></article></div>' +
-        '<section class="dash-apps" id="applications"><h2>Your applications</h2><p class="detail-copy">The number is the reference for your file. Move the status as you go. Message prepared means you prepared an email on the contact page. It does not mean a visa was granted.</p>' +
-        (applications.length ? '<div class="app-list">' + applications.map(applicationRow).join("") + "</div>" : '<p class="detail-copy">You have no application number yet. Start one from the countries below.</p>') +
-        '</section><section class="dash-permits" id="countries"><h2>Choose a country</h2><p class="detail-copy">Open a country to see the visas you can start. France lists a student visa and a visit visa only. Where a country lists work visas, those come first, and a student visa is the next route where it is listed. Euroza does not decide the visa.</p><div class="country-grid">' +
+        '<div class="file-desk">' + fileBoard +
+        '<div class="file-side"><section class="advisor-card"><span class="eyebrow">OFFICE</span><h2>What to do now</h2><p class="detail-copy">' +
+        escapeHtml(primary ? advisorCopy[stageNow] : "Open a file from a country, then mark the documents you already hold.") +
+        '</p>' + (primary ? '<a class="btn" href="contact.html?country=' + encodeURIComponent(primary.countryId) + '&app=' + encodeURIComponent(primary.number) + '">Write to the office</a>' : '<a class="btn" href="#countries">Choose a country</a>') +
+        '</section><section class="form-card"><h2>Documents you have</h2><p class="detail-copy">Mark what is already in your hands. Do not upload passport scans here.</p><div class="doc-list">' +
+        docLabels.map(function (item) {
+          return '<label><input type="checkbox" data-doc="' + item[0] + '"' + (user.documents[item[0]] ? " checked" : "") + '> <span>' + item[1] + '</span></label>';
+        }).join("") + '</div></section>' +
+        '<section class="form-card"><h2>Payment notes</h2><p class="detail-copy">These ticks are yours. This page does not take money, and a tick is not a receipt.</p><div class="pay-list">' +
+        (primary
+          ? '<label><input type="checkbox" data-pay="invoice"' + (pay.invoice ? " checked" : "") + '> <span>I have seen an invoice for ' + escapeHtml(primary.number) + '</span></label>' +
+            '<label><input type="checkbox" data-pay="part"' + (pay.part ? " checked" : "") + '> <span>I marked the first part as paid</span></label>' +
+            '<label><input type="checkbox" data-pay="balance"' + (pay.balance ? " checked" : "") + '> <span>I marked the balance as paid</span></label>'
+          : '<p class="detail-copy">Open a file before you keep payment notes.</p>') +
+        '</div></section></div></div>' +
+        (others.length ? '<section class="dash-apps"><h2>Other files</h2><div class="app-list">' + others.map(applicationRow).join("") + '</div></section>' : '') +
+        '<section class="dash-permits" id="countries"><h2>Open another file</h2><p class="detail-copy">Driving, warehouse, labour, and construction come first where a country lists them. A student visa is the next route where it is listed. France lists a student visa and a visit visa only. Euroza does not decide the visa.</p><div class="country-grid">' +
         countries.map(function (country) {
           var routes = countryRoutes(country);
           var work = routes.filter(function (route) { return workVisaIds[route.id]; }).length;
@@ -1014,11 +1078,7 @@
         '</section><aside class="dash-side"><section class="form-card"><h2>Your details</h2><form id="profile-form" class="login-fields"><label>First name<input name="first_name" value="' +
         escapeHtml(user.firstName) + '" required></label><label>Last name<input name="last_name" value="' + escapeHtml(user.lastName) +
         '" required></label><label>Phone <span class="optional">optional</span><input name="phone" value="' + escapeHtml(user.phone) +
-        '"></label><p class="detail-copy">' + escapeHtml(user.email) + '</p><button class="btn" type="submit">Save details</button><p class="form-note" id="profile-note" role="status"></p></form></section>' +
-        '<section class="form-card"><h2>Documents you have</h2><p class="detail-copy">Mark what is already in your hands. Do not upload passport scans here.</p><div class="doc-list">' +
-        docLabels.map(function (item) {
-          return '<label><input type="checkbox" data-doc="' + item[0] + '"' + (user.documents[item[0]] ? " checked" : "") + '> <span>' + item[1] + '</span></label>';
-        }).join("") + '</div></section></aside></div>' +
+        '"></label><p class="detail-copy">' + escapeHtml(user.email) + '</p><button class="btn" type="submit">Save details</button><p class="form-note" id="profile-note" role="status"></p></form></section></aside></div>' +
         '<section class="dash-messages"><h2>Messages you prepared</h2>' +
         (user.enquiries.length ? user.enquiries.map(function (item) {
           var when = new Date(item.at);
@@ -1150,6 +1210,45 @@
         box.addEventListener("change", function () {
           var fresh = currentUser();
           fresh.documents[box.getAttribute("data-doc")] = box.checked;
+          saveUser(fresh);
+          var marked = docLabels.filter(function (item) { return fresh.documents[item[0]]; }).length;
+          if (primary && marked === docLabels.length && fresh.applications) {
+            fresh.applications.forEach(function (app) {
+              if (app.number === primary.number && app.status === "started") app.status = "documents";
+            });
+            saveUser(fresh);
+            location.hash = "app-" + primary.number;
+            location.reload();
+          }
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-set-stage]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (!primary) return;
+          var fresh = currentUser();
+          (fresh.applications || []).forEach(function (app) {
+            if (app.number === primary.number) {
+              app.status = button.getAttribute("data-set-stage");
+              app.updatedAt = new Date().toISOString();
+            }
+          });
+          saveUser(fresh);
+          location.hash = "app-" + primary.number;
+          location.reload();
+        });
+      });
+
+      dashboardRoot.querySelectorAll("[data-pay]").forEach(function (box) {
+        box.addEventListener("change", function () {
+          if (!primary) return;
+          var fresh = currentUser();
+          (fresh.applications || []).forEach(function (app) {
+            if (app.number !== primary.number) return;
+            if (!app.payments) app.payments = { invoice: false, part: false, balance: false };
+            app.payments[box.getAttribute("data-pay")] = box.checked;
+            app.updatedAt = new Date().toISOString();
+          });
           saveUser(fresh);
         });
       });

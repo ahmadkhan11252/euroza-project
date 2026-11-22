@@ -464,6 +464,35 @@ select:focus-visible{outline:2px solid #172b63;outline-offset:3px}
 .doc-list{display:grid;gap:10px}
 .doc-list label{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;color:#17264b}
 .doc-list input{width:18px;height:18px;margin-top:3px;flex:none}
+.file-desk{display:grid;grid-template-columns:1.4fr .8fr;gap:18px;align-items:start;margin:8px 0 28px}
+.file-board,.advisor-card{background:#fff;border:1px solid #e6edf6;border-radius:18px;padding:18px 18px 16px}
+.file-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.file-board h2{font:800 26px/1.2 Manrope,sans-serif;color:#172b63;margin:4px 0}
+.file-meter{min-width:148px;text-align:right}
+.file-meter strong{display:block;font:800 28px/1 Manrope,sans-serif;color:#172b63}
+.file-meter span{display:block;margin-top:4px;color:#5c6574;font-size:12px;font-weight:700}
+.meter{height:8px;background:#e6edf6;border-radius:99px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:#172b63;width:0}
+.stage-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.stage{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;border:1px solid #e6edf6;background:#f7f9fc;border-radius:12px;padding:12px;color:inherit;font:inherit}
+button.stage{cursor:pointer}
+.stage b{display:block;color:#172b63;font:700 15px/1.3 Manrope,sans-serif}
+.stage em{display:block;margin-top:3px;color:#5c6574;font:500 13px/1.45 "DM Sans",sans-serif;font-style:normal}
+.stage-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;background:#c5d0e0}
+.stage.is-done .stage-dot{background:#1f8a62}
+.stage.is-now{border-color:#172b63;background:#fff}
+.stage.is-now .stage-dot{background:#172b63}
+.stage-state{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5c6574}
+.advisor-card p{margin:8px 0 14px}
+.file-side{display:grid;gap:14px}
+.pay-list{display:grid;gap:10px}
+.pay-list label{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14px}
+.pay-list input{width:18px;height:18px;margin-top:2px;flex:none}
+@media(max-width:800px){
+  .file-desk{grid-template-columns:1fr}
+  .file-top{flex-direction:column}
+  .file-meter{text-align:left;min-width:0}
+}
 .dash-messages{margin-top:28px}
 .dash-message{background:#fff;border:1px solid #e6edf6;border-radius:16px;padding:14px 16px;margin:0 0 12px}
 .dash-message strong{display:block;color:#172b63}
@@ -1124,7 +1153,20 @@ html[data-theme="navy"] .cost-list span{color:#d4dce6}
 html[data-theme="navy"] .cost-list div{border-bottom-color:#ffffff24}
 html[data-theme="navy"] .listing-count,
 html[data-theme="navy"] .listing-count strong{color:#d7dfe8}
-html[data-theme="navy"] :is(.job-card,.listing-card,.form-card,.route-grid article,.contact-card,.quote-card,.process-list li,.faq-list details,.glance article,.works-box,.dash-role,.app-row,.permit-card,.info-grid article,.float-card,.salary-note,.benefit-grid article,.step-card,.payment-card,.modal-card,.dash-message){
+html[data-theme="navy"] .file-board h2,
+html[data-theme="navy"] .advisor-card h2,
+html[data-theme="navy"] .stage b{color:#fff;font-weight:500}
+html[data-theme="navy"] .file-meter strong,
+html[data-theme="navy"] .file-meter span,
+html[data-theme="navy"] .stage em,
+html[data-theme="navy"] .stage-state{color:#d4dce6}
+html[data-theme="navy"] .stage{background:#0c1a2e;border-color:#ffffff24;color:#d7dfe8}
+html[data-theme="navy"] .stage.is-now{border-color:#e2c47a;background:#10233f}
+html[data-theme="navy"] .stage.is-now .stage-dot{background:#e2c47a}
+html[data-theme="navy"] .meter{background:#ffffff22}
+html[data-theme="navy"] .meter i{background:#e2c47a}
+html[data-theme="navy"] .pay-list label{color:#fff}
+html[data-theme="navy"] :is(.job-card,.listing-card,.form-card,.route-grid article,.contact-card,.quote-card,.process-list li,.faq-list details,.glance article,.works-box,.dash-role,.app-row,.permit-card,.info-grid article,.float-card,.salary-note,.benefit-grid article,.step-card,.payment-card,.modal-card,.dash-message,.file-board,.advisor-card){
   background:#071629d6;color:#d7dfe8;border-color:#ffffff24;box-shadow:none;
 }
 html[data-theme="navy"] .listing-bar{
