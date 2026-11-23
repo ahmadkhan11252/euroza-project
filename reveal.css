@@ -32,7 +32,9 @@
 .reveal-hide[data-reveal="zoom"] { transform: scale(0.96); }
 .reveal-hide[data-reveal="fade"] { transform: none; }
 
-.reveal-show {
+.reveal-show,
+.reveal-hide.reveal-show,
+.reveal-hide[data-reveal].reveal-show {
   opacity: 1;
   transform: none;
 }

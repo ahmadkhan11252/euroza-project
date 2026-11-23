@@ -1,5 +1,5 @@
 @import url("theme.css");
-@import url("reveal.css");
+@import url("reveal.css?v=40");
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:"DM Sans",sans-serif;color:#17264b;background:#fff;line-height:1.6}
