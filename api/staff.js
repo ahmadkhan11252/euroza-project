@@ -1,6 +1,9 @@
 import { clientAddress } from "../lib/client.js";
+import { warnIfMailUnset } from "../lib/mail.js";
 import { siteOrigin } from "../lib/origin.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "../lib/staff.js";
+
+warnIfMailUnset();
 
 function tokenFrom(request) {
   const cookie = request.headers.get("cookie") || "";

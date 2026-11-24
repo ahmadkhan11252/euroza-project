@@ -1,5 +1,8 @@
 import { handleAccount } from "../lib/accounts.js";
+import { warnIfMailUnset } from "../lib/mail.js";
 import { siteOrigin } from "../lib/origin.js";
+
+warnIfMailUnset();
 
 function clientKey(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleAccount } from "./lib/accounts.js";
+import { warnIfMailUnset } from "./lib/mail.js";
 import { siteOrigin } from "./lib/origin.js";
 import { normalizeLead, saveLead, tooMany } from "./lib/leads.js";
 import { clientAddress } from "./lib/client.js";
@@ -314,5 +315,6 @@ const server = http.createServer(async function (request, response) {
 
 const port = Number(process.env.PORT || 8743);
 server.listen(port, "0.0.0.0", function () {
+  warnIfMailUnset();
   console.log("Euroza is listening on " + port);
 });

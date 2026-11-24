@@ -546,7 +546,7 @@
         website: String(data.get("website") || "")
       }).then(function (result) {
         if (!result.ok) {
-          showRegisterResult(false, accountError(result, "The verification email was not sent to " + email + ". The account was not created."));
+          showRegisterResult(false, accountError(result, "The verification email could not be sent. Please try again."));
           if (submit) submit.disabled = false;
           return null;
         }
@@ -580,7 +580,7 @@
         return;
       }
       if (registerKicker) registerKicker.textContent = sent ? "CHECK YOUR EMAIL" : "EMAIL NOT SENT";
-      if (registerTitle) registerTitle.textContent = sent ? "Open the verification link" : "Gmail did not send the link";
+      if (registerTitle) registerTitle.textContent = sent ? "Open the verification link" : "The email was not sent";
       if (registerCopy) registerCopy.textContent = copy;
       registerNote.textContent = "";
       registerCard.hidden = true;

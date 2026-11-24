@@ -1,9 +1,8 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import tls from "node:tls";
 import { after, describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -11,7 +10,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dir = await mkdtemp(path.join(tmpdir(), "euroza-accounts-"));
 delete process.env.DATABASE_URL;
-for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
+for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
   delete process.env[key];
 }
 process.chdir(dir);
@@ -19,10 +18,9 @@ const accounts = await import(pathToFileURL(path.join(repo, "lib/accounts.js")).
 const mail = await import(pathToFileURL(path.join(repo, "lib/mail.js")).href);
 
 const ORIGIN = "http://127.0.0.1:8743";
-const NOT_SENT_REGISTER = "The verification email was not sent. The account was not created.";
+process.env.APP_BASE_URL = ORIGIN;
+const NOT_SENT_REGISTER = "The verification email could not be sent. Please try again.";
 const NOT_SENT_RESET = "The reset email was not sent. Your password is unchanged.";
-const NOT_READY_REGISTER = "Euroza has no mailbox password saved, so the verification email was not sent. The account was not created.";
-const NOT_READY_RESET = "Euroza has no mailbox password saved, so the reset email was not sent. Your password is unchanged.";
 let seq = 0;
 
 function person(password) {
@@ -78,124 +76,6 @@ function freePort() {
   });
 }
 
-function startSmtp(cert, key) {
-  const received = [];
-  const server = net.createServer(function (socket) {
-    socket.on("error", function () {});
-    speak(socket, true);
-  });
-
-  function speak(socket, greet) {
-    let buffer = "";
-    let collecting = false;
-    let body = "";
-    let rcpt = "";
-    let auth = 0;
-    function write(text) {
-      socket.write(text);
-    }
-    function finishData() {
-      received.push({ rcpt: rcpt, body: body });
-      collecting = false;
-      body = "";
-      write("250 ok\r\n");
-    }
-    function handleLine(line) {
-      const upper = line.toUpperCase();
-      if (auth === 1) {
-        auth = 2;
-        write("334 UGFzc3dvcmQ6\r\n");
-        return;
-      }
-      if (auth === 2) {
-        auth = 0;
-        write("235 ok\r\n");
-        return;
-      }
-      if (upper.startsWith("EHLO") || upper.startsWith("HELO")) {
-        write("250-ready\r\n250-STARTTLS\r\n250 AUTH LOGIN\r\n");
-        return;
-      }
-      if (upper === "STARTTLS") {
-        write("220 ready\r\n");
-        socket.removeAllListeners("data");
-        const secure = new tls.TLSSocket(socket, { isServer: true, cert: cert, key: key });
-        secure.on("error", function () {});
-        speak(secure, false);
-        return;
-      }
-      if (upper === "AUTH LOGIN") {
-        auth = 1;
-        write("334 VXNlcm5hbWU6\r\n");
-        return;
-      }
-      if (upper.startsWith("MAIL FROM:")) {
-        write("250 ok\r\n");
-        return;
-      }
-      if (upper.startsWith("RCPT TO:")) {
-        rcpt = line;
-        write("250 ok\r\n");
-        return;
-      }
-      if (upper === "DATA") {
-        collecting = true;
-        body = buffer;
-        buffer = "";
-        write("354 go\r\n");
-        if (body.includes("\r\n.\r\n")) finishData();
-        return;
-      }
-      if (upper === "QUIT") {
-        write("221 bye\r\n");
-        return;
-      }
-      write("250 ok\r\n");
-    }
-    if (greet) write("220 ready\r\n");
-    socket.on("data", function (chunk) {
-      const text = chunk.toString("utf8");
-      if (collecting) {
-        body += text;
-        if (body.includes("\r\n.\r\n")) finishData();
-        return;
-      }
-      buffer += text;
-      let index = buffer.indexOf("\r\n");
-      while (index !== -1) {
-        const line = buffer.slice(0, index);
-        buffer = buffer.slice(index + 2);
-        handleLine(line);
-        if (collecting) {
-          if (buffer) {
-            body += buffer;
-            buffer = "";
-            if (body.includes("\r\n.\r\n")) finishData();
-          }
-          break;
-        }
-        index = buffer.indexOf("\r\n");
-      }
-    });
-  }
-
-  return new Promise(function (resolve) {
-    server.listen(0, "127.0.0.1", function () {
-      resolve({
-        port: server.address().port,
-        received: received,
-        close: function () {
-          return new Promise(function (done) {
-            server.close(function () {
-              done();
-            });
-          });
-        }
-      });
-    });
-  });
-}
-
 after(async function () {
   process.chdir(repo);
   await rm(dir, { recursive: true, force: true });
@@ -206,7 +86,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
     const body = person();
     const result = await accounts.handleAccount({ action: "register", ...body }, "ip-no-mail", ORIGIN);
     assert.equal(result.status, 503);
-    assert.equal(result.body.error, NOT_READY_REGISTER);
+    assert.equal(result.body.error, NOT_SENT_REGISTER);
     assert.equal(await stored(body.email), null);
   });
 
@@ -216,7 +96,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       throw Object.assign(new Error("auth"), { code: "AUTH" });
     });
     assert.equal(result.status, 503);
-    assert.match(result.body.error, /refused the office mailbox password/);
+    assert.equal(result.body.error, NOT_SENT_REGISTER);
     assert.equal(await stored(body.email), null);
     assert.equal((await accounts.loginAccount(body.email, body.password)).status, 401);
   });
@@ -359,7 +239,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
     assert.equal((await accounts.loginAccount(body.email, body.password)).status, 200);
     const down = await accounts.handleAccount({ action: "forgot", email: "nobody@gmail.com" }, "ip-forgot-down", ORIGIN);
     assert.equal(down.status, 503);
-    assert.equal(down.body.error, NOT_READY_RESET);
+    assert.equal(down.body.error, NOT_SENT_RESET);
   });
 
   test("a reset link works once and then expires", async function () {
@@ -395,53 +275,54 @@ describe("customer accounts", { concurrency: 1 }, function () {
     assert.equal((await accounts.loginAccount(body.email, body.password)).status, 200);
   });
 
-  test("customer mail goes to the address they entered and staff mail stays on the office inbox", { timeout: 20000 }, async function () {
-    const certPath = path.join(dir, "smtp-cert.pem");
-    const keyPath = path.join(dir, "smtp-key.pem");
-    const made = spawnSync("openssl", [
-      "req", "-x509", "-newkey", "rsa:2048",
-      "-keyout", keyPath, "-out", certPath,
-      "-days", "1", "-nodes",
-      "-subj", "/CN=localhost",
-      "-addext", "subjectAltName=DNS:localhost"
-    ], { stdio: "pipe" });
-    assert.equal(made.status, 0, made.stderr && made.stderr.toString());
-    const cert = await readFile(certPath);
-    const key = await readFile(keyPath);
-    const smtp = await startSmtp(cert, key);
-    const previous = {};
-    const keys = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE"];
-    for (const name of keys) previous[name] = process.env[name];
-    process.env.SMTP_HOST = "localhost";
-    process.env.SMTP_PORT = String(smtp.port);
-    process.env.SMTP_USER = "mailer@euroza.example";
-    process.env.SMTP_PASSWORD = "mail-secret";
-    process.env.SMTP_FROM = "Euroza <mailer@euroza.example>";
-    process.env.SMTP_CA_FILE = certPath;
-    try {
-      await mail.sendAccountEmail({
-        to: "person@gmail.com",
-        subject: "Verify your Euroza account",
-        text: "Open this link"
+  test("customer mail goes to the address they entered and staff mail stays on the office inbox", async function () {
+    const previousFetch = global.fetch;
+    const previous = {
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      EMAIL_FROM: process.env.EMAIL_FROM
+    };
+    const seen = [];
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.EMAIL_FROM = "Euroza Global Consultants <no-reply@euroza.example>";
+    global.fetch = async function (url, options) {
+      const headers = options && options.headers;
+      const authorization = headers && (headers.Authorization || headers.authorization || (typeof headers.get === "function" ? headers.get("authorization") : ""));
+      seen.push({
+        url: String(url),
+        body: JSON.parse(options.body),
+        authorization: String(authorization || "")
       });
-      await mail.sendVerificationEmail({
-        to: "person@gmail.com",
-        subject: "Confirm the Euroza staff password change",
-        text: "Staff link"
+      return new Response(JSON.stringify({ id: "email_123" }), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    };
+    const link = ORIGIN + "/login.html?verify=abc123";
+    try {
+      await mail.sendVerificationEmail("person@gmail.com", link, new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());
+      await mail.sendAccountEmail({
+        to: "ahmaddkhan1332@gmail.com",
+        subject: "Euroza staff sign-in code",
+        text: "Your staff sign-in code is 123456."
       });
     } finally {
-      for (const name of keys) {
+      global.fetch = previousFetch;
+      for (const name of Object.keys(previous)) {
         if (previous[name] == null) delete process.env[name];
         else process.env[name] = previous[name];
       }
-      await smtp.close();
     }
-    assert.equal(smtp.received.length, 2);
-    assert.match(smtp.received[0].rcpt, /<person@gmail.com>/);
-    assert.match(smtp.received[0].body, /To: person@gmail.com/);
-    assert.match(smtp.received[1].rcpt, /<ahmaddkhan1332@gmail\.com>/);
-    assert.match(smtp.received[1].body, /To: ahmaddkhan1332@gmail\.com/);
-    assert.equal(smtp.received[1].body.includes("To: person@gmail.com"), false);
+    assert.equal(seen.length, 2);
+    assert.match(seen[0].url, /\/emails$/);
+    assert.equal(seen[0].authorization, "Bearer re_test_key");
+    assert.deepEqual(seen[0].body.to, ["person@gmail.com"]);
+    assert.match(seen[0].body.html, /Verify my email/);
+    assert.match(seen[0].body.html, /verify=abc123/);
+    assert.match(seen[0].body.text, /expires at /);
+    assert.equal(seen[0].body.text.includes("re_test_key"), false);
+    assert.deepEqual(seen[1].body.to, ["ahmaddkhan1332@gmail.com"]);
+    assert.match(seen[1].body.text, /123456/);
+    assert.equal(seen[1].body.to.includes("person@gmail.com"), false);
   });
 
   test("the public pages and account route are wired, and staff sign-in is unchanged", { timeout: 20000 }, async function () {
@@ -449,7 +330,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
     const childEnv = { ...process.env, PORT: String(port) };
     delete childEnv.DATABASE_URL;
     delete childEnv.STAFF_PASSWORD;
-    for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
+    for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "APP_BASE_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
       delete childEnv[key];
     }
     const child = spawn(process.execPath, [path.join(repo, "office-server.js")], {
@@ -507,7 +388,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
       });
       const createdBody = await created.json();
       assert.equal(created.status, 503);
-      assert.equal(createdBody.error, NOT_READY_REGISTER);
+      assert.equal(createdBody.error, NOT_SENT_REGISTER);
       const forgotten = await fetch(base + "/api/account", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
@@ -515,7 +396,9 @@ describe("customer accounts", { concurrency: 1 }, function () {
       });
       const forgottenBody = await forgotten.json();
       assert.equal(forgotten.status, 503);
-      assert.equal(forgottenBody.error, NOT_READY_RESET);
+      assert.equal(forgottenBody.error, NOT_SENT_RESET);
+      assert.match(log, /RESEND_API_KEY is not set/);
+      assert.match(log, /EMAIL_FROM is not set/);
       const staff = await fetch(base + "/api/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
