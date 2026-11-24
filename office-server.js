@@ -115,6 +115,15 @@ function safeFile(urlPath) {
     return null;
   }
   const relative = requested === "/" ? "index.html" : requested.replace(/^\/+/, "");
+  if (relative === "proposal") return path.join(root, "proposal.html");
+  if (relative === "proposal.css" || relative === "proposal.js") return path.join(root, relative);
+  if (relative.startsWith("proposal/assets/")) {
+    const full = path.normalize(path.join(root, relative));
+    const base = path.normalize(path.join(root, "proposal", "assets"));
+    const ext = path.extname(full).toLowerCase();
+    if ((full === base || full.startsWith(base + path.sep)) && (ext === ".png" || ext === ".jpg" || ext === ".jpeg" || ext === ".webp")) return full;
+    return null;
+  }
   if (!publicFiles.has(relative)) return null;
   return path.join(root, relative);
 }

@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-Open http://127.0.0.1:8743. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with ahmaddkhan1332@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
+Open http://127.0.0.1:8743. The project presentation is at http://127.0.0.1:8743/proposal. Arrow keys move the slides, and F makes it full screen. Print saves one landscape slide per page. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with ahmaddkhan1332@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
 
 After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to ahmaddkhan1332@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
 
