@@ -20,7 +20,8 @@ const types = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".ico": "image/x-icon",
-  ".json": "application/json; charset=utf-8"
+  ".json": "application/json; charset=utf-8",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 };
 
 function securityHeaders(request) {
@@ -115,6 +116,7 @@ function safeFile(urlPath) {
     return null;
   }
   const relative = requested === "/" ? "index.html" : requested.replace(/^\/+/, "");
+  if (relative === "Euroza-Proposal.pptx") return path.join(root, "Euroza-Proposal.pptx");
   if (relative === "proposal") return path.join(root, "proposal.html");
   if (relative === "proposal.css" || relative === "proposal.js") return path.join(root, relative);
   if (relative.startsWith("proposal/assets/")) {
@@ -312,11 +314,13 @@ const server = http.createServer(async function (request, response) {
         sendJson(response, request, 404, { error: "That page was not found." });
         return;
       }
-      response.writeHead(200, {
+      const headers = {
         "Content-Type": types[path.extname(finalPath).toLowerCase()] || "application/octet-stream",
         "Cache-Control": "no-cache",
         ...securityHeaders(request)
-      });
+      };
+      if (path.extname(finalPath).toLowerCase() === ".pptx") headers["Content-Disposition"] = "attachment; filename=\"Euroza-Proposal.pptx\"";
+      response.writeHead(200, headers);
       response.end(request.method === "HEAD" ? undefined : contents);
     });
   });
