@@ -535,6 +535,7 @@
       }
       if (submit) submit.disabled = true;
       registerNote.textContent = "Sending a verification email to " + email + ".";
+      var localLink = "";
       postJson("/api/account", {
         action: "register",
         firstName: firstName,
@@ -550,6 +551,7 @@
           if (submit) submit.disabled = false;
           return null;
         }
+        localLink = result.body && typeof result.body.verifyLink === "string" ? result.body.verifyLink : "";
         return sendToOffice({
           kind: "account",
           firstName: firstName,
@@ -564,6 +566,10 @@
       }).then(function (saved) {
         if (saved == null) return;
         registerForm.reset();
+        if (localLink) {
+          showRegisterResult(true, "Email is not connected on this computer. The account stays closed until you open the verification link.", localLink);
+          return;
+        }
         showRegisterResult(true, "A verification link was sent to " + email + ". Open it in that inbox before you sign in. The account and dashboard stay closed until you do." + (saved ? "" : " The office did not receive your name, so use the contact page if you still need a reply."));
         if (submit) submit.disabled = false;
       });
@@ -574,14 +580,26 @@
     var registerTitle = document.getElementById("register-result-title");
     var registerCopy = document.getElementById("register-result-copy");
     var registerAgain = document.getElementById("register-again");
-    function showRegisterResult(sent, copy) {
+    function showRegisterResult(sent, copy, link) {
       if (!registerCard || !registerResult) {
         registerNote.textContent = copy;
         return;
       }
-      if (registerKicker) registerKicker.textContent = sent ? "CHECK YOUR EMAIL" : "EMAIL NOT SENT";
+      if (registerKicker) registerKicker.textContent = link ? "VERIFY ON THIS COMPUTER" : (sent ? "CHECK YOUR EMAIL" : "EMAIL NOT SENT");
       if (registerTitle) registerTitle.textContent = sent ? "Open the verification link" : "The email was not sent";
-      if (registerCopy) registerCopy.textContent = copy;
+      if (registerCopy) {
+        registerCopy.textContent = copy;
+        var old = document.getElementById("register-verify-link");
+        if (old) old.remove();
+        if (link && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/login\.html\?verify=/.test(link)) {
+          var anchor = document.createElement("a");
+          anchor.id = "register-verify-link";
+          anchor.href = link;
+          anchor.textContent = "Open the verification link";
+          registerCopy.appendChild(document.createElement("br"));
+          registerCopy.appendChild(anchor);
+        }
+      }
       registerNote.textContent = "";
       registerCard.hidden = true;
       registerResult.hidden = false;

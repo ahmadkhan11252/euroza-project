@@ -83,11 +83,27 @@ after(async function () {
 
 describe("customer accounts", { concurrency: 1 }, function () {
   test("does not create an account when verification email cannot be sent", async function () {
+    process.env.APP_BASE_URL = "https://euroza.example";
+    try {
+      const body = person();
+      const result = await accounts.handleAccount({ action: "register", ...body }, "ip-no-mail", ORIGIN);
+      assert.equal(result.status, 503);
+      assert.equal(result.body.error, NOT_SENT_REGISTER);
+      assert.equal(await stored(body.email), null);
+    } finally {
+      process.env.APP_BASE_URL = ORIGIN;
+    }
+  });
+
+  test("shows a local verification link when email is not connected on this computer", async function () {
     const body = person();
-    const result = await accounts.handleAccount({ action: "register", ...body }, "ip-no-mail", ORIGIN);
-    assert.equal(result.status, 503);
-    assert.equal(result.body.error, NOT_SENT_REGISTER);
-    assert.equal(await stored(body.email), null);
+    const result = await accounts.handleAccount({ action: "register", ...body }, "ip-local", ORIGIN);
+    assert.equal(result.status, 200);
+    assert.match(result.body.verifyLink, /^http:\/\/127\.0\.0\.1:8743\/login\.html\?verify=/);
+    const row = await stored(body.email);
+    assert.equal(row.verifiedAt, "");
+    assert.equal(JSON.stringify(row).includes(result.body.verifyLink.split("verify=")[1]), false);
+    assert.equal((await accounts.loginAccount(body.email, body.password)).status, 403);
   });
 
   test("a refused mailbox password does not create the account", async function () {
