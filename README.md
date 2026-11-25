@@ -37,7 +37,7 @@ npm install
 npm start
 ```
 
-The API listens on port 8742. The dashboard listens on port 4317. Leave `MONGO_URI` empty in `server/.env` to use the local database folder `server/.mongo`. Set `MONGO_URI` when you already have MongoDB.
+The API listens on port 8742. The dashboard listens on port 4317. Leave `MONGO_URI` empty in `server/.env` to use the local database folder `server/.mongo`. To use the Atlas cluster, set `MONGO_URI` in `server/.env` to your mongodb+srv connection string and end it with `/euroza`. Do not commit that file. In Atlas, open Network Access and allow the computer that runs the API, or the connection is refused.
 
 To load the sample Italy student file, choose your own `SEED_PASSWORD` in `server/.env`, then run `npm run seed`. Leave that value out of the repository. The sample people are `amina.rahman@euroza.example` and `giulia.rossi@euroza.example`. The file is a student visa for Italy (Scholarship), at step 3. The case dashboard is a separate tool. The account a visitor creates on the public site is the one with email verification and password reset.
 
