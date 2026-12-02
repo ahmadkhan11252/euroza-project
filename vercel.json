@@ -5,6 +5,7 @@
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist/client/browser",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/gateway?path=$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

@@ -53,7 +53,9 @@ export class LoginPage {
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
-        this.error.set(error.error?.error || "Could not sign in.");
+        const body = error.error;
+        const nested = body && typeof body.error === "object" ? body.error.message : "";
+        this.error.set((body && typeof body.error === "string" && body.error) || (typeof nested === "string" && nested) || "Could not sign in.");
       }
     });
   }

@@ -30,8 +30,8 @@ import { AdminReviewPage } from "./pages/admin-review/admin-review.page";
 
 export const routes: Routes = [
   { path: "", pathMatch: "full", component: LandingEntry },
-  { path: "login", component: LoginPage, canActivate: [guestGuard] },
-  { path: "register", component: RegisterPage, canActivate: [guestGuard] },
+  { path: "login", component: LoginPage, canActivate: [guestGuard, () => { window.location.replace("/login.html"); return false; }] },
+  { path: "register", component: RegisterPage, canActivate: [guestGuard, () => { window.location.replace("/register.html"); return false; }] },
   {
     path: "",
     component: ShellComponent,

@@ -333,7 +333,7 @@
     document.querySelectorAll(".login-link, .nav-login").forEach(function (link) {
       if (user) {
         link.textContent = user.firstName;
-        link.setAttribute("href", "file.html");
+        link.setAttribute("href", "/dashboard");
         if (document.body.getAttribute("data-page") === "dashboard") link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       }
@@ -345,18 +345,25 @@
     }
   }
 
+  function caseHome() {
+    var token = localStorage.getItem(CASE_TOKEN_KEY) || "";
+    try {
+      var part = token.split(".")[1] || "";
+      var payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload.role === "admin") return "/admin";
+    } catch (error) {
+      return "/dashboard";
+    }
+    return "/dashboard";
+  }
+
   function finishAuth(roleId) {
     if (roleId) rememberRole(roleId);
-    var params = new URLSearchParams(window.location.search);
-    var start = params.get("start");
-    if (!start) {
-      window.location.href = "file.html";
+    if (!localStorage.getItem(CASE_TOKEN_KEY)) {
+      if (document.body.getAttribute("data-page") !== "login") window.location.href = "login.html";
       return;
     }
-    var next = "file.html?start=" + encodeURIComponent(start) + "&route=" + encodeURIComponent(params.get("route") || "work");
-    var role = roleId || params.get("role") || "";
-    if (role) next += "&role=" + encodeURIComponent(role);
-    window.location.href = next;
+    window.location.href = caseHome();
   }
 
   paintAccountNav();
@@ -448,8 +455,10 @@
         if (!auth) return;
         if (auth.ok && auth.body && typeof auth.body.token === "string") {
           localStorage.setItem(CASE_TOKEN_KEY, auth.body.token);
+          finishAuth(roleFromQuery());
+          return;
         }
-        finishAuth(roleFromQuery());
+        loginNote.textContent = accountError(auth, "That email or password is not right.");
       });
     });
 

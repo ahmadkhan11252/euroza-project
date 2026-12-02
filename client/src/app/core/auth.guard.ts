@@ -16,7 +16,8 @@ function homeFor(token: string | null): string {
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   if (auth.token()) return true;
-  return inject(Router).createUrlTree(["/login"]);
+  window.location.replace("/login.html");
+  return false;
 };
 
 export const guestGuard: CanActivateFn = () => {

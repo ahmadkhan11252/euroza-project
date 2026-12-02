@@ -1,5 +1,5 @@
 import { Component, inject } from "@angular/core";
-import { Router, RouterLink, RouterLinkActive } from "@angular/router";
+import { RouterLink, RouterLinkActive } from "@angular/router";
 import { AuthService } from "../../core/auth.service";
 import { IconComponent } from "../icon/icon.component";
 
@@ -39,10 +39,9 @@ import { IconComponent } from "../icon/icon.component";
 })
 export class SidebarComponent {
   readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
 
   logout(): void {
     this.auth.logout();
-    void this.router.navigate(["/login"]);
+    window.location.replace("/login.html");
   }
 }
