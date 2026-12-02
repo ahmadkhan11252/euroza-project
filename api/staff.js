@@ -2,6 +2,7 @@ import { clientAddress } from "../lib/client.js";
 import { warnIfMailUnset } from "../lib/mail.js";
 import { siteOrigin } from "../lib/origin.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "../lib/staff.js";
+import { databaseMessage, ensureReady } from "../server/src/ready.js";
 
 warnIfMailUnset();
 
@@ -34,6 +35,7 @@ function requestOrigin(request) {
 
 export async function GET(request) {
   try {
+    await ensureReady();
     const ready = await staffReady();
     const customers = ready ? await sessionCustomers(tokenFrom(request)) : null;
     if (!customers) return Response.json({ ready, signedIn: false, customers: [] });
@@ -45,6 +47,12 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  try {
+    await ensureReady();
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: databaseMessage(error) }, { status: 503 });
+  }
   if (request.headers.get("x-euroza-request") !== "1") {
     return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403 });
   }

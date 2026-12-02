@@ -1,11 +1,18 @@
 import { normalizeLead, saveLead, tooMany } from "../lib/leads.js";
 import { clientAddress } from "../lib/client.js";
+import { databaseMessage, ensureReady } from "../server/src/ready.js";
 
 function clientKey(request) {
   return clientAddress(request.headers.get("x-forwarded-for"), "");
 }
 
 export async function POST(request) {
+  try {
+    await ensureReady();
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: databaseMessage(error) }, { status: 503 });
+  }
   if (request.headers.get("x-euroza-request") !== "1") {
     return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403 });
   }

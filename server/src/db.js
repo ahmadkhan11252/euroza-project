@@ -3,7 +3,6 @@ import path from "path";
 import { setDefaultAutoSelectFamily } from "node:net";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
 
 setDefaultAutoSelectFamily(false);
 
@@ -16,12 +15,14 @@ export function mongoDirectory() {
 
 export async function connectDatabase() {
   const configured = process.env.MONGO_URI && process.env.MONGO_URI.trim();
+  if (mongoose.connection.readyState === 1) return configured ? "configured" : "local";
   if (configured) {
     await mongoose.connect(configured, { family: 4 });
     logConnection("Atlas");
     return "configured";
   }
 
+  const { MongoMemoryServer } = await import("mongodb-memory-server");
   const dbPath = mongoDirectory();
   fs.mkdirSync(dbPath, { recursive: true });
   memoryServer = await MongoMemoryServer.create({

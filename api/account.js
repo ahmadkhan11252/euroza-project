@@ -1,6 +1,7 @@
 import { handleAccount } from "../lib/accounts.js";
 import { warnIfMailUnset } from "../lib/mail.js";
 import { siteOrigin } from "../lib/origin.js";
+import { databaseMessage, ensureReady } from "../server/src/ready.js";
 
 warnIfMailUnset();
 
@@ -24,6 +25,12 @@ function noStore() {
 }
 
 export async function POST(request) {
+  try {
+    await ensureReady();
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: databaseMessage(error) }, { status: 503, headers: noStore() });
+  }
   if (request.headers.get("x-euroza-request") !== "1") {
     return Response.json({ error: "Open this page on the Euroza site and try again." }, { status: 403, headers: noStore() });
   }
