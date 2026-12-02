@@ -25,7 +25,7 @@ export async function POST(request) {
     await saveLead(lead);
   } catch (error) {
     if (error.code === "FULL") {
-      return Response.json({ error: "Euroza cannot store more messages right now. Email ahmaddkhan1332@gmail.com instead." }, { status: 429 });
+      return Response.json({ error: "Euroza cannot store more messages right now. Email infoeuroza@gmail.com instead." }, { status: 429 });
     }
     console.error("Could not save a customer message.");
     return Response.json({ error: "The office could not save this message." }, { status: 500 });

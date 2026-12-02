@@ -1,8 +1,11 @@
 import fs from "fs";
 import path from "path";
+import { setDefaultAutoSelectFamily } from "node:net";
 import { fileURLToPath } from "url";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
+
+setDefaultAutoSelectFamily(false);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let memoryServer;
@@ -14,7 +17,8 @@ export function mongoDirectory() {
 export async function connectDatabase() {
   const configured = process.env.MONGO_URI && process.env.MONGO_URI.trim();
   if (configured) {
-    await mongoose.connect(configured);
+    await mongoose.connect(configured, { family: 4 });
+    logConnection("Atlas");
     return "configured";
   }
 
@@ -29,7 +33,13 @@ export async function connectDatabase() {
     }
   });
   await mongoose.connect(memoryServer.getUri());
+  logConnection("local folder server/.mongo");
   return "local";
+}
+
+function logConnection(where) {
+  const { host, name, readyState } = mongoose.connection;
+  console.log(`MongoDB connected (${where}): database "${name}" on ${host}, readyState ${readyState}`);
 }
 
 export async function disconnectDatabase() {

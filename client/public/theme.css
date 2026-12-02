@@ -1,0 +1,38 @@
+/* Semantic aliases for the Euroza palette.
+   Each value already appears in style.css. Components must use these
+   variables and must not introduce their own hex colors. */
+
+:root {
+  --color-navy: #10233f;
+  --color-navy-deep: #071422;
+  --color-navy-raised: #0c1a2e;
+  --color-heading: #172b63;
+  --color-primary: #243e84;
+  --color-primary-ink: #172b63;
+  --color-on-primary: #ffffff;
+  --color-accent: #e2c47a;
+  --color-accent-text: #8b680e;
+  --color-accent-ink: #172944;
+  --color-page: #f7f9fc;
+  --color-card: #ffffff;
+  --color-border: #e7edf6;
+  --color-text: #17264b;
+  --color-muted: #445068;
+  --color-nav: #d7dfe8;
+  --color-success: #159b75;
+  --color-check: #0c6b56;
+  --color-success-bg: #e8f8f1;
+  --color-warning: #8b680e;
+  --color-warning-bg: #fff5dc;
+  --color-danger: #e34f56;
+  --color-danger-bg: #ffffff;
+  --color-info: #1d3b83;
+  --color-info-bg: #eaf2ff;
+  --color-track: #e5ebf4;
+  --radius-card: 12px;
+  --radius-button: 7px;
+  --shadow-card: 0 8px 20px #15264b12;
+  --font-body: Arial, "DM Sans", sans-serif;
+  --font-display: Georgia, Manrope, serif;
+  --sidebar-width: 240px;
+}

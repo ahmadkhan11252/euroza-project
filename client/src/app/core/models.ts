@@ -21,6 +21,25 @@ export interface CountryRoute {
   group: "work" | "study" | "other";
 }
 
+const COUNTRY_CODES: Record<string, string> = {
+  france: "FR",
+  spain: "ES",
+  italy: "IT",
+  czechia: "CZ",
+  greece: "GR",
+  serbia: "RS",
+  poland: "PL",
+  sweden: "SE",
+  germany: "DE",
+  switzerland: "CH",
+  netherlands: "NL",
+  austria: "AT"
+};
+
+export function countryCode(id: string): string {
+  return COUNTRY_CODES[id] || id.slice(0, 2).toUpperCase();
+}
+
 export interface CountryOffer {
   id: string;
   name: string;
@@ -53,7 +72,7 @@ export interface ApplicationView {
 export interface DocumentView {
   id: string;
   name: string;
-  status: "missing" | "under_review" | "verified";
+  status: "missing" | "under_review" | "verified" | "invalid" | "incomplete";
   statusLabel: string;
   fileUrl: string;
   uploadedAt: string | null;
@@ -91,8 +110,8 @@ export interface DashboardPayload {
 
 export function toneFor(status: string): "success" | "warning" | "danger" | "info" {
   if (status === "verified" || status === "decided") return "success";
-  if (status === "under_review" || status === "submitted") return "warning";
-  if (status === "missing") return "danger";
+  if (status === "under_review" || status === "submitted" || status === "incomplete") return "warning";
+  if (status === "missing" || status === "invalid") return "danger";
   return "info";
 }
 

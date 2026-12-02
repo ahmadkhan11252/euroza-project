@@ -26,7 +26,11 @@ import { ApplicationView, toneFor } from "../../core/models";
         }
       </ol>
       <p class="next">Next step: {{ application().nextStepText }}</p>
-      <a class="btn" [routerLink]="['/applications', application().id]">Continue application</a>
+      @if (finished()) {
+        <a class="btn" [routerLink]="['/applications', application().id, 'steps']">View submitted steps</a>
+      } @else {
+        <a class="btn" [routerLink]="['/applications', application().id, 'steps']">Continue application</a>
+      }
       <p class="fine">This is your file with Euroza. Euroza does not decide the visa.</p>
     </article>
   `
@@ -35,4 +39,5 @@ export class ApplicationCardComponent {
   readonly application = input.required<ApplicationView>();
   readonly currentLabel = computed(() => this.application().steps.find((step) => step.state === "current")?.label ?? "Application");
   readonly tone = computed(() => toneFor(this.application().status));
+  readonly finished = computed(() => this.application().status === "submitted" || this.application().status === "decided");
 }

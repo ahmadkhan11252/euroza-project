@@ -23,7 +23,9 @@ export const STATUS_LABELS = {
 export const DOCUMENT_STATUS_LABELS = {
   missing: "Missing",
   under_review: "Under review",
-  verified: "Verified"
+  verified: "Verified",
+  invalid: "Invalid",
+  incomplete: "Incomplete"
 };
 
 export function applicationTitle(application) {

@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { forkJoin, of, switchMap } from "rxjs";
 import { DashboardService } from "../../core/dashboard.service";
-import { ApplicationView, CountryOffer, toneFor } from "../../core/models";
+import { ApplicationView, CountryOffer, countryCode, toneFor } from "../../core/models";
 import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
@@ -24,7 +24,7 @@ import { RevealDirective } from "../../motion/reveal.directive";
         <img [src]="country()!.image" [alt]="country()!.imageAlt">
         <div>
           <p class="label">{{ country()!.capital }}</p>
-          <h2>{{ country()!.flag }} {{ country()!.name }}</h2>
+          <h2>{{ code(country()!.id) }} · {{ country()!.name }}</h2>
           <p>{{ country()!.summary }}</p>
         </div>
       </article>
@@ -94,6 +94,7 @@ export class CountryDeskPage {
   readonly country = signal<CountryOffer | null>(null);
   readonly applications = signal<ApplicationView[]>([]);
   readonly tone = toneFor;
+  readonly code = countryCode;
   readonly files = computed(() => {
     const id = this.country()?.id;
     if (!id) return [];
@@ -149,7 +150,7 @@ export class CountryDeskPage {
     this.api.startApplication(place.id, item.id).subscribe({
       next: () => {
         this.busy.set("");
-        this.note.set("The file is open. Email ahmaddkhan1332@gmail.com or call +39 328 049 6165 when you want the team to look at it.");
+        this.note.set("The file is open. Email info.eurozaglobal@gmail.com or call +39 328 049 6165 when you want the team to look at it.");
         this.load();
       },
       error: (error: HttpErrorResponse) => {

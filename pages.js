@@ -98,7 +98,7 @@
       return '<article><span class="eyebrow">' + escapeHtml(route.kicker) + '</span><h2>' + escapeHtml(route.title) +
         '</h2><p class="detail-copy">' + escapeHtml(route.body) + '</p><ul class="check-list">' +
         route.checks.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
-        '</ul><p><a class="text-link" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(route.id) + '">Start this application →</a></p></article>';
+        '</ul><p><a class="text-link" href="file.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(route.id) + '">Start this application →</a></p></article>';
     }).join("");
   }
 
@@ -119,27 +119,31 @@
       ["Working time", country.hours],
       ["Paid leave", country.leave]
     ];
-    root.innerHTML = '<div class="container">' +
+    function cell(label, value) {
+      return '<div><dt>' + escapeHtml(label) + '</dt><dd>' + value + '</dd></div>';
+    }
+    root.innerHTML = '<div class="container guide-page">' +
       '<p class="crumb"><a href="countries.html">Countries</a> <span>/</span> ' + escapeHtml(country.name) + '</p>' +
-      '<div class="detail-hero">' + shot(country.image, escapeHtml(country.imageAlt), country.flag) + '<div><span class="eyebrow">' +
-      escapeHtml(country.capital.toUpperCase()) + '</span><h1 class="detail-title">' + (offersWork ? "Work in " : "Routes for ") + escapeHtml(country.name) +
-      '</h1><p class="detail-copy">' + escapeHtml(country.lifestyle) + '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) +
-      '</p><div class="hero-buttons">' + (roles.length ? '<a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' work visas</a>' : '') +
-      '<a class="btn btn-light" href="dashboard.html">Open applications</a><a class="text-link" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
-      '<div class="glance">' + facts.map(function (fact) {
-        return '<article><span>' + escapeHtml(fact[0]) + '</span><strong>' + escapeHtml(fact[1]) + '</strong></article>';
-      }).join("") +
-      '<article><span>Email</span><strong><a href="mailto:ahmaddkhan1332@gmail.com">ahmaddkhan1332@gmail.com</a></strong></article>' +
-      '<article><span>Phone</span><strong><a href="tel:+393280496165">+39 328 049 6165</a></strong></article>' +
-      '<article><span>Office</span><strong>Via Vicolo Moia, Iseo BS, Italy</strong></article>' +
-      '<article><span>TikTok</span><strong><a href="https://www.tiktok.com/@euroza1" target="_blank" rel="noopener noreferrer">tiktok.com/@euroza1</a></strong></article>' +
-      '<article><span>WhatsApp</span><strong><a href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer">+39 328 049 6165</a></strong></article>' +
-      '<article><span>Gmail</span><strong><a href="https://mail.google.com/mail/?view=cm&fs=1&to=ahmaddkhan1332@gmail.com&su=Hello%20Euroza" target="_blank" rel="noopener noreferrer">ahmaddkhan1332@gmail.com</a></strong></article></div>' +
+      '<div class="guide-hero"><figure class="guide-photo"><img src="' + country.image + '" alt="' + escapeHtml(country.imageAlt) + '"><figcaption>' + escapeHtml(country.name) + '</figcaption></figure>' +
+      '<div class="guide-copy"><span class="eyebrow">COUNTRY GUIDE</span><h1 class="detail-title">' + (offersWork ? "Work in " : "Routes for ") + escapeHtml(country.name) +
+      '</h1><p class="guide-meta">' + escapeHtml(country.capital) + ' · ' + escapeHtml(country.currency) + '</p><p class="detail-copy">' + escapeHtml(country.lifestyle) +
+      '</p><p class="detail-copy">' + escapeHtml(country.salaryNote) + '</p><div class="guide-actions">' +
+      (roles.length ? '<a class="btn" href="jobs.html?country=' + encodeURIComponent(country.id) + '">See ' + roles.length + ' work visas</a>' : '') +
+      '<a class="btn btn-light" href="file.html">Open applications</a><a class="btn btn-light" href="contact.html?country=' + encodeURIComponent(country.id) + '">Ask about ' + escapeHtml(country.name) + '</a></div></div></div>' +
+      '<section class="guide-panel"><span class="eyebrow">THE COUNTRY</span><h2>Facts for ' + escapeHtml(country.name) + '</h2><dl class="guide-facts">' +
+      facts.map(function (fact) { return cell(fact[0], escapeHtml(fact[1])); }).join("") + '</dl></section>' +
+      '<section class="guide-panel"><span class="eyebrow">THE OFFICE</span><h2>Ask Euroza about ' + escapeHtml(country.name) + '</h2><dl class="guide-facts guide-office">' +
+      cell("Email", '<a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a>') +
+      cell("Phone", '<a href="tel:+393280496165">+39 328 049 6165</a>') +
+      cell("WhatsApp", '<a href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer">+39 328 049 6165</a>') +
+      cell("Office", "Via Vicolo Moia, Iseo BS, Italy") +
+      cell("TikTok", '<a href="https://www.tiktok.com/@euroza1" target="_blank" rel="noopener noreferrer">tiktok.com/@euroza1</a>') +
+      '</dl></section>' +
       '<div class="route-grid">' + routeCards(country) + '</div>' +
-      '<div class="detail-split"><section><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
+      '<div class="guide-split"><section class="guide-panel"><h2>Food, rent, and getting around</h2><p class="detail-copy">These are ranges people often quote. Your own costs will differ.</p><div class="cost-list">' +
       country.costs.map(function (row) {
         return '<div><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></div>';
-      }).join("") + '</div></section><section><h2>What this page is for</h2><p class="detail-copy">' +
+      }).join("") + '</div></section><section class="guide-panel"><h2>What this page is for</h2><p class="detail-copy">' +
       (offersWork
         ? 'Use it to compare the work route, the study route, everyday costs, and the sample roles stored for '
         : 'Use it to compare the routes listed here and everyday costs for ') +
@@ -305,11 +309,11 @@
       encodeURIComponent(country.id) + '">' + escapeHtml(country.name) + '</a> <span>/</span> ' + escapeHtml(job.title) + '</p>' +
       '<div class="detail-hero">' + shot(job.image, "", country.flag) + '<div><span class="eyebrow">' + escapeHtml((job.categoryLabel || "Role").toUpperCase()) +
       '</span><h1 class="detail-title">' + escapeHtml(job.title) + '</h1><p class="detail-copy">' + escapeHtml(job.about) + '</p><p class="detail-copy"><strong>' +
-      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="dashboard.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(job.route || job.category) + '&role=' + encodeURIComponent(job.id) + '">Start this work visa application</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
+      escapeHtml(job.salary) + ' / month*</strong> · ' + escapeHtml(job.city) + ', ' + escapeHtml(country.name) + '</p><div class="hero-buttons"><a class="btn" href="file.html?start=' + encodeURIComponent(country.id) + '&route=' + encodeURIComponent(job.route || job.category) + '&role=' + encodeURIComponent(job.id) + '">Start this work visa application</a><button class="btn btn-light" type="button" id="save-role" data-role="' + escapeHtml(job.id) + '">Save to my account</button></div></div></div>' +
       '<div class="glance"><article><span>Country</span><strong>' + escapeHtml(country.name) + '</strong></article><article><span>City</span><strong>' +
       escapeHtml(job.city) + '</strong></article><article><span>Hours</span><strong>' + escapeHtml(job.hours) + '</strong></article><article><span>Contract</span><strong>' +
       escapeHtml(job.contract) + '</strong></article><article><span>Accommodation</span><strong>' + escapeHtml(job.accommodation) + '</strong></article><article><span>Flight</span><strong>' +
-      escapeHtml(job.flight) + '</strong></article><article><span>Work permit</span><strong>Decided by ' + escapeHtml(country.authority) + '</strong></article><article><span>Status</span><strong>Sample listing</strong></article><article><span>Email</span><strong><a href="mailto:ahmaddkhan1332@gmail.com">ahmaddkhan1332@gmail.com</a></strong></article><article><span>Phone</span><strong><a href="tel:+393280496165">+39 328 049 6165</a></strong></article><article><span>Office</span><strong>Via Vicolo Moia, Iseo BS, Italy</strong></article><article><span>TikTok</span><strong><a href="https://www.tiktok.com/@euroza1" target="_blank" rel="noopener noreferrer">tiktok.com/@euroza1</a></strong></article><article><span>WhatsApp</span><strong><a href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer">+39 328 049 6165</a></strong></article><article><span>Gmail</span><strong><a href="https://mail.google.com/mail/?view=cm&fs=1&to=ahmaddkhan1332@gmail.com&su=Hello%20Euroza" target="_blank" rel="noopener noreferrer">ahmaddkhan1332@gmail.com</a></strong></article></div>' +
+      escapeHtml(job.flight) + '</strong></article><article><span>Work permit</span><strong>Decided by ' + escapeHtml(country.authority) + '</strong></article><article><span>Status</span><strong>Sample listing</strong></article><article><span>Email</span><strong><a href="mailto:info.eurozaglobal@gmail.com">info.eurozaglobal@gmail.com</a></strong></article><article><span>Phone</span><strong><a href="tel:+393280496165">+39 328 049 6165</a></strong></article><article><span>Office</span><strong>Via Vicolo Moia, Iseo BS, Italy</strong></article><article><span>TikTok</span><strong><a href="https://www.tiktok.com/@euroza1" target="_blank" rel="noopener noreferrer">tiktok.com/@euroza1</a></strong></article><article><span>WhatsApp</span><strong><a href="https://wa.me/393280496165?text=Hello%20Euroza%20Global%20Consultant%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer">+39 328 049 6165</a></strong></article><article><span>Gmail</span><strong><a href="https://mail.google.com/mail/?view=cm&fs=1&to=info.eurozaglobal@gmail.com&su=Hello%20Euroza" target="_blank" rel="noopener noreferrer">info.eurozaglobal@gmail.com</a></strong></article></div>' +
       '<div class="detail-split"><section><h2>What the work involves</h2><ul class="check-list">' + job.duties.map(function (duty) {
         return '<li>' + escapeHtml(duty) + '</li>';
       }).join("") + '</ul><p class="detail-copy"><a class="text-link" href="country.html?id=' + encodeURIComponent(country.id) + '">Read the ' +

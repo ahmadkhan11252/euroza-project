@@ -4,18 +4,18 @@ Euroza is a European recruitment and consultancy site. The site is static HTML, 
 
 ## Run locally
 
-To receive customer names and messages, start the site with Node. Set `STAFF_PASSWORD` to the office password. Set `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL` so verification email can be sent. Do not commit those values. The customer list stays hidden until a code emailed to ahmaddkhan1332@gmail.com is entered.
+To receive customer names and messages, start the site with Node. Set `STAFF_PASSWORD` to the office password. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `APP_BASE_URL` so verification email can be sent. Do not commit those values. The customer list stays hidden until a code emailed to info.eurozaglobal@gmail.com is entered.
 
 ```bash
 npm install
 npm start
 ```
 
-Open http://127.0.0.1:8743. The project presentation is at http://127.0.0.1:8743/proposal. Arrow keys move the slides, and F makes it full screen. Print saves one landscape slide per page. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with ahmaddkhan1332@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
+Open http://127.0.0.1:8743. The project presentation is at http://127.0.0.1:8743/proposal. Arrow keys move the slides, and F makes it full screen. Print saves one landscape slide per page. New accounts and contact-form messages are saved for Euroza. The staff page is http://127.0.0.1:8743/staff.html. Sign in with info.eurozaglobal@gmail.com, then type the code sent to that inbox. A plain preview without saving messages can still use `python3 -m http.server 8741`.
 
-After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to ahmaddkhan1332@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
+After signing in, the staff head can change that password on the staff page. Euroza emails a one-time confirmation link to info.eurozaglobal@gmail.com, using the same office mail as the sign-in code, and the password changes only after that link is opened. If the message cannot be sent, the staff password stays as it is and the page says the email was not sent.
 
-A public account asks for a password. Euroza stores a hash of it, then emails a one-time verification link to the address the person entered. That link expires after 24 hours. Sign-in stays closed until the link is opened. If the message cannot be sent, the account is not created. On the sign-in page, Forgot password asks for an email and does not say whether that address is registered. When the account exists, Euroza emails a reset link that works once and expires after 30 minutes. The password stays the same if that message cannot be sent. Those messages are sent with Resend. Copy `.env.example` and set `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL`. Do not commit the key.
+A public account asks for a password. Euroza stores a hash of it, then emails a one-time verification link to the address the person entered. That link expires after 24 hours. Sign-in stays closed until the link is opened. If the message cannot be sent, the account is not created. On the sign-in page, Forgot password asks for an email and does not say whether that address is registered. When the account exists, Euroza emails a reset link that works once and expires after 30 minutes. The password stays the same if that message cannot be sent. Those messages are sent with Nodemailer over SMTP. Copy `.env.example` and set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `APP_BASE_URL`. For Gmail, `SMTP_PASSWORD` is an app password. Do not commit the password.
 
 ## Case dashboard
 

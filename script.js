@@ -86,6 +86,7 @@
 
   var ACCOUNTS_KEY = "euroza-accounts";
   var SESSION_KEY = "euroza-session";
+  var CASE_TOKEN_KEY = "euroza-case-token";
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function escapeHtml(value) {
@@ -180,7 +181,7 @@
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () {
       if (controller) controller.abort();
-    }, 8000);
+    }, 20000);
     return fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
@@ -188,10 +189,14 @@
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
       clearTimeout(timer);
-      return response.ok;
+      return response.json().then(function (body) {
+        return { ok: response.ok, emailed: Boolean(body && body.emailed) };
+      }, function () {
+        return { ok: response.ok, emailed: false };
+      });
     }).catch(function () {
       clearTimeout(timer);
-      return false;
+      return { ok: false, emailed: false };
     });
   }
 
@@ -328,14 +333,14 @@
     document.querySelectorAll(".login-link, .nav-login").forEach(function (link) {
       if (user) {
         link.textContent = user.firstName;
-        link.setAttribute("href", "dashboard.html");
+        link.setAttribute("href", "file.html");
         if (document.body.getAttribute("data-page") === "dashboard") link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       }
     });
     var start = document.querySelector(".nav-actions .btn");
     if (user && start) {
-      start.setAttribute("href", "dashboard.html");
+      start.setAttribute("href", "/dashboard");
       if (start.firstChild && start.firstChild.nodeType === 3) start.firstChild.textContent = "Dashboard ";
     }
   }
@@ -345,10 +350,10 @@
     var params = new URLSearchParams(window.location.search);
     var start = params.get("start");
     if (!start) {
-      window.location.href = "dashboard.html";
+      window.location.href = "file.html";
       return;
     }
-    var next = "dashboard.html?start=" + encodeURIComponent(start) + "&route=" + encodeURIComponent(params.get("route") || "work");
+    var next = "file.html?start=" + encodeURIComponent(start) + "&route=" + encodeURIComponent(params.get("route") || "work");
     var role = roleId || params.get("role") || "";
     if (role) next += "&role=" + encodeURIComponent(role);
     window.location.href = next;
@@ -385,7 +390,7 @@
         } else if (which === "reset") {
           loginCopy.textContent = "Choose a new password for your Euroza account. This link works once. If it has expired, ask for another from the sign-in page.";
         } else {
-          loginCopy.textContent = "Sign in with the email and password for your Euroza account. Open the verification link in your email before the first sign-in. You can see your application numbers, the status of each file, and the work permits you can start.";
+          loginCopy.innerHTML = "Sign in with the email and password for your Euroza account. Open the verification link in your email before the first sign-in. If it is not in your inbox, check the <strong class=\"spam-mark\">spam folder</strong>. You can see your application numbers, the status of each file, and the work permits you can start.";
         }
       }
     }
@@ -434,10 +439,16 @@
         if (passwordField) passwordField.value = "";
         if (!result.ok || !result.body.user || !result.body.user.email) {
           loginNote.textContent = accountError(result, "That email or password is not right.");
-          return;
+          return null;
         }
         signInLocal(result.body.user);
         loginNote.textContent = "Signed in. Opening your dashboard.";
+        return postJson("/api/auth/login", { email: email, password: password });
+      }).then(function (auth) {
+        if (!auth) return;
+        if (auth.ok && auth.body && typeof auth.body.token === "string") {
+          localStorage.setItem(CASE_TOKEN_KEY, auth.body.token);
+        }
         finishAuth(roleFromQuery());
       });
     });
@@ -492,6 +503,7 @@
             return;
           }
           localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(CASE_TOKEN_KEY);
           showPane("login");
           loginNote.textContent = "Your password is saved. Sign in with the new password.";
         });
@@ -570,7 +582,7 @@
           showRegisterResult(true, "Email is not connected on this computer. The account stays closed until you open the verification link.", localLink);
           return;
         }
-        showRegisterResult(true, "A verification link was sent to " + email + ". Open it in that inbox before you sign in. The account and dashboard stay closed until you do." + (saved ? "" : " The office did not receive your name, so use the contact page if you still need a reply."));
+        showRegisterResult(true, "A verification link was sent to " + email + ". Open it before you sign in. If it is not in your inbox, check the spam folder. The account and dashboard stay closed until you open the link." + (saved && saved.ok ? "" : " The office did not receive your name, so use the contact page if you still need a reply."));
         if (submit) submit.disabled = false;
       });
     });
@@ -811,7 +823,7 @@
       draft = {
         subject: subject,
         body: body,
-        mailto: "mailto:ahmaddkhan1332@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
+        mailto: "mailto:info.eurozaglobal@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)
       };
       sendSubject.textContent = subject;
       messagePreview.textContent = body;
@@ -823,7 +835,8 @@
         roleId: params.get("role") || "",
         roleLabel: role
       });
-      enquiryNote.textContent = "Sending this to the Euroza office.";
+      enquiryNote.textContent = kind === "appointment" ? "Sending the appointment request." : "Sending this to the Euroza office.";
+      if (prepareButton) prepareButton.disabled = true;
       sendToOffice({
         kind: kind === "appointment" ? "appointment" : "question",
         name: name,
@@ -835,13 +848,31 @@
         message: body,
         website: String(data.get("website") || "")
       }).then(function (saved) {
+        if (prepareButton) prepareButton.disabled = false;
+        var stored = Boolean(saved && saved.ok);
+        var emailed = Boolean(saved && saved.emailed);
+        draft.emailed = emailed;
         var panelTitle = sendPanel.querySelector("h2");
         var panelCopy = sendPanel.querySelector(".detail-copy");
-        if (panelTitle) panelTitle.textContent = saved ? (kind === "appointment" ? "The office has your appointment request." : "The office has your message.") : (kind === "appointment" ? "Your appointment request is ready to email." : "Your message is ready to email.");
-        if (panelCopy) {
-          panelCopy.textContent = saved
-            ? "Euroza can read this on the staff page. You can also email a copy to ahmaddkhan1332@gmail.com. Do not attach passport scans."
-            : "The office did not receive it from the site. Open your email app to send the same note to ahmaddkhan1332@gmail.com.";
+        var eyebrow = sendPanel.querySelector(".eyebrow");
+        if (kind === "appointment" && emailed) {
+          if (eyebrow) eyebrow.textContent = "SENT";
+          if (panelTitle) panelTitle.textContent = "The office has your appointment request.";
+          if (panelCopy) panelCopy.textContent = "Euroza emailed this request to info.eurozaglobal@gmail.com. The team will reply to confirm the time. Nothing is booked until that reply. Do not attach passport scans.";
+          openMail.hidden = true;
+        } else {
+          if (eyebrow) eyebrow.textContent = "READY TO SEND";
+          if (panelTitle) panelTitle.textContent = stored ? (kind === "appointment" ? "The office has your appointment request." : "The office has your message.") : (kind === "appointment" ? "Your appointment request is ready to email." : "Your message is ready to email.");
+          if (panelCopy) {
+            panelCopy.textContent = kind === "appointment"
+              ? (stored
+                ? "Euroza saved the request, but the email did not go out. Open your email app to send the same note to info.eurozaglobal@gmail.com."
+                : "The office did not receive it from the site. Open your email app to send the same note to info.eurozaglobal@gmail.com.")
+              : (stored
+                ? "Euroza can read this on the staff page. You can also email a copy to info.eurozaglobal@gmail.com. Do not attach passport scans."
+                : "The office did not receive it from the site. Open your email app to send the same note to info.eurozaglobal@gmail.com.");
+          }
+          openMail.hidden = false;
         }
         enquiryNote.textContent = "";
         if (sendNote) sendNote.textContent = "";
@@ -855,6 +886,7 @@
       writeAnother.addEventListener("click", function () {
         sendPanel.hidden = true;
         enquiryForm.hidden = false;
+        openMail.hidden = false;
         if (sendNote) sendNote.textContent = "";
         var nameInput = enquiryForm.querySelector("[name=name]");
         if (nameInput) nameInput.focus();
@@ -864,9 +896,9 @@
     if (copyMessage) {
       copyMessage.addEventListener("click", function () {
         if (!draft || !sendNote) return;
-        var text = "To: ahmaddkhan1332@gmail.com\nSubject: " + draft.subject + "\n\n" + draft.body;
+        var text = "To: info.eurozaglobal@gmail.com\nSubject: " + draft.subject + "\n\n" + draft.body;
         function copied() {
-          sendNote.textContent = "Copied. Paste it into your email. Nothing has been sent yet.";
+          sendNote.textContent = draft.emailed ? "Copied." : "Copied. Paste it into your email. Nothing has been sent yet.";
         }
         function blocked() {
           sendNote.textContent = "The browser blocked copying. Select the message above and copy it yourself. Nothing has been sent yet.";
@@ -897,7 +929,7 @@
         return;
       }
       if (user.savedRoles.indexOf(saveId) !== -1) {
-        window.location.href = "dashboard.html";
+        window.location.href = "file.html";
         return;
       }
       rememberRole(saveId);
@@ -919,7 +951,7 @@
         var opened = openApplication(user, startParams.get("start"), startParams.get("route") || "work", startParams.get("role") || "");
         if (startParams.get("role")) rememberRole(startParams.get("role"));
         if (opened) {
-          window.location.replace("dashboard.html#app-" + opened.number);
+          window.location.replace("file.html#app-" + opened.number);
           return;
         }
       }
@@ -1139,6 +1171,7 @@
 
       document.getElementById("log-out").addEventListener("click", function () {
         localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(CASE_TOKEN_KEY);
         window.location.href = "home.html";
       });
 

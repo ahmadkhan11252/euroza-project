@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 import { handleAccount } from "./lib/accounts.js";
 import { warnIfMailUnset } from "./lib/mail.js";
@@ -10,6 +11,13 @@ import { clientAddress } from "./lib/client.js";
 import { beginLogin, confirmCode, confirmPasswordChange, endSession, requestPasswordChange, sessionCustomers, staffReady } from "./lib/staff.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+if (process.env.EUROZA_SKIP_ENV_FILE !== "1") {
+  try {
+    loadEnvFile(path.join(root, ".env"));
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -103,7 +111,7 @@ function clientKey(request) {
 
 const publicFiles = new Set([
   "index.html", "home.html", "about.html", "contact.html", "countries.html", "country.html",
-  "jobs.html", "job.html", "how-it-works.html", "login.html", "register.html", "dashboard.html",
+  "jobs.html", "job.html", "how-it-works.html", "login.html", "register.html", "file.html",
   "inbox.html", "staff.html", "style.css", "theme.css", "reveal.css", "script.js", "data.js", "pages.js",
   "logo.jpg", "favicon.png", "theme-boot.js", "staff-page.js"
 ]);
@@ -162,7 +170,7 @@ const server = http.createServer(async function (request, response) {
         await saveLead(lead);
       } catch (error) {
         if (error.code === "FULL") {
-          sendJson(response, request, 429, { error: "Euroza cannot store more messages right now. Email ahmaddkhan1332@gmail.com instead." });
+          sendJson(response, request, 429, { error: "Euroza cannot store more messages right now. Email info.eurozaglobal@gmail.com instead." });
           return;
         }
         console.error("Could not save a customer message.");
@@ -327,6 +335,32 @@ const server = http.createServer(async function (request, response) {
 });
 
 const port = Number(process.env.PORT || 8743);
+
+function readSelectedEnv(file, keys) {
+  let text = "";
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (error) {
+    return;
+  }
+  const allowed = new Set(keys);
+  text.split(/\r?\n/).forEach(function (line) {
+    const eq = line.indexOf("=");
+    if (eq < 1 || line.trim().startsWith("#")) return;
+    const key = line.slice(0, eq).trim();
+    if (!allowed.has(key) || process.env[key]) return;
+    process.env[key] = line.slice(eq + 1).trim();
+  });
+}
+
+if (process.env.EUROZA_SKIP_ENV_FILE !== "1") {
+  readSelectedEnv(path.join(root, "server", ".env"), ["MONGO_URI", "JWT_SECRET"]);
+  const { connectDatabase } = await import("./server/src/db.js");
+  const { installLandingStores } = await import("./server/src/landing-store.js");
+  await connectDatabase();
+  await installLandingStores();
+}
+
 server.listen(port, "0.0.0.0", function () {
   warnIfMailUnset();
   console.log("Euroza is listening on " + port);

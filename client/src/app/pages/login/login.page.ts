@@ -28,6 +28,7 @@ import { DashboardService } from "../../core/dashboard.service";
         </label>
         @if (error()) { <p class="form-error">{{ error() }}</p> }
         <button class="btn btn-block" type="submit" [disabled]="busy()">{{ busy() ? "Signing in…" : "Log in" }}</button>
+        <a class="btn btn-ghost btn-block" href="/home.html">Back to home page</a>
         <a class="text-link" routerLink="/register">Create an account</a>
       </form>
     </main>
@@ -48,7 +49,7 @@ export class LoginPage {
     this.api.login(this.email, this.password).subscribe({
       next: (response) => {
         this.auth.setSession(response.token, response.user);
-        void this.router.navigate(["/dashboard"]);
+        void this.router.navigate([response.user.role === "admin" ? "/admin" : "/dashboard"]);
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);

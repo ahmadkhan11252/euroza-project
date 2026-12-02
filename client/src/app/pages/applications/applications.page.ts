@@ -29,7 +29,7 @@ import { RevealDirective } from "../../motion/reveal.directive";
               <span class="chip" [attr.data-tone]="tone(item.status)">{{ item.statusLabel }}</span>
             </div>
             <p class="muted">Step {{ item.currentStep }} of 5. {{ item.nextStepText }}</p>
-            <a class="btn" [routerLink]="['/applications', item.id]">Continue application</a>
+            <a class="btn" [routerLink]="item.status === 'submitted' || item.status === 'decided' ? ['/applications', item.id] : ['/applications', item.id, 'steps']">{{ item.status === 'submitted' || item.status === 'decided' ? 'View application' : 'Continue application' }}</a>
           </article>
         }
       }

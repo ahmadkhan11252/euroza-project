@@ -1,5 +1,6 @@
 import { Component, inject, signal } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { NavigationEnd, Router, RouterLink } from "@angular/router";
+import { filter } from "rxjs";
 import { AuthService } from "../../core/auth.service";
 import { DashboardService } from "../../core/dashboard.service";
 import { UpdateView } from "../../core/models";
@@ -11,12 +12,12 @@ import { IconComponent } from "../icon/icon.component";
   imports: [RouterLink, IconComponent],
   template: `
     <header class="topbar">
-      <a class="brand topbar-brand" routerLink="/dashboard" aria-label="Euroza dashboard">
+      <a class="brand topbar-brand" [routerLink]="auth.admin() ? '/admin' : '/dashboard'" [attr.aria-label]="auth.admin() ? 'Euroza office' : 'Euroza dashboard'">
         <img class="logo" src="logo.jpg" alt="">
       </a>
       <div class="topbar-copy">
-        <h1>Welcome back, {{ firstName() }}</h1>
-        <p>Choose a country, then start the visa you want.</p>
+        <h1>{{ auth.admin() ? "Welcome back, Euroza" : "Welcome back, " + firstName() }}</h1>
+        <p>{{ line() }}</p>
       </div>
       <div class="bell-wrap">
         <button class="bell" type="button" aria-label="Notifications" [attr.aria-expanded]="open()" (click)="toggle()">
@@ -37,15 +38,20 @@ import { IconComponent } from "../icon/icon.component";
   `
 })
 export class TopbarComponent {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly api = inject(DashboardService);
+  private readonly router = inject(Router);
 
   readonly firstName = signal(this.auth.user()?.firstName || "there");
+  readonly line = signal(this.lineFor(this.router.url));
   readonly updates = signal<UpdateView[]>([]);
   readonly unread = signal(0);
   readonly open = signal(false);
 
   constructor() {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
+      this.line.set(this.lineFor(event.urlAfterRedirects));
+    });
     this.api.me().subscribe({
       next: (response) => {
         this.auth.user.set(response.user);
@@ -64,6 +70,18 @@ export class TopbarComponent {
       });
       this.unread.set(0);
     }
+  }
+
+  private lineFor(url: string): string {
+    const path = url.split("?")[0];
+    if (path.startsWith("/profile")) return "Your Euroza account.";
+    if (path.startsWith("/applications")) return "Each file, and the step it is on.";
+    if (path.startsWith("/documents")) return "The papers on your file.";
+    if (path.startsWith("/appointments")) return "Meetings arranged with Euroza.";
+    if (path.startsWith("/messages")) return "Notes between you and your consultant.";
+    if (path.startsWith("/admin/files")) return "Open a person and update the status they see.";
+    if (path.startsWith("/admin")) return "Appointment requests and applications across every account.";
+    return "Choose a country, then start the visa you want.";
   }
 
   private loadUpdates(): void {

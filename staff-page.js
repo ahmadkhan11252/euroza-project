@@ -76,7 +76,7 @@
         return;
       }
       if (!session.signedIn) {
-        note.textContent = verifyMessage || "After the password is accepted, open the email at ahmaddkhan1332@gmail.com and type the code.";
+        note.textContent = verifyMessage || "After the password is accepted, open the email at infoeuroza@gmail.com and type the code.";
         return;
       }
       showRecords(session.customers || []);
@@ -121,7 +121,7 @@
       if (result.body && result.body.step === "code") {
         form.hidden = true;
         codeForm.hidden = false;
-        codeNote.textContent = "A code was sent to ahmaddkhan1332@gmail.com. Type it here. No customer names are shown until the code is right.";
+        codeNote.textContent = "A code was sent to infoeuroza@gmail.com. Type it here. No customer names are shown until the code is right.";
         return;
       }
       note.textContent = "Sign-in could not be completed. Try again in a minute.";
@@ -150,7 +150,7 @@
     var data = new FormData(passwordForm);
     var submit = passwordForm.querySelector("button");
     submit.disabled = true;
-    passwordNote.textContent = "Sending the confirmation email to ahmaddkhan1332@gmail.com.";
+    passwordNote.textContent = "Sending the confirmation email to infoeuroza@gmail.com.";
     postStaff({
       action: "change-password",
       currentPassword: data.get("currentPassword"),
@@ -165,7 +165,7 @@
         return;
       }
       passwordForm.reset();
-      passwordNote.textContent = "A confirmation email was sent to ahmaddkhan1332@gmail.com. The password stays the same until that email is opened.";
+      passwordNote.textContent = "A confirmation email was sent to infoeuroza@gmail.com. The password stays the same until that email is opened.";
     }).catch(function () {
       passwordNote.textContent = "The verification email was not sent. The staff password is unchanged.";
     }).finally(function () {

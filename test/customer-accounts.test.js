@@ -10,7 +10,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dir = await mkdtemp(path.join(tmpdir(), "euroza-accounts-"));
 delete process.env.DATABASE_URL;
-for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
+for (const key of ["EMAIL_FROM", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
   delete process.env[key];
 }
 process.chdir(dir);
@@ -22,6 +22,14 @@ process.env.APP_BASE_URL = ORIGIN;
 const NOT_SENT_REGISTER = "The verification email could not be sent. Please try again.";
 const NOT_SENT_RESET = "The reset email was not sent. Your password is unchanged.";
 let seq = 0;
+
+function addressOf(value) {
+  if (Array.isArray(value)) return addressOf(value[0]);
+  if (value && typeof value === "object") return addressOf(value.address || "");
+  const source = String(value || "");
+  const wrapped = source.match(/<([^>]+)>/);
+  return (wrapped ? wrapped[1] : source).trim();
+}
 
 function person(password) {
   seq += 1;
@@ -158,7 +166,7 @@ describe("customer accounts", { concurrency: 1 }, function () {
     assert.equal((await accounts.loginAccount(body.email, body.password)).status, 403);
   });
 
-  test("a new verification link retires the old one, and a failed resend leaves the old link in place", async function () {
+  test("a new verification link retires the old one, and a failed repeat leaves the old link in place", async function () {
     const firstBox = recorder();
     const body = person();
     await accounts.registerAccount(body, ORIGIN, firstBox.send);
@@ -292,61 +300,51 @@ describe("customer accounts", { concurrency: 1 }, function () {
   });
 
   test("customer mail goes to the address they entered and staff mail stays on the office inbox", async function () {
-    const previousFetch = global.fetch;
     const previous = {
-      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      SMTP_HOST: process.env.SMTP_HOST,
+      SMTP_USER: process.env.SMTP_USER,
+      SMTP_PASSWORD: process.env.SMTP_PASSWORD,
       EMAIL_FROM: process.env.EMAIL_FROM
     };
-    const seen = [];
-    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.SMTP_HOST = "json";
+    process.env.SMTP_USER = "no-reply@euroza.example";
+    process.env.SMTP_PASSWORD = "test-secret";
     process.env.EMAIL_FROM = "Euroza Global Consultants <no-reply@euroza.example>";
-    global.fetch = async function (url, options) {
-      const headers = options && options.headers;
-      const authorization = headers && (headers.Authorization || headers.authorization || (typeof headers.get === "function" ? headers.get("authorization") : ""));
-      seen.push({
-        url: String(url),
-        body: JSON.parse(options.body),
-        authorization: String(authorization || "")
-      });
-      return new Response(JSON.stringify({ id: "email_123" }), {
-        status: 200,
-        headers: { "content-type": "application/json" }
-      });
-    };
     const link = ORIGIN + "/login.html?verify=abc123";
+    let first;
+    let second;
     try {
-      await mail.sendVerificationEmail("person@gmail.com", link, new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());
-      await mail.sendAccountEmail({
-        to: "ahmaddkhan1332@gmail.com",
+      first = await mail.sendVerificationEmail("person@gmail.com", link, new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());
+      second = await mail.sendAccountEmail({
+        to: "info.eurozaglobal@gmail.com",
         subject: "Euroza staff sign-in code",
         text: "Your staff sign-in code is 123456."
       });
     } finally {
-      global.fetch = previousFetch;
       for (const name of Object.keys(previous)) {
         if (previous[name] == null) delete process.env[name];
         else process.env[name] = previous[name];
       }
     }
-    assert.equal(seen.length, 2);
-    assert.match(seen[0].url, /\/emails$/);
-    assert.equal(seen[0].authorization, "Bearer re_test_key");
-    assert.deepEqual(seen[0].body.to, ["person@gmail.com"]);
-    assert.match(seen[0].body.html, /Verify my email/);
-    assert.match(seen[0].body.html, /verify=abc123/);
-    assert.match(seen[0].body.text, /expires at /);
-    assert.equal(seen[0].body.text.includes("re_test_key"), false);
-    assert.deepEqual(seen[1].body.to, ["ahmaddkhan1332@gmail.com"]);
-    assert.match(seen[1].body.text, /123456/);
-    assert.equal(seen[1].body.to.includes("person@gmail.com"), false);
+    const sent = [first, second].map(function (info) {
+      return JSON.parse(info.message);
+    });
+    assert.equal(addressOf(sent[0].to), "person@gmail.com");
+    assert.match(sent[0].html, /Verify my email/);
+    assert.match(sent[0].html, /verify=abc123/);
+    assert.match(sent[0].text, /expires at /);
+    assert.equal(JSON.stringify(sent[0]).includes("test-secret"), false);
+    assert.equal(addressOf(sent[1].to), "info.eurozaglobal@gmail.com");
+    assert.match(sent[1].text, /123456/);
+    assert.equal(JSON.stringify(sent[1]).includes("person@gmail.com"), false);
   });
 
   test("the public pages and account route are wired, and staff sign-in is unchanged", { timeout: 20000 }, async function () {
     const port = await freePort();
-    const childEnv = { ...process.env, PORT: String(port) };
+    const childEnv = { ...process.env, PORT: String(port), EUROZA_SKIP_ENV_FILE: "1" };
     delete childEnv.DATABASE_URL;
     delete childEnv.STAFF_PASSWORD;
-    for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "APP_BASE_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
+    for (const key of ["EMAIL_FROM", "APP_BASE_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_CA_FILE", "STAFF_SMTP_PASSWORD"]) {
       delete childEnv[key];
     }
     const child = spawn(process.execPath, [path.join(repo, "office-server.js")], {
@@ -413,12 +411,12 @@ describe("customer accounts", { concurrency: 1 }, function () {
       const forgottenBody = await forgotten.json();
       assert.equal(forgotten.status, 503);
       assert.equal(forgottenBody.error, NOT_SENT_RESET);
-      assert.match(log, /RESEND_API_KEY is not set/);
+      assert.match(log, /SMTP_USER or SMTP_PASSWORD is not set/);
       assert.match(log, /EMAIL_FROM is not set/);
       const staff = await fetch(base + "/api/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Euroza-Request": "1" },
-        body: JSON.stringify({ email: "ahmaddkhan1332@gmail.com", password: "nope" })
+        body: JSON.stringify({ email: "info.eurozaglobal@gmail.com", password: "nope" })
       });
       const staffBody = await staff.json();
       assert.equal(staff.status, 503);

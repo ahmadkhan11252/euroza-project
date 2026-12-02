@@ -6,10 +6,22 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["applicant", "consultant", "admin"], default: "applicant" },
-    assignedConsultant: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null }
+    assignedConsultant: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    firstName: { type: String, default: "" },
+    lastName: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    passwordSalt: { type: String, default: "" },
+    verifiedAt: { type: Date },
+    verifyHash: { type: String },
+    verifyExpires: { type: Date },
+    resetHash: { type: String },
+    resetExpires: { type: Date }
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );
+
+userSchema.index({ verifyHash: 1 }, { unique: true, sparse: true });
+userSchema.index({ resetHash: 1 }, { unique: true, sparse: true });
 
 userSchema.set("toJSON", {
   transform(_doc, ret) {

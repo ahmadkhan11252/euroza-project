@@ -1,3 +1,4 @@
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -22,12 +23,23 @@ const loginSchema = z.object({
 });
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
+  windowMs: 2 * 60 * 1000,
+  max: 15,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: "Too many sign-in attempts. Wait a few minutes and try again." }
+  message: { error: "Too many sign-in attempts. Wait 2 minutes and try again." }
 });
+
+function scryptMatches(password, salt, hash) {
+  try {
+    const actual = scryptSync(String(password || ""), String(salt || ""), 32);
+    const expected = Buffer.from(String(hash || ""), "base64");
+    if (expected.length !== actual.length) return false;
+    return timingSafeEqual(actual, expected);
+  } catch (error) {
+    return false;
+  }
+}
 
 function signToken(user) {
   return jwt.sign({ sub: String(user._id), role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -49,8 +61,15 @@ router.post("/register", validate(registerSchema), async (req, res) => {
 
 router.post("/login", loginLimiter, validate(loginSchema), async (req, res) => {
   const user = await User.findOne({ email: req.body.email.toLowerCase() });
-  const matches = user ? await bcrypt.compare(req.body.password, user.passwordHash) : false;
+  const matches = user
+    ? (user.passwordSalt
+      ? scryptMatches(req.body.password, user.passwordSalt, user.passwordHash)
+      : await bcrypt.compare(req.body.password, user.passwordHash))
+    : false;
   if (!user || !matches) return res.status(401).json({ error: "That email or password is not right." });
+  if (user.passwordSalt && !user.verifiedAt) {
+    return res.status(403).json({ error: "Open the verification link in your email before you sign in." });
+  }
   const populated = await User.findById(user._id).select("-passwordHash").populate("assignedConsultant", "name email role");
   res.json({ token: signToken(user), user: publicUser(populated) });
 });

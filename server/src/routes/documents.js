@@ -9,12 +9,14 @@ import { DocumentFile } from "../models/Document.js";
 import { requireAuth, loadUser, requireRole } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { presentDocument } from "./dashboard.js";
+import { resolveStoredFile, syncStepDocuments } from "../sync-documents.js";
 
 const router = Router();
 const uploadRoot = path.resolve(process.cwd(), "uploads");
 fs.mkdirSync(uploadRoot, { recursive: true });
 
-const allowed = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const allowed = new Set(["application/pdf", "image/jpeg", "image/jpg", "image/pjpeg", "image/png"]);
+const allowedExt = new Set([".pdf", ".jpg", ".jpeg", ".png"]);
 
 const storage = multer.diskStorage({
   destination: uploadRoot,
@@ -29,7 +31,8 @@ const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter(_req, file, cb) {
-    if (!allowed.has(file.mimetype)) {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    if (!allowed.has(file.mimetype) && !allowedExt.has(ext)) {
       const error = new Error("Upload a PDF, JPG, or PNG.");
       error.status = 400;
       cb(error);
@@ -40,7 +43,7 @@ const upload = multer({
 });
 
 const statusSchema = z.object({
-  status: z.enum(["missing", "under_review", "verified"], { message: "Choose a document status." })
+  status: z.enum(["verified", "invalid", "incomplete"], { message: "Choose a document status." })
 });
 
 router.use(requireAuth, loadUser);
@@ -56,6 +59,7 @@ async function ownedDocument(id, userId) {
 
 router.get("/", async (req, res) => {
   const applications = await Application.find({ user: req.user._id }).select("_id");
+  for (const item of applications) await syncStepDocuments(item._id);
   const documents = await DocumentFile.find({ application: { $in: applications.map((item) => item._id) } }).sort({ _id: 1 });
   const uploaded = documents.filter((file) => file.status !== "missing").length;
   res.json({
@@ -74,17 +78,18 @@ router.post("/:id/upload", (req, res, next) => {
     next();
   });
 }, async (req, res) => {
-  if (req.user.role !== "applicant") return res.status(403).json({ error: "Only the applicant can upload a document." });
   if (!req.file) return res.status(400).json({ error: "Choose a PDF, JPG, or PNG." });
   const document = await ownedDocument(req.params.id, req.user._id);
   if (!document) {
     fs.unlink(req.file.path, () => {});
     return res.status(404).json({ error: "That document was not found." });
   }
-  if (document.fileUrl) {
-    const previous = path.join(uploadRoot, path.basename(document.fileUrl));
-    fs.unlink(previous, () => {});
+  if (document.status === "under_review" || document.status === "verified") {
+    fs.unlink(req.file.path, () => {});
+    return res.status(400).json({ error: "This document is already with Euroza. Upload again only if it is marked invalid or incomplete." });
   }
+  const previousFile = resolveStoredFile(document.storedName);
+  if (previousFile) fs.unlink(previousFile, () => {});
   document.fileUrl = `/api/documents/${document._id}/file`;
   document.storedName = req.file.filename;
   document.uploadedAt = new Date();
@@ -97,9 +102,8 @@ router.get("/:id/file", async (req, res) => {
   const document = await ownedDocument(req.params.id, req.user._id);
   if (!document) return res.status(404).json({ error: "That document was not found." });
   const record = await DocumentFile.findById(document._id).lean();
-  if (!record?.storedName) return res.status(404).json({ error: "No file has been uploaded yet." });
-  const filePath = path.join(uploadRoot, path.basename(record.storedName));
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: "No file has been uploaded yet." });
+  const filePath = resolveStoredFile(record?.storedName);
+  if (!filePath) return res.status(404).json({ error: "No file has been uploaded yet." });
   res.sendFile(filePath);
 });
 
@@ -114,6 +118,7 @@ router.patch("/:id/status", requireRole("consultant", "admin"), validate(statusS
       return res.status(403).json({ error: "That file belongs to another consultant." });
     }
   }
+  if (!document.storedName) return res.status(400).json({ error: "The applicant has not uploaded this document." });
   document.status = req.body.status;
   await document.save();
   res.json({ document: presentDocument(document) });

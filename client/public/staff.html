@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Euroza staff sign-in for saved customer names and messages.">
+  <title>Staff | Euroza</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="style.css?v=52">
+</head>
+<body>
+<a class="skip-link" href="#page">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="home.html" aria-label="Euroza home"><img class="logo" src="logo.jpg" alt=""></a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="main-nav" id="site-nav">
+      <a href="home.html">Home</a><a href="countries.html">Countries</a><a href="jobs.html">Browse Jobs</a>
+      <a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact</a>
+      <a class="nav-login" href="login.html">Log in</a>
+    </nav>
+    <div class="nav-actions"><a class="login-link" href="login.html">Log in</a><a class="btn btn-small" href="register.html">Get Started <span>↗</span></a></div>
+  </div>
+</header>
+<main id="page">
+<section class="section section-soft">
+  <div class="container" style="max-width:980px">
+    <p class="crumb"><a href="home.html">Home</a> <span>/</span> Staff</p>
+    <div class="form-card" id="staff-card">
+      <span class="eyebrow">STAFF</span>
+      <h1 class="detail-title">Customer records</h1>
+      <p class="detail-copy" id="staff-intro">Sign in with the office email. Euroza then emails a code to that inbox. The customer list stays hidden until you type the code.</p>
+      <form class="login-fields" id="staff-form">
+        <label>Office email
+          <input type="email" name="email" autocomplete="username" value="infoeuroza@gmail.com" required>
+        </label>
+        <label>Office password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">Sign in</button>
+        <p class="form-note" id="staff-note" role="status">Loading the staff page.</p>
+      </form>
+      <form class="login-fields" id="code-form" hidden>
+        <label>Code from the office email
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        </label>
+        <button class="btn" type="submit">Show records</button>
+        <p class="form-note" id="code-note" role="status"></p>
+      </form>
+      <div id="staff-list" hidden>
+        <div class="staff-bar">
+          <p class="detail-copy" id="staff-count"></p>
+          <button class="btn btn-light" type="button" id="staff-logout">Log out</button>
+        </div>
+        <form class="login-fields staff-password" id="staff-password-form">
+          <h2>Staff password</h2>
+          <p class="detail-copy">Change the password for staff access. Euroza sends one confirmation email to infoeuroza@gmail.com. The password changes only after that email is opened.</p>
+          <label>Current password
+            <input type="password" name="currentPassword" autocomplete="current-password" required>
+          </label>
+          <label>New password
+            <input type="password" name="newPassword" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label>Confirm new password
+            <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="btn" type="submit">Send confirmation email</button>
+          <p class="form-note" id="staff-password-note" role="status"></p>
+        </form>
+        <div class="inbox-list" id="staff-rows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container footer-bottom"><span>© <span id="year"></span> Euroza. All rights reserved.</span><span><a href="home.html#privacy">Privacy Policy</a> &nbsp; · &nbsp; <a href="home.html#terms">Terms & Conditions</a></span></div>
+</footer>
+<script src="script.js?v=32"></script>
+<script src="staff-page.js?v=1"></script>
+</body>
+</html>

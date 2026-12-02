@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
+import { AuthService } from "../../core/auth.service";
 import { forkJoin } from "rxjs";
 import { DashboardService } from "../../core/dashboard.service";
-import { ApplicationView, CountryOffer } from "../../core/models";
+import { ApplicationView, CountryOffer, countryCode } from "../../core/models";
 import { RevealDirective } from "../../motion/reveal.directive";
 
 @Component({
@@ -27,17 +28,18 @@ import { RevealDirective } from "../../motion/reveal.directive";
       <section appReveal="fade" [revealOnLoad]="true">
         <p class="label">Countries</p>
         <h2 class="desk-title">Where do you want to go?</h2>
-        <p class="muted">Open a country to see the visas Euroza can explain. Starting a file is your record with the team. Euroza does not decide the visa.</p>
+        <p class="muted">Open a country to see the visas Euroza can explain. A file you start stays on your account. Euroza does not decide the visa.</p>
       </section>
       <div class="country-board" appReveal="fade" [revealStagger]="true" [revealOnLoad]="true">
         @for (country of countries(); track country.id) {
           <a class="country-tile" [routerLink]="['/dashboard', country.id]">
             <img [src]="country.image" [alt]="country.imageAlt">
+            <b class="code">{{ code(country.id) }}</b>
             <span>
-              <strong>{{ country.flag }} {{ country.name }}</strong>
+              <strong>{{ country.name }}</strong>
               <small>{{ country.summary }}</small>
               @if (count(country.id)) {
-                <em>{{ count(country.id) }} started</em>
+                <em>{{ count(country.id) === 1 ? "1 file open" : count(country.id) + " files open" }}</em>
               }
             </span>
           </a>
@@ -48,12 +50,19 @@ import { RevealDirective } from "../../motion/reveal.directive";
 })
 export class DashboardPage {
   private readonly api = inject(DashboardService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly loading = signal(true);
   readonly error = signal("");
   readonly countries = signal<CountryOffer[]>([]);
   readonly applications = signal<ApplicationView[]>([]);
+  readonly code = countryCode;
 
   constructor() {
+    if (this.auth.admin()) {
+      void this.router.navigate(["/admin"]);
+      return;
+    }
     this.load();
   }
 
