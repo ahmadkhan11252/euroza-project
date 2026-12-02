@@ -9,11 +9,10 @@ import { DocumentFile } from "../models/Document.js";
 import { requireAuth, loadUser, requireRole } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { presentDocument } from "./dashboard.js";
-import { resolveStoredFile, syncStepDocuments } from "../sync-documents.js";
+import { resolveStoredFile, syncStepDocuments, uploadDirectory } from "../sync-documents.js";
 
 const router = Router();
-const uploadRoot = path.resolve(process.cwd(), "uploads");
-fs.mkdirSync(uploadRoot, { recursive: true });
+const uploadRoot = uploadDirectory();
 
 const allowed = new Set(["application/pdf", "image/jpeg", "image/jpg", "image/pjpeg", "image/png"]);
 const allowedExt = new Set([".pdf", ".jpg", ".jpeg", ".png"]);

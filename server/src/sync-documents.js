@@ -9,12 +9,22 @@ const NAMES = {
   extra: "Other document"
 };
 
-const uploadRoot = path.resolve(process.cwd(), "uploads");
+function uploadRoots() {
+  const local = path.resolve(process.cwd(), "uploads");
+  if (!process.env.VERCEL) return [local];
+  return [path.join("/tmp", "euroza-uploads"), local];
+}
+
+export function uploadDirectory(...parts) {
+  const dir = path.join(uploadRoots()[0], ...parts);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
 
 export function resolveStoredFile(storedName) {
   const base = path.basename(String(storedName || ""));
   if (!base) return "";
-  const candidates = [path.join(uploadRoot, base), path.join(uploadRoot, "customer-steps", base)];
+  const candidates = uploadRoots().flatMap((root) => [path.join(root, base), path.join(root, "customer-steps", base)]);
   return candidates.find((file) => fs.existsSync(file)) || "";
 }
 

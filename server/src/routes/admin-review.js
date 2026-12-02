@@ -1,4 +1,3 @@
-import fs from "fs";
 import path from "path";
 import { Router } from "express";
 import mongoose from "mongoose";
@@ -17,8 +16,6 @@ import { applicationTitle, STATUS_LABELS, DOCUMENT_STATUS_LABELS } from "../cons
 import { resolveStoredFile, syncStepDocuments } from "../sync-documents.js";
 
 const router = Router();
-const uploadRoot = path.resolve(process.cwd(), "uploads");
-const stepRoot = path.join(uploadRoot, "customer-steps");
 
 const applicationStatus = z.enum(["started", "in_progress", "submitted", "decided"]);
 const documentStatus = z.enum(["verified", "invalid", "incomplete"]);
@@ -386,8 +383,8 @@ router.get("/steps/:id/files/:name", async (req, res) => {
   const record = await CustomerStep.findById(req.params.id).lean();
   const file = (record?.steps || []).flatMap((step) => step.files || []).find((item) => item.storedName === storedName);
   if (!file) return res.status(404).json({ error: "That file was not found." });
-  const filePath = path.join(stepRoot, storedName);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: "That file was not found." });
+  const filePath = resolveStoredFile(storedName);
+  if (!filePath) return res.status(404).json({ error: "That file was not found." });
   res.download(filePath, file.originalName || storedName);
 });
 

@@ -9,12 +9,11 @@ import { CustomerStep } from "../models/CustomerStep.js";
 import { requireAuth, loadUser } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { applicationTitle } from "../constants.js";
-import { syncStepDocuments } from "../sync-documents.js";
+import { syncStepDocuments, uploadDirectory } from "../sync-documents.js";
 
 const LABELS = ["Consultation", "Documents", "Application", "Embassy review", "Decision"];
 const router = Router();
-const uploadRoot = path.resolve(process.cwd(), "uploads", "customer-steps");
-fs.mkdirSync(uploadRoot, { recursive: true });
+const uploadRoot = uploadDirectory("customer-steps");
 
 const allowed = new Set(["application/pdf", "image/jpeg", "image/jpg", "image/pjpeg", "image/png"]);
 const allowedExt = new Set([".pdf", ".jpg", ".jpeg", ".png"]);
